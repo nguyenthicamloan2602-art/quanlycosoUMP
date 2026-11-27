@@ -379,30 +379,6 @@
       }
     }
 
-    function toggleRoleFields() {
-      const role = document.getElementById("reg_role").value;
-      const unitFields = document.getElementById("unit-fields");
-      const personalFields = document.getElementById("personal-fields");
-
-      if (role === "CTV") {
-        unitFields.classList.add("hidden");
-        personalFields.classList.remove("hidden");
-        document.getElementById("reg_unit_email").required = false;
-        document.getElementById("reg_khoa").required = true;
-        document.getElementById("reg_lop").required = true;
-        document.getElementById("reg_email").required = true;
-        document.getElementById("reg_dob").required = true;
-      } else {
-        unitFields.classList.remove("hidden");
-        personalFields.classList.add("hidden");
-        document.getElementById("reg_unit_email").required = true;
-        document.getElementById("reg_khoa").required = false;
-        document.getElementById("reg_lop").required = false;
-        document.getElementById("reg_email").required = false;
-        document.getElementById("reg_dob").required = false;
-      }
-    }
-
     function togglePassVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       const icon = btn.querySelector('i');
