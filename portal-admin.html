@@ -930,12 +930,8 @@
   <script>
     // CHẶN TRUY CẬP TRỰC TIẾP KHI CHƯA ĐĂNG NHẬP TRONG TAB NÀY
     (function () {
-      let adminInfo = null;
-      try {
-        adminInfo = JSON.parse(sessionStorage.getItem("ump_admin_user") || sessionStorage.getItem("ump_user") || "null");
-      } catch (e) {}
-
-      if (!adminInfo || (!adminInfo.username && !adminInfo.mssv)) {
+      const rawAdmin = sessionStorage.getItem("ump_admin_user");
+      if (!rawAdmin || rawAdmin === "null" || rawAdmin === "undefined") {
         window.location.replace("index.html");
       }
     })();
