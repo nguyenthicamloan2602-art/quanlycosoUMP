@@ -741,15 +741,13 @@
 
     let scannerQrObj = null;
     function getDeviceFingerprint() {
-      // Dùng 1 key chung cho toàn bộ trình duyệt trên thiết bị này
       const storageKey = "ump_unique_hardware_device_id";
-      let devId = sessionStorage.getItem(storageKey);
+      let devId = localStorage.getItem(storageKey);
 
-      // Nếu chưa có mã hoặc dính mã test cũ thì sinh mã máy cố định mới
       if (!devId || devId === "DEV_1292923429") {
         const randomHex = Math.random().toString(36).substring(2, 8) + Date.now().toString(36).substring(4);
         devId = "DEV_" + randomHex.toUpperCase();
-        sessionStorage.setItem(storageKey, devId);
+        localStorage.setItem(storageKey, devId);
       }
       return devId;
     }
