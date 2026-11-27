@@ -964,7 +964,7 @@
   <script>
     let currentUser = null;
     try { 
-      currentUser = JSON.parse(localStorage.getItem("ump_user")); 
+      currentUser = JSON.parse(sessionStorage.getItem("ump_user")); 
     } catch (e) {}
 
     if (!currentUser) {
@@ -1150,7 +1150,7 @@
     });
 
     function logout() {
-      localStorage.removeItem("ump_user");
+      sessionStorage.removeItem("ump_user");
       window.location.href = "index.html";
     }
     
@@ -2312,7 +2312,7 @@
       if (!listEl) return;
 
       const userKey = (typeof currentUser !== 'undefined' && (currentUser.username || currentUser.tenDonVi)) ? (currentUser.username || currentUser.tenDonVi) : "guest";
-      const readIds = JSON.parse(localStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
+      const readIds = JSON.parse(sessionStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
       const unreadCount = cachedSysNotis.filter(n => !readIds.includes(n.id)).length;
 
       if (badge) {
@@ -2355,10 +2355,10 @@
 
     function handleClickSysNoti(notiId, dichDen, maRef) {
       const userKey = (typeof currentUser !== 'undefined' && currentUser.username) ? currentUser.username : "admin";
-      const readIds = JSON.parse(localStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
+      const readIds = JSON.parse(sessionStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
       if (!readIds.includes(notiId)) {
         readIds.push(notiId);
-        localStorage.setItem(`read_sys_notis_${userKey}`, JSON.stringify(readIds));
+        sessionStorage.setItem(`read_sys_notis_${userKey}`, JSON.stringify(readIds));
         renderSystemNotificationUI();
       }
 
@@ -2375,7 +2375,7 @@
     function markAllSysNotisRead() {
       const userKey = (typeof currentUser !== 'undefined' && currentUser.username) ? currentUser.username : "admin";
       const allIds = cachedSysNotis.map(n => n.id);
-      localStorage.setItem(`read_sys_notis_${userKey}`, JSON.stringify(allIds));
+      sessionStorage.setItem(`read_sys_notis_${userKey}`, JSON.stringify(allIds));
       renderSystemNotificationUI();
     }
 

@@ -543,7 +543,7 @@
     let currentUser = null;
     let loadedReportsData = [];
 
-    try { currentUser = JSON.parse(localStorage.getItem("ump_user")); } catch(e) {}
+    try { currentUser = JSON.parse(sessionStorage.getItem("ump_user")); } catch(e) {}
     
     if (!currentUser) {
       window.location.href = "index.html";
@@ -560,7 +560,7 @@
       }
     }
 
-    function logout() { localStorage.removeItem("ump_user"); window.location.href = "index.html"; }
+    function logout() { sessionStorage.removeItem("ump_user"); window.location.href = "index.html"; }
 
     function toggleCtvChangePassModal(show) {
       document.getElementById('modal-change-pass-ctv').classList.toggle('hidden', !show);
@@ -743,13 +743,13 @@
     function getDeviceFingerprint() {
       // Dùng 1 key chung cho toàn bộ trình duyệt trên thiết bị này
       const storageKey = "ump_unique_hardware_device_id";
-      let devId = localStorage.getItem(storageKey);
+      let devId = sessionStorage.getItem(storageKey);
 
       // Nếu chưa có mã hoặc dính mã test cũ thì sinh mã máy cố định mới
       if (!devId || devId === "DEV_1292923429") {
         const randomHex = Math.random().toString(36).substring(2, 8) + Date.now().toString(36).substring(4);
         devId = "DEV_" + randomHex.toUpperCase();
-        localStorage.setItem(storageKey, devId);
+        sessionStorage.setItem(storageKey, devId);
       }
       return devId;
     }
@@ -1580,7 +1580,7 @@
       if (!listEl) return;
 
       const userKey = (typeof currentUser !== 'undefined' && (currentUser.username || currentUser.tenDonVi)) ? (currentUser.username || currentUser.tenDonVi) : "guest";
-      const readIds = JSON.parse(localStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
+      const readIds = JSON.parse(sessionStorage.getItem(`read_sys_notis_${userKey}`) || "[]");
       const unreadCount = cachedSysNotis.filter(n => !readIds.includes(n.id)).length;
 
       if (badge) {
@@ -1709,7 +1709,7 @@
       let uInfo = typeof currentUser !== 'undefined' ? currentUser : null;
       if (!uInfo) {
         try {
-          uInfo = JSON.parse(localStorage.getItem("currentUser") || localStorage.getItem("user") || sessionStorage.getItem("currentUser") || "{}");
+          uInfo = JSON.parse(sessionStorage.getItem("currentUser") || sessionStorage.getItem("user") || sessionStorage.getItem("currentUser") || "{}");
         } catch(e) {}
       }
 
@@ -1897,7 +1897,7 @@
         if (result.success) {
           // Cập nhật lại vào currentUser trong bộ nhớ
           currentUser = { ...currentUser, ...payload };
-          localStorage.setItem("ump_user", JSON.stringify(currentUser));
+          sessionStorage.setItem("ump_user", JSON.stringify(currentUser));
           document.getElementById("ctv-name").innerText = payload.hoTen;
 
           toggleModalProfileCTV(false);

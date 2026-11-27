@@ -944,7 +944,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        const u = JSON.parse(localStorage.getItem("ump_admin_user"));
+        const u = JSON.parse(sessionStorage.getItem("ump_admin_user"));
         if (u && (u.hoTen || u.username)) {
           const footerEl = document.getElementById("user-footer-name");
           const nameEl = document.getElementById("admin-display-name");
@@ -2602,7 +2602,7 @@
     async function updateVpStatusAdmin(ma, st) {
       let uName = "Ban Quản Trị";
       try {
-        const u = JSON.parse(localStorage.getItem("ump_admin_user"));
+        const u = JSON.parse(sessionStorage.getItem("ump_admin_user"));
         if (u && (u.hoTen || u.username)) uName = u.hoTen || u.username;
       } catch(e) {}
 
@@ -3328,7 +3328,7 @@
     async function openModalProfile() {
       let u = {};
       try { 
-        u = JSON.parse(localStorage.getItem("ump_admin_user")) || JSON.parse(localStorage.getItem("ump_user")) || {}; 
+        u = JSON.parse(sessionStorage.getItem("ump_admin_user")) || JSON.parse(sessionStorage.getItem("ump_user")) || {}; 
       } catch(e){}
 
       const username = String(u.username || u.mssv || "admin").trim();
@@ -3371,7 +3371,7 @@
 
       let u = {};
       try { 
-        u = JSON.parse(localStorage.getItem("ump_admin_user")) || JSON.parse(localStorage.getItem("ump_user")) || {}; 
+        u = JSON.parse(sessionStorage.getItem("ump_admin_user")) || JSON.parse(sessionStorage.getItem("ump_user")) || {}; 
       } catch(e){}
 
       const payload = {
@@ -3395,7 +3395,7 @@
 
         if (result.success) {
           u = { ...u, ...payload };
-          localStorage.setItem("ump_admin_user", JSON.stringify(u));
+          sessionStorage.setItem("ump_admin_user", JSON.stringify(u));
 
           const displayName = document.getElementById("admin-display-name");
           const footerName = document.getElementById("user-footer-name");
@@ -3422,8 +3422,8 @@
     }
 
     function logout() {
-      localStorage.removeItem("ump_admin_user");
-      localStorage.removeItem("ump_user");
+      sessionStorage.removeItem("ump_admin_user");
+      sessionStorage.removeItem("ump_user");
       window.location.replace("index.html");
     }
 
@@ -3507,7 +3507,7 @@
       const listEl = document.getElementById("sys-noti-list");
       if (!listEl) return;
 
-      const readIds = JSON.parse(localStorage.getItem("read_sys_notis_admin") || "[]");
+      const readIds = JSON.parse(sessionStorage.getItem("read_sys_notis_admin") || "[]");
       const unreadCount = cachedSysNotis.filter(n => !readIds.includes(n.id)).length;
 
       if (badge) {
@@ -3549,10 +3549,10 @@
     }
 
     function handleClickSysNoti(notiId, dichDen, maRef) {
-      const readIds = JSON.parse(localStorage.getItem("read_sys_notis_admin") || "[]");
+      const readIds = JSON.parse(sessionStorage.getItem("read_sys_notis_admin") || "[]");
       if (!readIds.includes(notiId)) {
         readIds.push(notiId);
-        localStorage.setItem("read_sys_notis_admin", JSON.stringify(readIds));
+        sessionStorage.setItem("read_sys_notis_admin", JSON.stringify(readIds));
         renderSystemNotificationUI();
       }
 
@@ -3564,7 +3564,7 @@
 
     function markAllSysNotisRead() {
       const allIds = cachedSysNotis.map(n => n.id);
-      localStorage.setItem("read_sys_notis_admin", JSON.stringify(allIds));
+      sessionStorage.setItem("read_sys_notis_admin", JSON.stringify(allIds));
       renderSystemNotificationUI();
     }
 
@@ -3693,7 +3693,7 @@
 
       let uName = "Ban Quản Trị";
       try {
-        const u = JSON.parse(localStorage.getItem("ump_admin_user"));
+        const u = JSON.parse(sessionStorage.getItem("ump_admin_user"));
         if (u && (u.hoTen || u.username)) uName = u.hoTen || u.username;
       } catch(e) {}
 
