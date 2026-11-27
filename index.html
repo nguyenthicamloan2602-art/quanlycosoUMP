@@ -418,8 +418,10 @@
         const data = await res.json();
 
         if (data.success && data.user) {
-          localStorage.setItem("ump_user", JSON.stringify(data.user));
-          localStorage.setItem("ump_admin_user", JSON.stringify(data.user));
+          sessionStorage.setItem("ump_user", JSON.stringify(data.user));
+          sessionStorage.setItem("ump_admin_user", JSON.stringify(data.user));
+          localStorage.removeItem("ump_user");
+          localStorage.removeItem("ump_admin_user");
           
           await Swal.fire({
             icon: 'success',
