@@ -18,8 +18,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.4/pizzip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.4/dist/pizzip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
 
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -89,12 +90,19 @@
   <!-- HEADER -->
   <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-base font-extrabold text-slate-800 uppercase tracking-tight">
-          ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP.HCM
-        </h1>
-        <p class="text-xs font-semibold text-sky-600 mt-0.5">Hệ thống hỗ trợ hồ sơ quyết toán (Mang tính chất tham khảo)</p>
+      <div class="flex items-center gap-3">
+        <button onclick="quayLaiCongQuanLy()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
+          <i class="fa-solid fa-arrow-left text-sky-600"></i>
+          <span>Quay lại</span>
+        </button>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-800 uppercase tracking-tight">
+            ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP.HCM
+          </h1>
+          <p class="text-xs font-semibold text-sky-600 mt-0.5">Hệ thống hỗ trợ hồ sơ quyết toán (Mang tính chất tham khảo)</p>
+        </div>
       </div>
+
       <div id="header-actions" class="hidden flex items-center gap-2.5">
         <button onclick="taiDuLieuMauKiemThu()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-vial text-sky-600"></i> Dữ liệu mẫu
@@ -149,7 +157,7 @@
     <!-- KHU VỰC THAO TÁC CHÍNH -->
     <div id="workspace-container" class="hidden space-y-6">
 
-      <!-- THANH THƯ MỤC CHƯƠNG TRÌNH + NẠP HÓA ĐƠN & DỰ TOÁN -->
+      <!-- THANH THƯ MỤC CHƯƠNG TRÌNH + NẠP CHỨNG TỪ -->
       <section class="glass-card rounded-2xl p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-3 min-w-0">
@@ -172,50 +180,85 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Cột trái: Nạp Hóa đơn -->
-          <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-sky-900 uppercase flex items-center gap-1.5">
-                <i class="fa-solid fa-receipt text-sky-600"></i> 1. Hóa đơn điện tử (<span id="badge-so-hd">0 HĐ</span>)
-              </span>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Cột 1: Nạp Hóa đơn -->
+          <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-sky-900 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-receipt text-sky-600"></i> 1. Hóa đơn điện tử
+                </span>
+                <span id="badge-so-hd" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-extrabold shrink-0">0 HĐ</span>
+              </div>
+
               <input type="file" id="input-files-hd" multiple accept=".pdf,.xml,.jpg,.jpeg,.png,.webp" class="hidden" onchange="xuLyTaiFileHoaDon(event)">
-              <button onclick="document.getElementById('input-files-hd').click()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
-                <i class="fa-solid fa-plus"></i> Tải Hóa đơn (.PDF/.XML/Ảnh)
+              <button onclick="document.getElementById('input-files-hd').click()" class="w-full bg-sky-600 hover:bg-sky-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-plus"></i> Tải HĐ (.PDF/.XML/Ảnh)
               </button>
+
+              <div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200/80 text-[11.5px] text-amber-900 flex items-start gap-2">
+                <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                <span><strong>Lưu ý:</strong> Không tải ồ ạt các file HĐ, tải từng đợt <strong>3–5 hóa đơn</strong> một lần.</span>
+              </div>
+
+              <div id="container-ds-hoa-don" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                <div class="py-3 text-center text-xs text-slate-400">Chưa có hóa đơn</div>
+              </div>
             </div>
 
-            <div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200/80 text-[11.5px] text-amber-900 flex items-start gap-2">
-              <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-              <span><strong>Lưu ý:</strong> Không tải ồ ạt các file HĐ, tải từng đợt <strong>3–5 hóa đơn</strong> một lần.</span>
-            </div>
-
-            <div id="container-ds-hoa-don" class="space-y-2 max-h-40 overflow-y-auto pr-1">
-              <div class="py-3 text-center text-xs text-slate-400">Chưa có hóa đơn</div>
-            </div>
             <div class="flex justify-between items-center pt-2 border-t border-sky-200/50 text-xs">
               <span class="text-slate-600 font-medium">Tổng thực chi hóa đơn:</span>
               <span id="lbl-tong-tien-hd" class="text-sky-700 font-black text-sm">0 đ</span>
             </div>
           </div>
 
-          <!-- Cột phải: Nạp Dự toán (.DOC / .DOCX / .PDF) -->
-          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-emerald-900 uppercase flex items-center gap-1.5">
-                <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> 2. Tờ trình dự toán (<span id="badge-so-dt">0 mục</span>)
-              </span>
+          <!-- Cột 2: Nạp Dự toán (.DOC / .DOCX / .PDF) -->
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-900 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> 2. Tờ trình dự toán
+                </span>
+                <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold shrink-0">0 mục</span>
+              </div>
+
               <input type="file" id="input-file-dutoan" accept=".doc,.docx,.pdf" class="hidden" onchange="xuLyTaiFileDuToan(event)">
-              <button onclick="document.getElementById('input-file-dutoan').click()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
+              <button onclick="document.getElementById('input-file-dutoan').click()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
                 <i class="fa-solid fa-upload"></i> Nạp Dự toán (.DOC/.PDF)
               </button>
+
+              <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs"></div>
             </div>
-            <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs">
-              <div class="py-3 text-center text-slate-400">Đang dùng dự toán mẫu</div>
-            </div>
+
             <div class="flex justify-between items-center pt-2 border-t border-emerald-200/50 text-xs">
               <span class="text-slate-600 font-medium">Tổng kinh phí dự toán:</span>
               <span id="lbl-tong-tien-dt-header" class="text-emerald-700 font-black text-sm">0 đ</span>
+            </div>
+          </div>
+
+          <!-- Cột 3: Tải mẫu Danh sách chi tiền (.XLSX) -->
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-purple-900 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-users-rectangle text-purple-600"></i> 3. Danh sách chi tiền
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-extrabold shrink-0">Mẫu Excel</span>
+              </div>
+
+              <a href="https://docs.google.com/spreadsheets/d/1R-MCcXwvqwqJHg6hNmjr3rKIqqVqVG5z/export?format=xlsx" target="_blank" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-download"></i> Tải mẫu Danh sách (.XLSX)
+              </a>
+
+              <div class="p-3 rounded-lg bg-white border border-dashed border-purple-200 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                <p class="font-bold text-purple-900"><i class="fa-solid fa-circle-info text-purple-600"></i> Hướng dẫn thực hiện:</p>
+                <p>1. Tải file mẫu Excel về máy, điền đầy đủ thông tin người nhận và số tiền (không cần tải ngược lại lên web).</p>
+                <p>2. Ở <strong>Tab 4 (Bảng quyết toán)</strong>, nhập trực tiếp tổng số tiền của danh sách vào ô <strong>TT Thực tế</strong> tương ứng.</p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-purple-200/50 text-[11px] text-purple-800 font-medium">
+              * Kiểm tra kỹ các dữ liệu số, đặc biệt là số 0 đầu tiên.
             </div>
           </div>
         </div>
@@ -338,7 +381,7 @@
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
           <div>
             <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Giấy đề nghị chuyển khoản</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Tick chọn các hóa đơn thuộc từng đợt chuyển khoản. Tab 3 (Bảng kê) sẽ tự động chia nhóm tương ứng.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tick chọn các hóa đơn thuộc từng phiếu chuyển khoản. Tab 3 (Bảng kê) sẽ tự động chia nhóm tương ứng.</p>
           </div>
           <button onclick="themMoiGiayDeNghiCK()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
             <i class="fa-solid fa-plus"></i> Thêm Phiếu đề nghị
@@ -355,10 +398,10 @@
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
           <div>
             <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Bảng kê đề nghị thanh toán</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Mỗi Giấy đề nghị chuyển khoản ở Tab 2 tự động tạo ra 01 Bảng kê đi kèm danh sách hóa đơn đã chọn.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Mỗi Giấy đề nghị chuyển khoản ở Tab 2 tự động tạo ra 01 Bảng kê đi kèm danh sách chứng từ đã chọn.</p>
           </div>
           <button onclick="chuyenTab(2)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-            <i class="fa-solid fa-pen-to-square text-sky-600"></i> Điều chỉnh nhóm HĐ ở Tab 2
+            <i class="fa-solid fa-pen-to-square text-sky-600"></i> Điều chỉnh chứng từ ở Tab 2
           </button>
         </div>
 
@@ -385,7 +428,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[820px]">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[840px]">
             <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
               <tr>
                 <th class="p-3 w-10 text-center">STT</th>
@@ -395,7 +438,7 @@
                 <th class="p-3 w-28 text-right">Đơn giá</th>
                 <th class="p-3 w-28 text-right">TT Dự toán</th>
                 <th class="p-3 min-w-[200px]">Hóa đơn thực chi đối ứng</th>
-                <th class="p-3 w-28 text-right">TT Thực tế</th>
+                <th class="p-3 w-32 text-right">TT Thực tế</th>
                 <th class="p-3 w-28 text-right">Chênh lệch</th>
                 <th class="p-3 w-10 text-center"></th>
               </tr>
@@ -419,7 +462,7 @@
 
   </main>
 
-  <!-- MODAL XEM TRƯỚC VĂN BẢN (A4 PREVIEW) -->
+  <!-- MODAL XEM TRƯỚC VĂN BẢN (WORD PREVIEW) -->
   <div id="modal-preview" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl">
       <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
@@ -434,7 +477,7 @@
         </div>
       </div>
       <div class="p-6 overflow-y-auto bg-slate-100 flex-1 flex justify-center">
-        <div id="preview-content" class="a4-preview"></div>
+        <div id="preview-content" class="bg-white shadow-xl mx-auto"></div>
       </div>
     </div>
   </div>
@@ -553,8 +596,8 @@
     let hoSo = {
       tenChuongTrinh: "",
       danhSachHoaDon: [],
-      danhSachGDN: [],
-      danhSachDuToan: []
+      danhSachDuToan: [],
+      danhSachGDN: []
     };
 
     let currentReviewItems = [];
@@ -566,6 +609,23 @@
     window.addEventListener("DOMContentLoaded", () => {
       khoiTaoKeoThaPan();
     });
+
+    function quayLaiCongQuanLy() {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get("from");
+      if (from === "user") { window.location.href = "portal-user.html"; return; }
+      if (from === "admin") { window.location.href = "portal-admin.html"; return; }
+      if (window.opener && !window.opener.closed) {
+        window.close();
+        setTimeout(() => { window.location.href = document.referrer || "portal-admin.html"; }, 150);
+        return;
+      }
+      if (document.referrer && document.referrer.includes(window.location.origin)) {
+        window.history.back();
+        return;
+      }
+      window.location.href = "index.html";
+    }
 
     // =========================================================================
     // KHỞI TẠO HỒ SƠ THEO THỨ TỰ TẠO THƯ MỤC
@@ -589,7 +649,7 @@
       if (hoSo.danhSachGDN.length === 0) {
         hoSo.danhSachGDN.push({
           id: "gdn_" + Date.now(),
-          tieuDe: "Thanh toán kinh phí đợt 1",
+          tieuDe: "Phiếu 1",
           nguoiDeNghi: "Nguyễn Văn Thiên",
           donViDeNghi: DEFAULT_DON_VI,
           truongDonVi: "Nguyễn Ngọc Tú",
@@ -629,32 +689,6 @@
         document.getElementById("lbl-ten-chuong-trinh-active").innerText = hoSo.tenChuongTrinh;
         hoSo.danhSachGDN.forEach(g => g.tenChuongTrinh = hoSo.tenChuongTrinh);
       }
-    }
-
-    const TEMPLATE_DRIVE_URLS = {
-      BANG_KE: "https://docs.google.com/document/d/1-XA4HxaYTNb67yLRdfayWJMhih8l6SsZ/export?format=docx",
-      QUYET_TOAN: "https://docs.google.com/document/d/1XDcG1gLv3KnEQmOmEutkSwZW5eojk1S_/export?format=docx",
-      BIEN_BAN: "https://docs.google.com/document/d/1jSSQ9VJXqzBXSTJqYjY7Qnq43MReweTT/export?format=docx",
-      GDN: "https://docs.google.com/document/d/1bJaUmdcPVMVE85mrXmERa6P0E9J7vi0P/export?format=docx"
-    };
-
-    async function taoBlobTuTemplateDrive(type, dataObj) {
-      const rawUrl = TEMPLATE_DRIVE_URLS[type];
-      const corsProxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(rawUrl);
-
-      let response;
-      try { response = await fetch(corsProxyUrl); } catch (e) { response = await fetch(rawUrl); }
-      if (!response.ok) throw new Error(`Không tải được mẫu ${type} từ Google Drive.`);
-
-      const arrayBuffer = await response.arrayBuffer();
-      const zip = new PizZip(arrayBuffer);
-      const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
-      doc.render(dataObj);
-
-      return doc.getZip().generate({
-        type: "blob",
-        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      });
     }
 
     function chuyenTab(tabIdx) {
@@ -723,7 +757,7 @@
     }
 
     // =========================================================================
-    // HIỂN THỊ & ĐỌC FILE HÓA ĐƠN (AI GEMINI + XML)
+    // 1. ĐỌC & ĐỐI SOÁT HÓA ĐƠN (AI GEMINI + XML)
     // =========================================================================
     function datCheDoXem(mode) {
       currentViewMode = mode;
@@ -1037,16 +1071,8 @@
     }
 
     // =========================================================================
-    // ĐỌC DỰ TOÁN (.DOC / .DOCX / .PDF)
+    // 2. ĐỌC TỜ TRÌNH DỰ TOÁN (.DOCX / .PDF)
     // =========================================================================
-    function taiDuToanMauThietKeInAn() {
-      hoSo.danhSachDuToan = [
-        { noiDung: "In Backdrop", dvt: "m2", soLuong: 15, donGia: 35000, thanhTienDT: 525000, hoaDonIds: [] },
-        { noiDung: "In Standee", dvt: "m2", soLuong: 10, donGia: 60000, thanhTienDT: 600000, hoaDonIds: [] },
-        { noiDung: "In Poster", dvt: "m2", soLuong: 4, donGia: 80000, thanhTienDT: 320000, hoaDonIds: [] }
-      ];
-    }
-
     async function xuLyTaiFileDuToan(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1077,7 +1103,8 @@
             soLuong: Number(it.soLuong || 1),
             donGia: Number(it.donGia || 0),
             thanhTienDT: Number(it.thanhTienDT || 0),
-            hoaDonIds: []
+            hoaDonIds: [],
+            tienThucTeTuNhap: null
           })).filter(it => it.noiDung && it.thanhTienDT > 0);
         } else if (lowerName.endsWith(".docx")) {
           const arrayBuffer = await file.arrayBuffer();
@@ -1091,7 +1118,7 @@
               const dg = chuanHoaSoTienVN(cells[4]);
               const tt = cells[5] ? chuanHoaSoTienVN(cells[5]) : (sl * dg);
               if (ten && !/nội dung|tổng cộng/i.test(ten) && tt > 0) {
-                dsMoi.push({ noiDung: ten, dvt: dvt || "Cái", soLuong: sl, donGia: dg, thanhTienDT: tt, hoaDonIds: [] });
+                dsMoi.push({ noiDung: ten, dvt: dvt || "Cái", soLuong: sl, donGia: dg, thanhTienDT: tt, hoaDonIds: [], tienThucTeTuNhap: null });
               }
             }
           });
@@ -1126,6 +1153,7 @@
     }
 
     function renderHeaderLists() {
+      // 1. Hóa đơn
       const hdContainer = document.getElementById("container-ds-hoa-don");
       const totalHd = hoSo.danhSachHoaDon.reduce((a, b) => a + b.tongTien, 0);
       document.getElementById("badge-so-hd").innerText = `${hoSo.danhSachHoaDon.length} HĐ`;
@@ -1147,6 +1175,7 @@
         `).join("");
       }
 
+      // 2. Dự toán
       const dtContainer = document.getElementById("container-tom-tat-du-toan");
       const totalDt = hoSo.danhSachDuToan.reduce((a, b) => a + b.thanhTienDT, 0);
       document.getElementById("badge-so-dt").innerText = `${hoSo.danhSachDuToan.length} mục`;
@@ -1256,9 +1285,10 @@
 
     // TAB 2: GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN
     function themMoiGiayDeNghiCK() {
+      const nextIdx = hoSo.danhSachGDN.length + 1;
       hoSo.danhSachGDN.push({
         id: "gdn_" + Date.now(),
-        tieuDe: "Thanh toán kinh phí đợt " + (hoSo.danhSachGDN.length + 1),
+        tieuDe: "Phiếu " + nextIdx,
         nguoiDeNghi: "Nguyễn Văn Thiên",
         donViDeNghi: DEFAULT_DON_VI,
         truongDonVi: "Nguyễn Ngọc Tú",
@@ -1279,7 +1309,8 @@
       const container = document.getElementById("container-ds-gdn");
       container.innerHTML = hoSo.danhSachGDN.map((gdn, idx) => {
         let ttTinh = 0;
-        hoSo.danhSachHoaDon.forEach(h => { if (gdn.cacHoaDonDuocChon.includes(h.id)) ttTinh += h.tongTien; });
+        hoSo.danhSachHoaDon.forEach(h => { if ((gdn.cacHoaDonDuocChon || []).includes(h.id)) ttTinh += h.tongTien; });
+
         const soTien = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : ttTinh;
         const hasAutoAmount = gdn.soTienTuNhap === undefined || gdn.soTienTuNhap === null;
 
@@ -1302,11 +1333,11 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-bold text-slate-500">Hóa đơn thuộc đợt chuyển khoản này:</span>
+              <span class="font-bold text-slate-500">Hóa đơn thuộc phiếu này:</span>
               ${hoSo.danhSachHoaDon.length === 0 ? '<span class="text-slate-400 italic">Chưa có hóa đơn</span>' : ""}
               ${hoSo.danhSachHoaDon.map(h => `
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${gdn.cacHoaDonDuocChon.includes(h.id) ? "bg-sky-50 border-sky-400 font-bold text-sky-900" : "bg-slate-50 border-slate-200 text-slate-600"}">
-                  <input type="checkbox" ${gdn.cacHoaDonDuocChon.includes(h.id) ? "checked" : ""} onchange="toggleHoaDonTrongGDN('${gdn.id}', '${h.id}')" class="rounded text-sky-600">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${(gdn.cacHoaDonDuocChon || []).includes(h.id) ? "bg-sky-50 border-sky-400 font-bold text-sky-900" : "bg-slate-50 border-slate-200 text-slate-600"}">
+                  <input type="checkbox" ${(gdn.cacHoaDonDuocChon || []).includes(h.id) ? "checked" : ""} onchange="toggleHoaDonTrongGDN('${gdn.id}', '${h.id}')" class="rounded text-sky-600">
                   <span>HĐ ${h.soHoaDon} (${h.tongTien.toLocaleString("vi-VN")} đ)</span>
                 </label>
               `).join("")}
@@ -1318,8 +1349,8 @@
                 <input type="text" value="${gdn.nguoiDeNghi}" onchange="hoSo.danhSachGDN[${idx}].nguoiDeNghi = this.value; renderDanhSachBangKe();" class="w-full p-2 rounded-lg input-field font-bold">
               </div>
               <div>
-                <label class="block text-slate-500 font-semibold mb-1">Đơn vị thụ hưởng</label>
-                <input type="text" value="${gdn.tenThuHuong}" onchange="hoSo.danhSachGDN[${idx}].tenThuHuong = this.value" placeholder="Tên công ty hoặc cá nhân" class="w-full p-2 rounded-lg border ${gdn.tenThuHuong ? 'auto-fill-field' : 'input-field'} font-bold">
+                <label class="block text-slate-500 font-semibold mb-1">Đơn vị / Cá nhân thụ hưởng</label>
+                <input type="text" value="${gdn.tenThuHuong}" onchange="hoSo.danhSachGDN[${idx}].tenThuHuong = this.value" placeholder="Tên công ty hoặc cá nhân nhận tiền" class="w-full p-2 rounded-lg border ${gdn.tenThuHuong ? 'auto-fill-field' : 'input-field'} font-bold">
               </div>
               <div>
                 <label class="block text-slate-500 font-semibold mb-1">Số tài khoản &amp; Ngân hàng</label>
@@ -1349,6 +1380,7 @@
       const gdn = hoSo.danhSachGDN.find(g => g.id === gdnId);
       if (!gdn) return;
       gdn.soTienTuNhap = null;
+      if (!gdn.cacHoaDonDuocChon) gdn.cacHoaDonDuocChon = [];
       if (gdn.cacHoaDonDuocChon.includes(hdId)) {
         gdn.cacHoaDonDuocChon = gdn.cacHoaDonDuocChon.filter(id => id !== hdId);
       } else {
@@ -1379,7 +1411,7 @@
     function renderDanhSachBangKe() {
       const container = document.getElementById("container-ds-bang-ke");
       if (!hoSo.danhSachGDN.length) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Chưa có đợt chuyển khoản nào ở Tab 2.</div>`;
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Chưa có phiếu chuyển khoản nào ở Tab 2.</div>`;
         return;
       }
 
@@ -1387,7 +1419,7 @@
         const selectedHds = hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id));
         const rows = layDanhSachHangHoaTheoGdn(gdn.id);
         const tongTien = rows.reduce((a, b) => a + b.thanhTien, 0);
-        const nhanHieuHd = selectedHds.length
+        const nhanHieuChungTu = selectedHds.length
           ? selectedHds.map(h => `HĐ ${h.soHoaDon}`).join(", ")
           : "Chưa chọn hóa đơn";
 
@@ -1399,7 +1431,7 @@
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">STT ${idx + 1}</span>
                   <span class="font-extrabold text-sm text-slate-800">Bảng kê — Phiếu ${idx + 1}</span>
                 </div>
-                <p class="text-xs text-slate-500">Gồm các chứng từ: <b class="text-sky-700">${nhanHieuHd}</b> • Người đề nghị: <b>${gdn.nguoiDeNghi}</b></p>
+                <p class="text-xs text-slate-500">Gồm các chứng từ: <b class="text-sky-700">${nhanHieuChungTu}</b> • Người đề nghị: <b>${gdn.nguoiDeNghi}</b></p>
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="moXemTruoc('BANG_KE', '${gdn.id}')" class="px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-xl transition">
@@ -1416,15 +1448,15 @@
                 <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                   <tr>
                     <th class="p-2.5 w-12 text-center">STT</th>
-                    <th class="p-2.5 w-24 text-center">Số HĐ</th>
-                    <th class="p-2.5 w-28 text-center">Ngày HĐ</th>
+                    <th class="p-2.5 w-28 text-center">Số chứng từ</th>
+                    <th class="p-2.5 w-28 text-center">Ngày chứng từ</th>
                     <th class="p-2.5">Nội dung chi (Hàng hóa / Dịch vụ)</th>
                     <th class="p-2.5 w-32 text-right">Số tiền đề nghị</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   ${rows.length === 0
-                    ? `<tr><td colspan="5" class="py-5 text-center text-slate-400">Chưa có hóa đơn nào được tick chọn cho đợt thanh toán này ở Tab 2</td></tr>`
+                    ? `<tr><td colspan="5" class="py-5 text-center text-slate-400">Chưa có hóa đơn nào được tick chọn cho Phiếu ${idx + 1} ở Tab 2</td></tr>`
                     : rows.map((r, rIdx) => `
                       <tr>
                         <td class="p-2.5 text-center text-slate-400">${rIdx + 1}</td>
@@ -1450,9 +1482,19 @@
     }
 
     // TAB 4: BẢNG QUYẾT TOÁN
+    function tinhTienThucTeDongDT(item) {
+      if (item.tienThucTeTuNhap !== undefined && item.tienThucTeTuNhap !== null && item.tienThucTeTuNhap !== "") {
+        return Number(item.tienThucTeTuNhap) || 0;
+      }
+      return (item.hoaDonIds || []).reduce((acc, hdId) => {
+        const hd = hoSo.danhSachHoaDon.find(h => h.id === hdId);
+        return acc + (hd ? hd.tongTien : 0);
+      }, 0);
+    }
+
     function renderQuyetToan() {
       const tbody = document.getElementById("tbody-quyet-toan");
-      let sumDT = 0, sumTT = 0;
+
       if (hoSo.danhSachDuToan.length === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-400">Chưa có dữ liệu dự toán. Vui lòng bấm <strong>"Nạp Dự toán (.DOC/.PDF)"</strong> ở khung phía trên để tải tờ trình lên.</td></tr>`;
         document.getElementById("qt-tong-dt").innerText = "0 đ";
@@ -1460,13 +1502,11 @@
         document.getElementById("qt-tong-cl").innerText = "0 đ";
         return;
       }
+
       tbody.innerHTML = hoSo.danhSachDuToan.map((item, idx) => {
-        const tienTT = (item.hoaDonIds || []).reduce((acc, hdId) => {
-          const hd = hoSo.danhSachHoaDon.find(h => h.id === hdId);
-          return acc + (hd ? hd.tongTien : 0);
-        }, 0);
+        const tienTT = tinhTienThucTeDongDT(item);
+        const isAutoTT = (item.tienThucTeTuNhap === undefined || item.tienThucTeTuNhap === null) && (item.hoaDonIds || []).length > 0;
         const cl = item.thanhTienDT - tienTT;
-        sumDT += item.thanhTienDT; sumTT += tienTT;
 
         return `
           <tr>
@@ -1478,19 +1518,52 @@
             <td class="p-2.5 text-right font-bold">${item.thanhTienDT.toLocaleString("vi-VN")} đ</td>
             <td class="p-2">
               <div class="flex flex-wrap gap-1">
-                ${hoSo.danhSachHoaDon.map(h => {
-                  const chk = (item.hoaDonIds || []).includes(h.id);
-                  return `<button onclick="toggleHdDuToan(${idx}, '${h.id}')" class="px-2 py-0.5 rounded text-[11px] font-bold border ${chk ? "bg-sky-600 text-white border-sky-600" : "bg-slate-50 text-slate-600 border-slate-200"}">${chk ? "✓ " : ""}HĐ ${h.soHoaDon}</button>`;
-                }).join("")}
+                ${hoSo.danhSachHoaDon.length === 0
+                  ? '<span class="text-[11px] text-slate-400 italic">Nhập tay bên cạnh nếu chi theo DS</span>'
+                  : hoSo.danhSachHoaDon.map(h => {
+                      const chk = (item.hoaDonIds || []).includes(h.id);
+                      return `<button onclick="toggleHdDuToan(${idx}, '${h.id}')" class="px-2 py-0.5 rounded text-[11px] font-bold border ${chk ? "bg-sky-600 text-white border-sky-600" : "bg-slate-50 text-slate-600 border-slate-200"}">${chk ? "✓ " : ""}HĐ ${h.soHoaDon}</button>`;
+                    }).join("")
+                }
               </div>
             </td>
-            <td class="p-2.5 text-right font-black text-sky-700">${tienTT.toLocaleString("vi-VN")} đ</td>
-            <td class="p-2.5 text-right font-bold ${cl >= 0 ? "text-emerald-600" : "text-rose-600"}">${(cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN")} đ</td>
+            <td class="p-2">
+              <input
+                type="number"
+                value="${tienTT}"
+                placeholder="0"
+                title="Tự cộng theo HĐ đã chọn hoặc nhập tay số tiền theo Danh sách chi"
+                oninput="capNhatTienThucTeTuNhap(${idx}, this.value)"
+                class="w-28 p-1.5 rounded border ${isAutoTT ? "auto-fill-field" : "input-field"} text-right font-black text-sky-700 text-xs"
+              >
+            </td>
+            <td id="qt-cl-${idx}" class="p-2.5 text-right font-bold ${cl >= 0 ? "text-emerald-600" : "text-rose-600"}">${(cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN")} đ</td>
             <td class="p-2 text-center"><button onclick="hoSo.danhSachDuToan.splice(${idx},1); renderAll();" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></td>
           </tr>
         `;
       }).join("");
 
+      capNhatTongQuyetToanFooter();
+    }
+
+    function capNhatTienThucTeTuNhap(idx, rawVal) {
+      const val = rawVal === "" ? 0 : (parseFloat(rawVal) || 0);
+      hoSo.danhSachDuToan[idx].tienThucTeTuNhap = val;
+      const cl = hoSo.danhSachDuToan[idx].thanhTienDT - val;
+      const clCell = document.getElementById(`qt-cl-${idx}`);
+      if (clCell) {
+        clCell.className = `p-2.5 text-right font-bold ${cl >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+        clCell.innerText = `${cl >= 0 ? "+" : ""}${cl.toLocaleString("vi-VN")} đ`;
+      }
+      capNhatTongQuyetToanFooter();
+    }
+
+    function capNhatTongQuyetToanFooter() {
+      let sumDT = 0, sumTT = 0;
+      hoSo.danhSachDuToan.forEach(it => {
+        sumDT += it.thanhTienDT;
+        sumTT += tinhTienThucTeDongDT(it);
+      });
       document.getElementById("qt-tong-dt").innerText = `${sumDT.toLocaleString("vi-VN")} đ`;
       document.getElementById("qt-tong-tt").innerText = `${sumTT.toLocaleString("vi-VN")} đ`;
       const sumCL = sumDT - sumTT;
@@ -1499,22 +1572,62 @@
 
     function toggleHdDuToan(idx, hdId) {
       if (!hoSo.danhSachDuToan[idx].hoaDonIds) hoSo.danhSachDuToan[idx].hoaDonIds = [];
+      hoSo.danhSachDuToan[idx].tienThucTeTuNhap = null;
       const arr = hoSo.danhSachDuToan[idx].hoaDonIds;
       hoSo.danhSachDuToan[idx].hoaDonIds = arr.includes(hdId) ? arr.filter(i => i !== hdId) : [...arr, hdId];
       renderQuyetToan();
     }
 
     function themDongDuToanThuCong() {
-      hoSo.danhSachDuToan.push({ noiDung: "Mục chi mới", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0, hoaDonIds: [] });
+      hoSo.danhSachDuToan.push({ noiDung: "Mục chi mới", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0, hoaDonIds: [], tienThucTeTuNhap: null });
       renderAll();
     }
 
     // =========================================================================
-    // XEM TRƯỚC & XUẤT WORD CHUẨN TEMPLATE
+    // 3. XEM TRƯỚC & XUẤT WORD TRỰC TIẾP TỪ MẪU DRIVE ("Mẫu hệ thống")
     // =========================================================================
-    function taoNoiDungHtmlMau(type, id = null) {
-      const tenChuongTrinh = hoSo.tenChuongTrinh;
+    const TEMPLATE_DRIVE_IDS = {
+      BIEN_BAN: "1UVu89O-Dsoq27TVzm1CIW8m2y4CWJ6j1eVjIm9G7Xog",
+      GDN: "1cMNH7nVyXNfUODGC8DCB_bJx8wu4KZtGR05aojuiygg",
+      BANG_KE: "1fftqMAp7o5kxIR8uV0KCLep_nQVCVtjyHnR3-UyLLPk",
+      QUYET_TOAN: "18CC0Xi1mmmvv8YOOfcvkjz1VL-gFdESm85UrvNEDUmM"
+    };
+
+    function base64ToArrayBuffer_(base64) {
+      const binaryString = window.atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function taoBlobTuTemplateDrive(type, dataObj) {
+      const fileId = TEMPLATE_DRIVE_IDS[type];
+      if (!fileId) throw new Error(`Chưa cấu hình mẫu ${type}.`);
+
+      const url = `${GEMINI_BACKEND_URL}?action=getTemplate&fileId=${encodeURIComponent(fileId)}&t=${Date.now()}`;
+      const response = await fetch(url);
+      const json = await response.json();
+      if (!json.success || !json.base64) {
+        throw new Error(json.message || `Không tải được mẫu ${type} từ Google Drive.`);
+      }
+
+      const arrayBuffer = base64ToArrayBuffer_(json.base64);
+      const zip = new PizZip(arrayBuffer);
+      const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+      doc.render(dataObj);
+
+      return doc.getZip().generate({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+    }
+
+    function chuanBiDuLieuXuatWord(type, id = null) {
       const donVi = DEFAULT_DON_VI;
+      const tenChuongTrinh = hoSo.tenChuongTrinh;
       const ngayLap = getNgayLapISO();
       const [nam, thang, ngay] = ngayLap.split("-");
       const truongDV = document.getElementById("bb_truong_don_vi").value || "Nguyễn Ngọc Tú";
@@ -1522,181 +1635,318 @@
 
       if (type === "BANG_KE") {
         const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0] || {};
+        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
         const rows = layDanhSachHangHoaTheoGdn(gdn.id);
-        const tongTien = rows.reduce((a, b) => a + b.thanhTien, 0);
-
-        return `
-          <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-            <div><p style="margin:0; font-weight:bold;">ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH</p><p style="margin:0; font-weight:bold;">Đơn vị: ${donVi}</p></div>
-            <div style="font-size:10pt; font-weight:bold;">BM.2021/KHTC/THTT/05.0</div>
-          </div>
-          <div style="text-align:center; margin:15px 0;">
-            <h2 style="margin:0; font-size:15pt; font-weight:bold;">BẢNG KÊ ĐỀ NGHỊ THANH TOÁN</h2>
-            <p style="margin:5px 0 0 0; font-style:italic;">Ngày ${ngay} tháng ${thang} năm ${nam}</p>
-          </div>
-          <div style="text-align:right; font-style:italic; margin-bottom:5px;">Đơn vị: Đồng</div>
-          <table style="width:100%; border-collapse:collapse;">
-            <thead>
-              <tr style="text-align:center; font-weight:bold;">
-                <th style="padding:6px; border:1px solid black;">Số TT</th><th style="padding:6px; border:1px solid black;">Số chứng từ</th>
-                <th style="padding:6px; border:1px solid black;">Ngày chứng từ</th><th style="padding:6px; border:1px solid black;">Nội dung chi</th>
-                <th style="padding:6px; border:1px solid black;">Số đề nghị thanh toán</th><th style="padding:6px; border:1px solid black;">Ghi chú</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r, i) => `<tr><td style="text-align:center; padding:6px; border:1px solid black;">${i + 1}</td><td style="text-align:center; padding:6px; border:1px solid black;">${r.soHd}</td><td style="text-align:center; padding:6px; border:1px solid black;">${dinhDangNgayVN(r.ngay)}</td><td style="padding:6px; border:1px solid black;">${r.tenHang}</td><td style="text-align:right; padding:6px; border:1px solid black;">${r.thanhTien.toLocaleString("vi-VN")}</td><td style="border:1px solid black;"></td></tr>`).join("")}
-              <tr style="font-weight:bold;"><td colspan="4" style="text-align:center; padding:6px; border:1px solid black;">Tổng cộng</td><td style="text-align:right; padding:6px; border:1px solid black;">${tongTien.toLocaleString("vi-VN")}</td><td style="border:1px solid black;"></td></tr>
-            </tbody>
-          </table>
-          <p style="margin:12px 0;">Số tiền đề nghị thanh toán viết bằng chữ: <i>${docSoThanhChu(tongTien)}</i></p>
-          <table style="width:100%; border:none; margin-top:25px; text-align:center;">
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trưởng phòng KHTC<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Kế toán trưởng<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Trưởng đơn vị<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Người đề nghị<br><i style="font-weight:normal;">(Ký, họ tên)</i></td></tr>
-            <tr style="border:none; height:60px;"><td colspan="4" style="border:none;"></td></tr>
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trương Thị Thùy Trang</td><td style="border:none;"></td><td style="border:none;">${truongDV}</td><td style="border:none;">${gdn.nguoiDeNghi || nguoiDeNghiMacDinh}</td></tr>
-          </table>
-          <div style="margin-top:25px; text-align:center;"><p style="margin:0; font-weight:bold;">Ban Giám hiệu</p><p style="margin:0; font-style:italic;">(Ký, họ tên)</p><div style="height:50px;"></div><p style="margin:0; font-weight:bold;">Trần Diệp Tuấn</p></div>
-        `;
+        const tong = rows.reduce((a, b) => a + b.thanhTien, 0);
+        return {
+          outName: `Bang_ke_Phieu_${sttPhieu}.docx`,
+          dataObj: {
+            don_vi: donVi,
+            ngay,
+            thang,
+            nam,
+            items: rows.map((r, i) => ({
+              stt: i + 1,
+              so_hd: r.soHd,
+              ngay_hd: dinhDangNgayVN(r.ngay),
+              ten_hang: r.tenHang,
+              thanh_tien: r.thanhTien.toLocaleString("vi-VN"),
+              ghi_chu: ""
+            })),
+            tong_tien: tong.toLocaleString("vi-VN"),
+            tong_chu: docSoThanhChu(tong),
+            truong_don_vi: truongDV,
+            nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh
+          }
+        };
       }
 
       if (type === "BIEN_BAN") {
-        const selId = document.getElementById("select-hd-bien-ban").value;
+        const selId = id || document.getElementById("select-hd-bien-ban").value;
         const cur = hoSo.danhSachHoaDon.find(h => h.id === selId) || hoSo.danhSachHoaDon[0] || { items: [], tongTien: 0 };
-        const soHd = document.getElementById("bb_so_hd").value;
-        const ngayRaw = document.getElementById("bb_ngay_hd").value;
-        const dongNgayChu = dinhDangNgayChuVN(ngayRaw);
-        const dongNgayThuong = dongNgayChu ? dongNgayChu.charAt(0).toLowerCase() + dongNgayChu.slice(1) : "";
-        const ngGiao = document.getElementById("bb_nguoi_giao").value.trim();
-        const cvGiao = formatChucVuGiao(document.getElementById("bb_chuc_vu_giao").value);
-        const ngNhan = document.getElementById("bb_nguoi_nhan").value.trim();
-        const cvNhan = formatChucVuNhan(document.getElementById("bb_chuc_vu_nhan").value);
+        const isCurrentSelect = selId === document.getElementById("select-hd-bien-ban").value;
+        const soHdVal = isCurrentSelect ? document.getElementById("bb_so_hd").value : cur.soHoaDon;
+        const ngayVal = isCurrentSelect ? document.getElementById("bb_ngay_hd").value : cur.ngayHoaDon;
+        const dvBanVal = isCurrentSelect ? document.getElementById("bb_don_vi_ban").value : cur.donViBan;
+        const ngGiaoVal = isCurrentSelect ? document.getElementById("bb_nguoi_giao").value : (cur.nguoiGiao || "");
+        const cvGiaoVal = isCurrentSelect ? document.getElementById("bb_chuc_vu_giao").value : (cur.chucVuGiao || "");
+        const ngNhanVal = isCurrentSelect ? document.getElementById("bb_nguoi_nhan").value : (cur.nguoiNhan || "");
+        const cvNhanVal = isCurrentSelect ? document.getElementById("bb_chuc_vu_nhan").value : (cur.chucVuNhan || "");
 
-        return `
-          <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-            <div><p style="margin:0; font-weight:bold;">ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH</p><p style="margin:0; font-weight:bold;">Đơn vị: ${donVi}</p></div>
-            <div style="font-size:10pt; font-weight:bold;">BM.2021/KHTC/BBNH/08.0</div>
-          </div>
-          <div style="text-align:center; margin-bottom:15px;">
-            <h2 style="margin:0; font-size:15pt; font-weight:bold;">BIÊN BẢN TIẾP NHẬN HÀNG</h2>
-            <p style="margin:5px 0 0 0; font-style:italic;">${dongNgayChu}</p>
-          </div>
-          <p style="margin:3px 0;">Căn cứ hóa đơn mua hàng số: <b>${soHd}</b> ${dongNgayThuong}.</p>
-          <p style="margin:3px 0;">Của: <b>${document.getElementById("bb_don_vi_ban").value}</b></p>
-          <p style="margin:3px 0;">Chúng tôi gồm:</p>
-          <p style="margin:3px 0; padding-left:15px;">- Ông/bà: <b>${ngGiao}</b>, chức vụ: ${cvGiao}</p>
-          <p style="margin:3px 0; padding-left:15px;">- Ông/bà: <b>${ngNhan}</b>, chức vụ: ${cvNhan}</p>
-          <p style="margin:3px 0;">Địa điểm giao nhận hàng hóa: Đại học Y Dược TP. Hồ Chí Minh.</p>
-          <table style="width:100%; border-collapse:collapse; margin-top:10px;">
-            <thead>
-              <tr style="text-align:center; font-weight:bold;">
-                <th style="padding:5px; border:1px solid black;">STT</th><th style="padding:5px; border:1px solid black;">Tên vật tư, hàng hóa</th>
-                <th style="padding:5px; border:1px solid black;">Thông số KT</th><th style="padding:5px; border:1px solid black;">Nước SX</th>
-                <th style="padding:5px; border:1px solid black;">ĐVT</th><th style="padding:5px; border:1px solid black;">SL</th>
-                <th style="padding:5px; border:1px solid black;">Đơn giá</th><th style="padding:5px; border:1px solid black;">Thành tiền</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(cur.items || []).map((r, i) => `<tr><td style="text-align:center; padding:5px; border:1px solid black;">${i + 1}</td><td style="padding:5px; border:1px solid black;">${r.tenHang}</td><td style="text-align:center; padding:5px; border:1px solid black;">-</td><td style="text-align:center; padding:5px; border:1px solid black;">Việt Nam</td><td style="text-align:center; padding:5px; border:1px solid black;">${r.dvt}</td><td style="text-align:center; padding:5px; border:1px solid black;">${r.soLuong}</td><td style="text-align:right; padding:5px; border:1px solid black;">${r.donGia.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:5px; border:1px solid black;">${r.thanhTien.toLocaleString("vi-VN")}</td></tr>`).join("")}
-              <tr style="font-weight:bold; text-align:center;"><td colspan="2" style="border:1px solid black;">Cộng</td><td style="border:1px solid black;">x</td><td style="border:1px solid black;">x</td><td style="border:1px solid black;">x</td><td style="border:1px solid black;">x</td><td style="border:1px solid black;">x</td><td style="text-align:right; padding:5px; border:1px solid black;">${cur.tongTien.toLocaleString("vi-VN")}</td></tr>
-            </tbody>
-          </table>
-          <p style="margin:12px 0 25px 0;">Tổng số tiền bằng chữ: <i>${docSoThanhChu(cur.tongTien)}</i></p>
-          <table style="width:100%; border:none; text-align:center;">
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trưởng đơn vị bên nhận<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Kế toán thanh toán<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Người nhận<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Người giao<br><i style="font-weight:normal;">(Ký, họ tên)</i></td></tr>
-            <tr style="border:none; height:60px;"><td colspan="4" style="border:none;"></td></tr>
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">${truongDV}</td><td style="border:none;"></td><td style="border:none;">${ngNhan}</td><td style="border:none;">${ngGiao}</td></tr>
-          </table>
-        `;
+        const chuoiNgay = dinhDangNgayChuVN(ngayVal).replace(/^Ngày\s+/i, "");
+        return {
+          outName: `Bien_ban_tiep_nhan_HD_${soHdVal}.docx`,
+          dataObj: {
+            don_vi: donVi,
+            ngay_hd: chuoiNgay,
+            so_hd: soHdVal,
+            don_vi_ban: dvBanVal,
+            nguoi_giao: ngGiaoVal.trim(),
+            chuc_vu_giao: formatChucVuGiao(cvGiaoVal),
+            nguoi_lap_bang: ngNhanVal.trim(),
+            chuc_vu_nhan: formatChucVuNhan(cvNhanVal),
+            items: (cur.items || []).map((it, i) => ({
+              stt: i + 1,
+              ten_hang: it.tenHang,
+              thong_so_kt: "-",
+              nuoc_sx: "Việt Nam",
+              dvt: it.dvt,
+              so_luong: it.soLuong,
+              don_gia: it.donGia.toLocaleString("vi-VN"),
+              thanh_tien: it.thanhTien.toLocaleString("vi-VN")
+            })),
+            tong_tien: (cur.tongTien || 0).toLocaleString("vi-VN"),
+            tong_chu: docSoThanhChu(cur.tongTien || 0),
+            truong_don_vi: truongDV
+          }
+        };
       }
 
       if (type === "GDN") {
         const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0] || {};
-        let tt = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
+        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
+        const tongHdGdn = hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
+        let tt = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : tongHdGdn;
         const ndCk = (gdn.noiDungCk || "").trim() || `Thanh toán kinh phí ${tenChuongTrinh}`;
-        return `
-          <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-            <div><p style="margin:0; font-weight:bold;">ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH</p><p style="margin:0; font-weight:bold;">Đơn vị: ${donVi}</p></div>
-            <div style="font-size:10pt; font-weight:bold;">BM.2021/KHTC/TTCK/02.0</div>
-          </div>
-          <div style="text-align:center; margin-bottom:15px;">
-            <h2 style="margin:0; font-size:15pt; font-weight:bold;">GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN</h2>
-            <p style="margin:5px 0 0 0; font-style:italic;">Ngày ${ngay} tháng ${thang} năm ${nam}</p>
-          </div>
-          <p style="text-align:center; font-weight:bold;">Kính gửi: Ban Giám hiệu Đại học Y Dược Thành phố Hồ Chí Minh</p>
-          <p style="margin:3px 0;">Họ tên người thanh toán: <b>${gdn.nguoiDeNghi || nguoiDeNghiMacDinh}</b></p>
-          <p style="margin:3px 0;">Đơn vị: ${donVi}</p>
-          <p style="margin:3px 0;">Kính đề nghị Ban Giám hiệu cho tôi được thanh toán chuyển khoản các khoản tiền sau:</p>
-          <table style="width:100%; border-collapse:collapse; margin:10px 0;">
-            <thead><tr style="text-align:center; font-weight:bold;"><th style="padding:6px; border:1px solid black;">STT</th><th style="padding:6px; border:1px solid black;">Nội dung thanh toán</th><th style="padding:6px; border:1px solid black;">Số tiền (đồng)</th></tr></thead>
-            <tbody>
-              <tr><td style="text-align:center; padding:6px; border:1px solid black;">1</td><td style="padding:6px; border:1px solid black;">Thanh toán kinh phí ${tenChuongTrinh}</td><td style="text-align:right; padding:6px; border:1px solid black; font-weight:bold;">${tt.toLocaleString("vi-VN")}</td></tr>
-              <tr style="font-weight:bold;"><td colspan="2" style="text-align:center; padding:6px; border:1px solid black;">Tổng cộng</td><td style="text-align:right; padding:6px; border:1px solid black;">${tt.toLocaleString("vi-VN")}</td></tr>
-            </tbody>
-          </table>
-          <p style="margin:4px 0;">Số tiền đề nghị thanh toán viết bằng chữ: <i>${docSoThanhChu(tt)}</i></p>
-          <p style="margin:4px 0;">Nguồn kinh phí: Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.</p>
-          <p style="margin:4px 0; font-weight:bold;">* Chuyển khoản cho đơn vị cung cấp hàng hóa, dịch vụ:</p>
-          <p style="margin:3px 0; padding-left:15px;">- Tên đơn vị được hưởng: <b>${gdn.tenThuHuong || ""}</b></p>
-          <p style="margin:3px 0; padding-left:15px;">- Tài khoản số: <b>${gdn.stk || ""}</b></p>
-          <p style="margin:3px 0; padding-left:15px;">- Địa chỉ: TP. Hồ Chí Minh</p>
-          <p style="margin:3px 0; padding-left:15px;">- Nội dung chuyển khoản: ${ndCk}</p>
-          <table style="width:100%; border:none; margin-top:25px; text-align:center;">
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trưởng phòng KHTC<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Kế toán trưởng<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Trưởng đơn vị<br><i style="font-weight:normal;">(Ký, họ tên)</i></td><td style="border:none;">Người đề nghị<br><i style="font-weight:normal;">(Ký, họ tên)</i></td></tr>
-            <tr style="border:none; height:60px;"><td colspan="4" style="border:none;"></td></tr>
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trương Thị Thùy Trang</td><td style="border:none;"></td><td style="border:none;">${truongDV}</td><td style="border:none;">${gdn.nguoiDeNghi || nguoiDeNghiMacDinh}</td></tr>
-          </table>
-          <div style="margin-top:25px; text-align:center;"><p style="margin:0; font-weight:bold;">Ban Giám hiệu</p><p style="margin:0; font-style:italic;">(Ký, họ tên)</p><div style="height:50px;"></div><p style="margin:0; font-weight:bold;">Trần Diệp Tuấn</p></div>
-        `;
+
+        return {
+          outName: `Giay_de_nghi_CK_Phieu_${sttPhieu}.docx`,
+          dataObj: {
+            don_vi: donVi,
+            ngay,
+            thang,
+            nam,
+            nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh,
+            ten_chuong_trinh: tenChuongTrinh,
+            tong_tien: tt.toLocaleString("vi-VN"),
+            tong_chu: docSoThanhChu(tt),
+            nguon_kinh_phi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
+            ten_thu_huong: gdn.tenThuHuong || "",
+            stk: gdn.stk || "",
+            ngan_hang: "",
+            dia_chi: "TP. Hồ Chí Minh",
+            noi_dung_ck: ndCk.replace(/^Thanh toán tiền\s*/i, ""),
+            truong_don_vi: truongDV
+          }
+        };
       }
 
       if (type === "QUYET_TOAN") {
         let sumDT = 0, sumTT = 0;
         const rows = hoSo.danhSachDuToan.map((it, idx) => {
-          const tt = (it.hoaDonIds || []).reduce((acc, hId) => acc + (hoSo.danhSachHoaDon.find(h => h.id === hId)?.tongTien || 0), 0);
-          sumDT += it.thanhTienDT; sumTT += tt;
-          return { ...it, stt: idx + 1, tt, cl: it.thanhTienDT - tt };
+          const tt = tinhTienThucTeDongDT(it);
+          const cl = it.thanhTienDT - tt;
+          sumDT += it.thanhTienDT;
+          sumTT += tt;
+          return {
+            stt: idx + 1,
+            noi_dung: it.noiDung,
+            dvt: it.dvt,
+            so_luong: it.soLuong,
+            don_gia: it.donGia.toLocaleString("vi-VN"),
+            tt_du_toan: it.thanhTienDT.toLocaleString("vi-VN"),
+            tt_thuc_te: tt.toLocaleString("vi-VN"),
+            chenh_lech: (cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN")
+          };
         });
-
-        return `
-          <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-            <div style="text-align:center;"><p style="margin:0; font-weight:bold;">THÀNH ĐOÀN TP. HỒ CHÍ MINH</p><p style="margin:0; font-weight:bold;">BCH ĐOÀN ĐẠI HỌC Y DƯỢC<br>THÀNH PHỐ HỒ CHÍ MINH</p><p style="margin:0;">***</p></div>
-            <div style="text-align:center;"><p style="margin:0; font-weight:bold;">ĐOÀN TNCS HỒ CHÍ MINH</p><p style="margin:5px 0 0 0; font-style:italic;">TP. Hồ Chí Minh, ngày ${ngay} tháng ${thang} năm ${nam}</p></div>
-          </div>
-          <div style="text-align:center; margin:15px 0;"><h2 style="margin:0; font-size:15pt; font-weight:bold;">BẢNG QUYẾT TOÁN</h2><p style="margin:4px 0 0 0; font-weight:bold;">${tenChuongTrinh}</p><p style="margin:0;">----------</p></div>
-          <table style="width:100%; border-collapse:collapse; font-size:10.5pt;">
-            <thead>
-              <tr style="text-align:center; font-weight:bold;">
-                <th style="padding:5px; border:1px solid black;">STT</th><th style="padding:5px; border:1px solid black;">Nội dung</th><th style="padding:5px; border:1px solid black;">ĐVT</th><th style="padding:5px; border:1px solid black;">SL</th>
-                <th style="padding:5px; border:1px solid black;">Giá tiền</th><th style="padding:5px; border:1px solid black;">TT Dự toán</th><th style="padding:5px; border:1px solid black;">TT Thực tế</th><th style="padding:5px; border:1px solid black;">Chênh lệch</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `<tr><td style="text-align:center; padding:5px; border:1px solid black;">${r.stt}</td><td style="padding:5px; border:1px solid black;">${r.noiDung}</td><td style="text-align:center; padding:5px; border:1px solid black;">${r.dvt}</td><td style="text-align:center; padding:5px; border:1px solid black;">${r.soLuong}</td><td style="text-align:right; padding:5px; border:1px solid black;">${r.donGia.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:5px; border:1px solid black;">${r.thanhTienDT.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:5px; border:1px solid black; font-weight:bold;">${r.tt.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:5px; border:1px solid black;">${(r.cl >= 0 ? "+" : "") + r.cl.toLocaleString("vi-VN")}</td></tr>`).join("")}
-              <tr style="font-weight:bold;"><td colspan="5" style="text-align:center; padding:6px; border:1px solid black;">TỔNG CỘNG</td><td style="text-align:right; padding:6px; border:1px solid black;">${sumDT.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:6px; border:1px solid black;">${sumTT.toLocaleString("vi-VN")}</td><td style="text-align:right; padding:6px; border:1px solid black;">${((sumDT - sumTT) >= 0 ? "+" : "") + (sumDT - sumTT).toLocaleString("vi-VN")}</td></tr>
-            </tbody>
-          </table>
-          <p style="margin:10px 0 4px 0;">Số tiền bằng chữ: <i>${docSoThanhChu(sumTT)}</i></p>
-          <p style="margin:0 0 15px 0;">Nguồn kinh phí: Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.</p>
-          <table style="width:100%; border:none; margin-top:20px; text-align:center;">
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">PHÒNG KẾ HOẠCH TÀI CHÍNH<br>TRƯỞNG PHÒNG</td><td style="border:none;">TM. BTV ĐOÀN ĐH Y DƯỢC TPHCM<br>BÍ THƯ</td></tr>
-            <tr style="border:none; height:60px;"><td colspan="2" style="border:none;"></td></tr>
-            <tr style="border:none; font-weight:bold;"><td style="border:none;">Trương Thị Thùy Trang</td><td style="border:none;">Nguyễn Ngọc Tú</td></tr>
-          </table>
-          <div style="margin-top:20px; text-align:center;"><p style="margin:0; font-weight:bold;">DUYỆT CỦA BAN GIÁM HIỆU</p></div>
-        `;
+        return {
+          outName: "Bang_quyet_toan_kinh_phi.docx",
+          dataObj: {
+            ngay,
+            thang,
+            nam,
+            ten_chuong_trinh: tenChuongTrinh,
+            items: rows,
+            tong_du_toan: sumDT.toLocaleString("vi-VN"),
+            tong_thuc_te: sumTT.toLocaleString("vi-VN"),
+            tong_chenh_lech: ((sumDT - sumTT) >= 0 ? "+" : "") + (sumDT - sumTT).toLocaleString("vi-VN"),
+            tong_chu: docSoThanhChu(sumTT)
+          }
+        };
       }
-      return "";
+
+      throw new Error("Loại biểu mẫu không hợp lệ.");
     }
 
-    function moXemTruoc(type, id = null) {
-      const htmlContent = taoNoiDungHtmlMau(type, id);
-      if (!htmlContent) return;
-      document.getElementById("preview-content").innerHTML = htmlContent;
-      document.getElementById("btn-download-from-preview").onclick = () => taiFileWord(type, id);
-      document.getElementById("modal-preview").classList.remove("hidden");
+    function kiemTraDuLieuTruocKhiXuat(type, id = null) {
+      if (type === "BIEN_BAN") {
+        if (!hoSo.danhSachHoaDon.length) {
+          return "Chưa có hóa đơn nào. Vui lòng tải hóa đơn lên trước.";
+        }
+        const selId = id || document.getElementById("select-hd-bien-ban").value;
+        const cur = hoSo.danhSachHoaDon.find(h => h.id === selId) || hoSo.danhSachHoaDon[0];
+        const isCurrent = selId === document.getElementById("select-hd-bien-ban").value;
+
+        const soHd = (isCurrent ? document.getElementById("bb_so_hd").value : cur.soHoaDon || "").trim();
+        const ngayHd = (isCurrent ? document.getElementById("bb_ngay_hd").value : cur.ngayHoaDon || "").trim();
+        const dvBan = (isCurrent ? document.getElementById("bb_don_vi_ban").value : cur.donViBan || "").trim();
+        const truongDV = document.getElementById("bb_truong_don_vi").value.trim();
+        const ngGiao = (isCurrent ? document.getElementById("bb_nguoi_giao").value : cur.nguoiGiao || "").trim();
+        const cvGiao = (isCurrent ? document.getElementById("bb_chuc_vu_giao").value : cur.chucVuGiao || "").trim();
+        const ngNhan = (isCurrent ? document.getElementById("bb_nguoi_nhan").value : cur.nguoiNhan || "").trim();
+        const cvNhan = (isCurrent ? document.getElementById("bb_chuc_vu_nhan").value : cur.chucVuNhan || "").trim();
+
+        const thieu = [];
+        if (!soHd) thieu.push("Căn cứ HĐ số");
+        if (!ngayHd) thieu.push("Ngày hóa đơn");
+        if (!dvBan) thieu.push("Đơn vị bán hàng");
+        if (!truongDV) thieu.push("Trưởng đơn vị ký nhận");
+        if (!ngGiao) thieu.push("Bên giao — Họ và tên");
+        if (!cvGiao) thieu.push("Bên giao — Chức vụ");
+        if (!ngNhan) thieu.push("Bên nhận — Họ và tên");
+        if (!cvNhan) thieu.push("Bên nhận — Chức vụ");
+
+        if (thieu.length > 0) {
+          return `Biên bản tiếp nhận (HĐ ${soHd || "?"}) còn thiếu: <b>${thieu.join(", ")}</b>.`;
+        }
+      }
+
+      if (type === "GDN") {
+        const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0];
+        if (!gdn) return "Chưa có phiếu đề nghị chuyển khoản nào.";
+        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
+        const tongHdGdn = hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
+        const soTien = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : tongHdGdn;
+
+        const thieu = [];
+        if (!String(gdn.nguoiDeNghi || "").trim()) thieu.push("Người đề nghị");
+        if (!String(gdn.tenThuHuong || "").trim()) thieu.push("Đơn vị / Cá nhân thụ hưởng");
+        if (!String(gdn.stk || "").trim()) thieu.push("Số tài khoản & Ngân hàng");
+        if (!String(gdn.noiDungCk || "").trim()) thieu.push("Nội dung chuyển khoản");
+        if (!soTien || soTien <= 0) thieu.push("Số tiền đề nghị (> 0 đ)");
+
+        if (thieu.length > 0) {
+          return `Giấy đề nghị chuyển khoản (Phiếu ${sttPhieu}) còn thiếu: <b>${thieu.join(", ")}</b>.`;
+        }
+      }
+
+      if (type === "BANG_KE") {
+        const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0];
+        if (!gdn) return "Chưa có phiếu đề nghị nào để lập bảng kê.";
+        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
+        const rows = layDanhSachHangHoaTheoGdn(gdn.id);
+        if (!rows.length) {
+          return `Bảng kê (Phiếu ${sttPhieu}) chưa có hóa đơn nào được chọn ở Tab 2.`;
+        }
+      }
+
+      if (type === "QUYET_TOAN") {
+        if (!hoSo.danhSachDuToan.length) {
+          return "Chưa có dữ liệu dự toán. Vui lòng nạp Tờ trình dự toán hoặc thêm dòng trước.";
+        }
+        const dongTrong = hoSo.danhSachDuToan.findIndex(it => !String(it.noiDung || "").trim() || !String(it.dvt || "").trim());
+        if (dongTrong !== -1) {
+          return `Bảng quyết toán dòng #${dongTrong + 1} đang bị trống Nội dung hoặc ĐVT.`;
+        }
+      }
+
+      return null;
+    }
+
+    async function moXemTruoc(type, id = null) {
+      const loi = kiemTraDuLieuTruocKhiXuat(type, id);
+      if (loi) {
+        Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loi });
+        return;
+      }
+      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const { dataObj } = chuanBiDuLieuXuatWord(type, id);
+        const blob = await taoBlobTuTemplateDrive(type, dataObj);
+
+        const container = document.getElementById("preview-content");
+        container.innerHTML = "";
+        container.className = "bg-white shadow-xl mx-auto";
+
+        await window.docx.renderAsync(blob, container, null, {
+          inWrapper: false,
+          ignoreWidth: false,
+          ignoreHeight: false
+        });
+
+        document.getElementById("btn-download-from-preview").onclick = () => taiFileWord(type, id);
+        Swal.close();
+        document.getElementById("modal-preview").classList.remove("hidden");
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi xem trước", err.message, "error");
+      }
     }
 
     function dongModalPreview() {
       document.getElementById("modal-preview").classList.add("hidden");
+      document.getElementById("preview-content").innerHTML = "";
+    }
+
+    async function taiFileWord(type, id = null) {
+      const loi = kiemTraDuLieuTruocKhiXuat(type, id);
+      if (loi) {
+        Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loi });
+        return;
+      }
+      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const { dataObj, outName } = chuanBiDuLieuXuatWord(type, id);
+        const blob = await taoBlobTuTemplateDrive(type, dataObj);
+        saveAs(blob, outName);
+        Swal.close();
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi xuất Word", err.message, "error");
+      }
+    }
+
+    async function taiTronBoHoSo() {
+      if (!hoSo.danhSachHoaDon.length && !hoSo.danhSachDuToan.length) {
+        Swal.fire({ icon: "warning", title: "Hồ sơ trống", text: "Vui lòng tải hóa đơn và dự toán trước khi xuất." });
+        return;
+      }
+      for (const hd of hoSo.danhSachHoaDon) {
+        const loiBb = kiemTraDuLieuTruocKhiXuat("BIEN_BAN", hd.id);
+        if (loiBb) { chuyenTab(1); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiBb }); return; }
+      }
+      for (const gdn of hoSo.danhSachGDN) {
+        const loiGdn = kiemTraDuLieuTruocKhiXuat("GDN", gdn.id);
+        if (loiGdn) { chuyenTab(2); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiGdn }); return; }
+        const loiBk = kiemTraDuLieuTruocKhiXuat("BANG_KE", gdn.id);
+        if (loiBk) { chuyenTab(3); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiBk }); return; }
+      }
+      const loiQt = kiemTraDuLieuTruocKhiXuat("QUYET_TOAN");
+      if (loiQt) { chuyenTab(4); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiQt }); return; }
+
+      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const zip = new JSZip();
+
+        for (let i = 0; i < hoSo.danhSachHoaDon.length; i++) {
+          const cur = hoSo.danhSachHoaDon[i];
+          const { dataObj } = chuanBiDuLieuXuatWord("BIEN_BAN", cur.id);
+          const blobBb = await taoBlobTuTemplateDrive("BIEN_BAN", dataObj);
+          zip.file(`1_${i + 1}_Bien_ban_tiep_nhan_HD_${cur.soHoaDon}.docx`, blobBb);
+        }
+
+        for (let i = 0; i < hoSo.danhSachGDN.length; i++) {
+          const gdn = hoSo.danhSachGDN[i];
+          const gdnPack = chuanBiDuLieuXuatWord("GDN", gdn.id);
+          const blobGdn = await taoBlobTuTemplateDrive("GDN", gdnPack.dataObj);
+          zip.file(`2_${i + 1}_Giay_de_nghi_CK_Phieu_${i + 1}.docx`, blobGdn);
+
+          const bkPack = chuanBiDuLieuXuatWord("BANG_KE", gdn.id);
+          const blobBk = await taoBlobTuTemplateDrive("BANG_KE", bkPack.dataObj);
+          zip.file(`3_${i + 1}_Bang_ke_Phieu_${i + 1}.docx`, blobBk);
+        }
+
+        const qtPack = chuanBiDuLieuXuatWord("QUYET_TOAN");
+        const blobQt = await taoBlobTuTemplateDrive("QUYET_TOAN", qtPack.dataObj);
+        zip.file("4_Bang_quyet_toan_kinh_phi.docx", blobQt);
+
+        const content = await zip.generateAsync({ type: "blob" });
+        saveAs(content, "Ho_so_quyet_toan_UMP.zip");
+        Swal.close();
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi đóng gói hồ sơ", err.message, "error");
+      }
     }
 
     function docSoThanhChu(so) {
@@ -1719,148 +1969,6 @@
       return (res.charAt(0).toUpperCase() + res.slice(1) + " đồng.").replace(/\s+/g, " ");
     }
 
-    async function taiFileWord(type, id = null) {
-      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const donVi = DEFAULT_DON_VI;
-        const tenChuongTrinh = hoSo.tenChuongTrinh;
-        const ngayLap = getNgayLapISO();
-        const [nam, thang, ngay] = ngayLap.split("-");
-        const truongDV = document.getElementById("bb_truong_don_vi").value || "Nguyễn Ngọc Tú";
-        const nguoiDeNghiMacDinh = "Nguyễn Văn Thiên";
-
-        let dataObj = {}, outName = "van_ban.docx";
-
-        if (type === "BANG_KE") {
-          const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
-          outName = `Bang_ke_Phieu_${sttPhieu}.docx`;
-          const rows = layDanhSachHangHoaTheoGdn(gdn.id);
-          const tong = rows.reduce((a, b) => a + b.thanhTien, 0);
-          dataObj = {
-            don_vi: donVi, ngay, thang, nam,
-            items: rows.map((r, i) => ({ stt: i + 1, so_hd: r.soHd, ngay_hd: dinhDangNgayVN(r.ngay), ten_hang: r.tenHang, thanh_tien: r.thanhTien.toLocaleString("vi-VN"), ghi_chu: "" })),
-            tong_tien: tong.toLocaleString("vi-VN"), tong_chu: docSoThanhChu(tong), truong_don_vi: truongDV, nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh
-          };
-        } else if (type === "BIEN_BAN") {
-          const selId = document.getElementById("select-hd-bien-ban").value;
-          const cur = hoSo.danhSachHoaDon.find(h => h.id === selId) || hoSo.danhSachHoaDon[0] || { items: [], tongTien: 0 };
-          outName = `Bien_ban_tiep_nhan_HD_${cur.soHoaDon}.docx`;
-          const chuoiNgay = dinhDangNgayChuVN(document.getElementById("bb_ngay_hd").value).replace(/^Ngày\s+/i, "");
-          dataObj = {
-            don_vi: donVi,
-            ngay_hd: chuoiNgay,
-            so_hd: document.getElementById("bb_so_hd").value,
-            don_vi_ban: document.getElementById("bb_don_vi_ban").value,
-            nguoi_giao: document.getElementById("bb_nguoi_giao").value.trim(),
-            chuc_vu_giao: formatChucVuGiao(document.getElementById("bb_chuc_vu_giao").value),
-            nguoi_lap_bang: document.getElementById("bb_nguoi_nhan").value.trim(),
-            chuc_vu_nhan: formatChucVuNhan(document.getElementById("bb_chuc_vu_nhan").value),
-            items: cur.items.map((it, i) => ({ stt: i + 1, ten_hang: it.tenHang, thong_so_kt: "-", nuoc_sx: "Việt Nam", dvt: it.dvt, so_luong: it.soLuong, don_gia: it.donGia.toLocaleString("vi-VN"), thanh_tien: it.thanhTien.toLocaleString("vi-VN") })),
-            tong_tien: cur.tongTien.toLocaleString("vi-VN"),
-            tong_chu: docSoThanhChu(cur.tongTien),
-            truong_don_vi: truongDV
-          };
-        } else if (type === "GDN") {
-          const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
-          outName = `Giay_de_nghi_CK_Phieu_${sttPhieu}.docx`;
-          let tt = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
-          const ndCk = (gdn.noiDungCk || "").trim() || `Thanh toán kinh phí ${tenChuongTrinh}`;
-          dataObj = {
-            don_vi: donVi, nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh, ten_chuong_trinh: tenChuongTrinh,
-            tong_tien: tt.toLocaleString("vi-VN"), tong_chu: docSoThanhChu(tt),
-            nguon_kinh_phi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
-            ten_thu_huong: gdn.tenThuHuong || "", stk: gdn.stk || "", ngan_hang: "", dia_chi: "TP. Hồ Chí Minh",
-            noi_dung_ck: ndCk.replace(/^Thanh toán tiền\s*/i, ""), truong_don_vi: truongDV
-          };
-        } else if (type === "QUYET_TOAN") {
-          outName = "Bang_quyet_toan_kinh_phi.docx";
-          let sumDT = 0, sumTT = 0;
-          const rows = hoSo.danhSachDuToan.map((it, idx) => {
-            const tt = (it.hoaDonIds || []).reduce((acc, hId) => acc + (hoSo.danhSachHoaDon.find(h => h.id === hId)?.tongTien || 0), 0);
-            const cl = it.thanhTienDT - tt; sumDT += it.thanhTienDT; sumTT += tt;
-            return { stt: idx + 1, noi_dung: it.noiDung, dvt: it.dvt, so_luong: it.soLuong, don_gia: it.donGia.toLocaleString("vi-VN"), tt_du_toan: it.thanhTienDT.toLocaleString("vi-VN"), tt_thuc_te: tt.toLocaleString("vi-VN"), chenh_lech: (cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN") };
-          });
-          dataObj = { ten_chuong_trinh: tenChuongTrinh, items: rows, tong_du_toan: sumDT.toLocaleString("vi-VN"), tong_thuc_te: sumTT.toLocaleString("vi-VN"), tong_chenh_lech: ((sumDT - sumTT) >= 0 ? "+" : "") + (sumDT - sumTT).toLocaleString("vi-VN"), tong_chu: docSoThanhChu(sumTT) };
-        }
-
-        const blob = await taoBlobTuTemplateDrive(type, dataObj);
-        saveAs(blob, outName);
-        Swal.close();
-      } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
-    }
-
-    async function taiTronBoHoSo() {
-      if (!hoSo.danhSachHoaDon.length) return;
-      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const zip = new JSZip();
-        const donVi = DEFAULT_DON_VI;
-        const tenChuongTrinh = hoSo.tenChuongTrinh;
-        const ngayLap = getNgayLapISO();
-        const [nam, thang, ngay] = ngayLap.split("-");
-        const truongDV = document.getElementById("bb_truong_don_vi").value || "Nguyễn Ngọc Tú";
-        const nguoiDeNghiMacDinh = "Nguyễn Văn Thiên";
-
-        for (let i = 0; i < hoSo.danhSachHoaDon.length; i++) {
-          const cur = hoSo.danhSachHoaDon[i];
-          const chuoiNgay = dinhDangNgayChuVN(cur.ngayHoaDon).replace(/^Ngày\s+/i, "");
-          const blobBb = await taoBlobTuTemplateDrive("BIEN_BAN", {
-            don_vi: donVi,
-            ngay_hd: chuoiNgay,
-            so_hd: cur.soHoaDon,
-            don_vi_ban: cur.donViBan,
-            nguoi_giao: (cur.nguoiGiao || "").trim(),
-            chuc_vu_giao: formatChucVuGiao(cur.chucVuGiao),
-            nguoi_lap_bang: (cur.nguoiNhan || "").trim(),
-            chuc_vu_nhan: formatChucVuNhan(cur.chucVuNhan),
-            items: cur.items.map((it, idx) => ({ stt: idx + 1, ten_hang: it.tenHang, thong_so_kt: "-", nuoc_sx: "Việt Nam", dvt: it.dvt, so_luong: it.soLuong, don_gia: it.donGia.toLocaleString("vi-VN"), thanh_tien: it.thanhTien.toLocaleString("vi-VN") })),
-            tong_tien: cur.tongTien.toLocaleString("vi-VN"),
-            tong_chu: docSoThanhChu(cur.tongTien),
-            truong_don_vi: truongDV
-          });
-          zip.file(`1_${i + 1}_Bien_ban_tiep_nhan_HD_${cur.soHoaDon}.docx`, blobBb);
-        }
-
-        for (let i = 0; i < hoSo.danhSachGDN.length; i++) {
-          const gdn = hoSo.danhSachGDN[i];
-          const title = (gdn.tieuDe || `Dot_${i + 1}`).replace(/[^a-zA-Z0-9À-ỹ]/g, "_");
-          let tt = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
-          const ndCk = (gdn.noiDungCk || "").trim() || `Thanh toán kinh phí ${tenChuongTrinh}`;
-
-          const blobGdn = await taoBlobTuTemplateDrive("GDN", {
-            don_vi: donVi, nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh, ten_chuong_trinh: tenChuongTrinh,
-            tong_tien: tt.toLocaleString("vi-VN"), tong_chu: docSoThanhChu(tt),
-            nguon_kinh_phi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
-            ten_thu_huong: gdn.tenThuHuong || "", stk: gdn.stk || "", ngan_hang: "", dia_chi: "TP. Hồ Chí Minh",
-            noi_dung_ck: ndCk.replace(/^Thanh toán tiền\s*/i, ""), truong_don_vi: truongDV
-          });
-          zip.file(`2_${i + 1}_Giay_de_nghi_CK_Phieu_${i + 1}.docx`, blobGdn);
-
-          const rowsBk = layDanhSachHangHoaTheoGdn(gdn.id);
-          const tongBk = rowsBk.reduce((a, b) => a + b.thanhTien, 0);
-          const blobBk = await taoBlobTuTemplateDrive("BANG_KE", {
-            don_vi: donVi, ngay, thang, nam,
-            items: rowsBk.map((r, idx) => ({ stt: idx + 1, so_hd: r.soHd, ngay_hd: dinhDangNgayVN(r.ngay), ten_hang: r.tenHang, thanh_tien: r.thanhTien.toLocaleString("vi-VN"), ghi_chu: "" })),
-            tong_tien: tongBk.toLocaleString("vi-VN"), tong_chu: docSoThanhChu(tongBk), truong_don_vi: truongDV, nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh
-          });
-          zip.file(`3_${i + 1}_Bang_ke_Phieu_${i + 1}.docx`, blobBk);
-        }
-
-        let sumDT = 0, sumTT = 0;
-        const rowsQt = hoSo.danhSachDuToan.map((it, idx) => {
-          const tt = (it.hoaDonIds || []).reduce((acc, hId) => acc + (hoSo.danhSachHoaDon.find(h => h.id === hId)?.tongTien || 0), 0);
-          const cl = it.thanhTienDT - tt; sumDT += it.thanhTienDT; sumTT += tt;
-          return { stt: idx + 1, noi_dung: it.noiDung, dvt: it.dvt, so_luong: it.soLuong, don_gia: it.donGia.toLocaleString("vi-VN"), tt_du_toan: it.thanhTienDT.toLocaleString("vi-VN"), tt_thuc_te: tt.toLocaleString("vi-VN"), chenh_lech: (cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN") };
-        });
-        const blobQt = await taoBlobTuTemplateDrive("QUYET_TOAN", { ten_chuong_trinh: tenChuongTrinh, items: rowsQt, tong_du_toan: sumDT.toLocaleString("vi-VN"), tong_thuc_te: sumTT.toLocaleString("vi-VN"), tong_chenh_lech: ((sumDT - sumTT) >= 0 ? "+" : "") + (sumDT - sumTT).toLocaleString("vi-VN"), tong_chu: docSoThanhChu(sumTT) });
-        zip.file("4_Bang_quyet_toan_kinh_phi.docx", blobQt);
-
-        const content = await zip.generateAsync({ type: "blob" });
-        saveAs(content, "Ho_so_quyet_toan_UMP.zip");
-        Swal.close();
-      } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
-    }
-
     function taiDuLieuMauKiemThu() {
       hoSo.danhSachHoaDon = [{
         id: "hd_1123", soHoaDon: "1123", ngayHoaDon: "2026-10-26", donViBan: "CÔNG TY TNHH THIẾT KẾ QUẢNG CÁO IN ẤN THÁI LONG",
@@ -1875,11 +1983,12 @@
         tongTien: 1407240
       }];
       hoSo.danhSachGDN = [{
-        id: "gdn_1", tieuDe: "Thanh toán kinh phí đợt 1", nguoiDeNghi: "Nguyễn Văn Thiên", donViDeNghi: DEFAULT_DON_VI,
+        id: "gdn_1", tieuDe: "Phiếu 1", nguoiDeNghi: "Nguyễn Văn Thiên", donViDeNghi: DEFAULT_DON_VI,
         truongDonVi: "Nguyễn Ngọc Tú", tenChuongTrinh: hoSo.tenChuongTrinh,
         nguonKinhPhi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
         loaiThuHuong: "CONG_TY", tenThuHuong: "CÔNG TY TNHH THIẾT KẾ QUẢNG CÁO IN ẤN THÁI LONG", stk: "116002670285 - Vietinbank - CN 10",
-        diaChi: "TP. Hồ Chí Minh", noiDungCk: `Thanh toán kinh phí in ấn ${hoSo.tenChuongTrinh}`, cacHoaDonDuocChon: ["hd_1123"]
+        diaChi: "TP. Hồ Chí Minh", noiDungCk: `Thanh toán kinh phí in ấn ${hoSo.tenChuongTrinh}`,
+        cacHoaDonDuocChon: ["hd_1123"]
       }];
       renderAll();
     }
