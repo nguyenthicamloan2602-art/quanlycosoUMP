@@ -1906,7 +1906,10 @@
         const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
         const tongHdGdn = hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id)).reduce((a, b) => a + b.tongTien, 0);
         let tt = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : tongHdGdn;
-        const ndCk = (gdn.noiDungCk || "").trim() || `Thanh toán kinh phí ${tenChuongTrinh}`;
+
+        // Cắt bỏ cụm "Thanh toán tiền / Thanh toán kinh phí" nếu người dùng lỡ gõ vào để không bị lặp với mẫu Word
+        const ndGoc = (gdn.noiDungCk || "").trim() || tenChuongTrinh;
+        const ndSach = ndGoc.replace(/^(Thanh toán tiền|Thanh toán kinh phí|Thanh toán)\s*/i, "").trim();
 
         return {
           outName: `Giay_de_nghi_CK_Phieu_${sttPhieu}.docx`,
@@ -1916,7 +1919,7 @@
             thang,
             nam,
             nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh,
-            ten_chuong_trinh: tenChuongTrinh,
+            ten_chuong_trinh: ndSach, // Đồng bộ nội dung trên bảng giống nội dung chuyển khoản
             tong_tien: tt.toLocaleString("vi-VN"),
             tong_chu: docSoThanhChu(tt),
             nguon_kinh_phi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
@@ -1924,7 +1927,7 @@
             stk: gdn.stk || "",
             ngan_hang: "",
             dia_chi: gdn.diaChi || "TP. Hồ Chí Minh",
-            noi_dung_ck: ndCk.replace(/^Thanh toán tiền\s*/i, ""),
+            noi_dung_ck: ndSach,
             truong_don_vi: truongDV
           }
         };
