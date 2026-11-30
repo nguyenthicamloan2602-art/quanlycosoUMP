@@ -624,6 +624,9 @@
     let currentZoomScale = 1.25;
     let currentViewMode = "select";
     let pendingReviewQueue = [];
+    let editingHoaDonId = null;
+    let currentReviewMeta = { fileType: "xml", rawFile: null, previewHtml: "" };
+    const invoiceFileCache = {}; // Lưu file PDF/Ảnh tạm trong phiên hiện tại để xem lại
 
     window.addEventListener("DOMContentLoaded", () => {
       khoiTaoKeoThaPan();
@@ -1357,13 +1360,13 @@
         hdContainer.innerHTML = `<div class="py-3 text-center text-xs text-slate-400">Chưa có hóa đơn</div>`;
       } else {
         hdContainer.innerHTML = hoSo.danhSachHoaDon.map(h => `
-          <div class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-sky-100 text-xs">
+          <div onclick="moXemLaiHoaDon('${h.id}')" title="Click để xem lại / chỉnh sửa hóa đơn" class="flex items-center justify-between p-2.5 bg-white hover:bg-sky-50/80 hover:border-sky-300 rounded-lg border border-sky-100 text-xs cursor-pointer transition">
             <div class="truncate pr-2">
               <span class="font-bold text-slate-800">HĐ ${h.soHoaDon}</span> • <span class="text-slate-600">${h.donViBan}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-black text-sky-700">${h.tongTien.toLocaleString("vi-VN")} đ</span>
-              <button onclick="xoaHoaDon('${h.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+              <button onclick="event.stopPropagation(); xoaHoaDon('${h.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
         `).join("");
