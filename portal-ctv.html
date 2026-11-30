@@ -742,12 +742,12 @@
     let scannerQrObj = null;
     function getDeviceFingerprint() {
       const storageKey = "ump_unique_hardware_device_id";
-      let devId = localStorage.getItem(storageKey);
+      let devId = sessionStorage.getItem(storageKey);
 
       if (!devId || devId === "DEV_1292923429") {
         const randomHex = Math.random().toString(36).substring(2, 8) + Date.now().toString(36).substring(4);
         devId = "DEV_" + randomHex.toUpperCase();
-        localStorage.setItem(storageKey, devId);
+        sessionStorage.setItem(storageKey, devId);
       }
       return devId;
     }

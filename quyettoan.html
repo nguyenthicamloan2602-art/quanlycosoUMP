@@ -52,7 +52,6 @@
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
       outline: none;
     }
-    /* Ô chạy nội dung tự động tô màu vàng nhạt */
     .auto-fill-field {
       background-color: #fefce8 !important;
       border-color: #fde047 !important;
@@ -91,9 +90,9 @@
   <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div class="flex items-center gap-3">
-        <button onclick="quayLaiCongQuanLy()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
+        <button onclick="quayLaiTrangChonHoSo()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
           <i class="fa-solid fa-arrow-left text-sky-600"></i>
-          <span>Quay lại</span>
+          <span>Quay lại danh sách hồ sơ</span>
         </button>
         <div>
           <h1 class="text-base font-extrabold text-slate-800 uppercase tracking-tight">
@@ -110,47 +109,60 @@
         <button onclick="taiTronBoHoSo()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
           <i class="fa-solid fa-file-zipper"></i> Xuất trọn bộ (.zip)
         </button>
+        <button onclick="hoanTatVaLuuHoSo()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Lưu và quay về danh sách hồ sơ">
+          <i class="fa-solid fa-check-double"></i> Hoàn tất hồ sơ
+        </button>
       </div>
     </div>
   </header>
 
   <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-2 space-y-6 flex-1">
 
-    <!-- BƯỚC KHỞI TẠO: TẠO THƯ MỤC / HỒ SƠ CHƯƠNG TRÌNH -->
-    <section id="step-init-folder" class="glass-card rounded-2xl p-8 max-w-2xl mx-auto my-8 space-y-5">
+    <!-- BƯỚC KHỞI TẠO & CHỌN HỒ SƠ ĐÃ LƯU -->
+    <section id="step-init-folder" class="glass-card rounded-2xl p-8 max-w-3xl mx-auto my-8 space-y-6">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl shrink-0">
           <i class="fa-solid fa-folder-plus"></i>
         </div>
         <div>
-          <h2 class="text-base font-extrabold text-slate-800">Tạo hồ sơ quyết toán mới</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Nhập tên chương trình hoặc hoạt động để khởi tạo bộ chứng từ thanh toán.</p>
+          <h2 class="text-base font-extrabold text-slate-800">Quản lý hồ sơ quyết toán</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tạo mới chương trình hoặc chọn nhanh các hồ sơ đã lưu bên dưới.</p>
         </div>
       </div>
 
-      <div class="space-y-1.5">
+      <!-- Ô nhập tạo mới -->
+      <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
         <label for="hs_ten_chuong_trinh" class="block text-xs font-bold text-slate-700">
-          Tên chương trình / hoạt động <span class="text-rose-500">*</span>
+          Tên chương trình / hoạt động mới <span class="text-rose-500">*</span>
         </label>
-        <input
-          type="text"
-          id="hs_ten_chuong_trinh"
-          placeholder="VD: Chương trình Chủ nhật xanh lần thứ 168 năm 2026"
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); batDauTaoHoSo(); }"
-          class="w-full p-3 rounded-xl input-field text-sm font-bold text-slate-800"
-          autofocus
-        >
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="hs_ten_chuong_trinh"
+            placeholder="VD: Chương trình Xuân tình nguyện năm 2026"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); batDauTaoHoSo(); }"
+            class="flex-1 p-3 rounded-xl input-field text-sm font-bold text-slate-800"
+            autofocus
+          >
+          <button onclick="batDauTaoHoSo()" class="px-5 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-2 shrink-0 shadow-sm">
+            <span>Tạo mới</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
         <p class="text-[11.5px] text-amber-800 font-medium flex items-center gap-1.5 pt-0.5">
           <i class="fa-solid fa-circle-info text-amber-600"></i>
-          <span><strong>Lưu ý:</strong> Nhập tên đầy đủ theo tờ trình dự toán.</span>
+          <span>Nhập tên đầy đủ theo tờ trình dự toán để bắt đầu lập hồ sơ.</span>
         </p>
       </div>
 
-      <div class="flex justify-end pt-1">
-        <button onclick="batDauTaoHoSo()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-2 shadow-sm">
-          <span>Tạo hồ sơ &amp; Tiếp tục</span>
-          <i class="fa-solid fa-arrow-right"></i>
-        </button>
+      <!-- Danh sách thẻ (Cards) các hồ sơ đã lưu -->
+      <div class="space-y-3 pt-2">
+        <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Hồ sơ đã lưu trên trình duyệt (<span id="count-saved-docs">0</span>)</h3>
+        <div id="container-danh-sach-the-ho-so" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
+          <div class="col-span-full py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            Chưa có hồ sơ nào được lưu. Hãy nhập tên ở trên để tạo mới!
+          </div>
+        </div>
       </div>
     </section>
 
@@ -165,7 +177,7 @@
               <i class="fa-solid fa-folder-open"></i>
             </div>
             <div class="min-w-0">
-              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Hồ sơ chương trình</span>
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Hồ sơ chương trình đang mở</span>
               <h2 id="lbl-ten-chuong-trinh-active" class="text-sm sm:text-base font-extrabold text-slate-800 truncate"></h2>
             </div>
           </div>
@@ -523,6 +535,10 @@
               <label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label>
               <input type="text" id="rv_don_vi_ban" class="w-full p-2 rounded-lg border auto-fill-field font-bold">
             </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label>
+              <input type="text" id="rv_dia_chi" class="w-full p-2 rounded-lg border auto-fill-field">
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Số hóa đơn *</label>
@@ -593,7 +609,10 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Biến lưu trạng thái hồ sơ hiện tại và danh sách các hồ sơ đã lưu
+    let hoSoDangMoId = null;
     let hoSo = {
+      id: null,
       tenChuongTrinh: "",
       danhSachHoaDon: [],
       danhSachDuToan: [],
@@ -608,7 +627,126 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       khoiTaoKeoThaPan();
+      renderDanhSachTheHoSo();
     });
+
+    // --- QUẢN LÝ ĐA HỒ SƠ TRONG LOCALSTORAGE ---
+    function layTatCaHoSoDaLuu() {
+      try {
+        const data = localStorage.getItem("UMP_DANH_SACH_HO_SO");
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function luuHoSoVaoDanhSach(hs) {
+      let ds = layTatCaHoSoDaLuu();
+      const idx = ds.findIndex(item => item.id === hs.id);
+      if (idx !== -1) {
+        ds[idx] = hs;
+      } else {
+        ds.push(hs);
+      }
+      localStorage.setItem("UMP_DANH_SACH_HO_SO", JSON.stringify(ds));
+    }
+
+    function xoaHoSoKhoiDanhSach(id, event) {
+      if (event) event.stopPropagation();
+      Swal.fire({
+        title: "Xóa hồ sơ này?",
+        text: "Hồ sơ đã lưu sẽ bị xóa vĩnh viễn khỏi trình duyệt.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Xóa",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#e11d48"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let ds = layTatCaHoSoDaLuu().filter(item => item.id !== id);
+          localStorage.setItem("UMP_DANH_SACH_HO_SO", JSON.stringify(ds));
+          if (hoSoDangMoId === id) {
+            quayLaiTrangChonHoSo();
+          } else {
+            renderDanhSachTheHoSo();
+          }
+        }
+      });
+    }
+
+    function renderDanhSachTheHoSo() {
+      const container = document.getElementById("container-danh-sach-the-ho-so");
+      const ds = layTatCaHoSoDaLuu();
+      document.getElementById("count-saved-docs").innerText = ds.length;
+
+      if (ds.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            Chưa có hồ sơ nào được lưu. Hãy nhập tên ở trên để tạo mới!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = ds.map(item => `
+        <div onclick="moHoSoDaLuu('${item.id}')" class="p-4 rounded-xl bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3 group">
+          <div class="min-w-0">
+            <h4 class="font-extrabold text-xs text-slate-800 truncate group-hover:text-sky-600 transition">${item.tenChuongTrinh}</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">${(item.danhSachHoaDon || []).length} HĐ • ${(item.danhSachDuToan || []).length} mục dự toán</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="xoaHoSoKhoiDanhSach('${item.id}', event)" class="p-1.5 text-slate-300 hover:text-rose-600 transition" title="Xóa hồ sơ">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-sky-600 transition"></i>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function moHoSoDaLuu(id) {
+      const ds = layTatCaHoSoDaLuu();
+      const found = ds.find(item => item.id === id);
+      if (found) {
+        hoSoDangMoId = found.id;
+        hoSo = found;
+        document.getElementById("hs_ten_chuong_trinh").value = hoSo.tenChuongTrinh;
+        document.getElementById("lbl-ten-chuong-trinh-active").innerText = hoSo.tenChuongTrinh;
+        document.getElementById("step-init-folder").classList.add("hidden");
+        document.getElementById("workspace-container").classList.remove("hidden");
+        document.getElementById("header-actions").classList.remove("hidden");
+        renderAll();
+      }
+    }
+
+    function quayLaiTrangChonHoSo() {
+      // Lưu lại trước khi thoát
+      if (hoSo && hoSo.id) {
+        luuHoSoVaoDanhSach(hoSo);
+      }
+      hoSoDangMoId = null;
+      hoSo = { id: null, tenChuongTrinh: "", danhSachHoaDon: [], danhSachDuToan: [], danhSachGDN: [] };
+      document.getElementById("workspace-container").classList.add("hidden");
+      document.getElementById("header-actions").classList.add("hidden");
+      document.getElementById("step-init-folder").classList.remove("hidden");
+      document.getElementById("hs_ten_chuong_trinh").value = "";
+      document.getElementById("hs_ten_chuong_trinh").focus();
+      renderDanhSachTheHoSo();
+    }
+
+    function hoanTatVaLuuHoSo() {
+      if (hoSo && hoSo.id) {
+        luuHoSoVaoDanhSach(hoSo);
+      }
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Đã lưu hồ sơ thành công!",
+        showConfirmButton: false,
+        timer: 1800
+      });
+      quayLaiTrangChonHoSo();
+    }
 
     function quayLaiCongQuanLy() {
       const params = new URLSearchParams(window.location.search);
@@ -628,7 +766,7 @@
     }
 
     // =========================================================================
-    // KHỞI TẠO HỒ SƠ THEO THỨ TỰ TẠO THƯ MỤC
+    // KHỞI TẠO HỒ SƠ MỚI
     // =========================================================================
     function batDauTaoHoSo() {
       const input = document.getElementById("hs_ten_chuong_trinh");
@@ -643,11 +781,13 @@
         return;
       }
 
-      hoSo.tenChuongTrinh = ten;
-      document.getElementById("lbl-ten-chuong-trinh-active").innerText = ten;
-
-      if (hoSo.danhSachGDN.length === 0) {
-        hoSo.danhSachGDN.push({
+      hoSoDangMoId = "hs_" + Date.now();
+      hoSo = {
+        id: hoSoDangMoId,
+        tenChuongTrinh: ten,
+        danhSachHoaDon: [],
+        danhSachDuToan: [],
+        danhSachGDN: [{
           id: "gdn_" + Date.now(),
           tieuDe: "Phiếu 1",
           nguoiDeNghi: "Nguyễn Văn Thiên",
@@ -661,11 +801,12 @@
           diaChi: "TP. Hồ Chí Minh",
           noiDungCk: "",
           cacHoaDonDuocChon: []
-        });
-      } else {
-        hoSo.danhSachGDN.forEach(g => g.tenChuongTrinh = ten);
-      }
+        }]
+      };
 
+      luuHoSoVaoDanhSach(hoSo);
+
+      document.getElementById("lbl-ten-chuong-trinh-active").innerText = ten;
       document.getElementById("step-init-folder").classList.add("hidden");
       document.getElementById("workspace-container").classList.remove("hidden");
       document.getElementById("header-actions").classList.remove("hidden");
@@ -688,6 +829,8 @@
         document.getElementById("hs_ten_chuong_trinh").value = hoSo.tenChuongTrinh;
         document.getElementById("lbl-ten-chuong-trinh-active").innerText = hoSo.tenChuongTrinh;
         hoSo.danhSachGDN.forEach(g => g.tenChuongTrinh = hoSo.tenChuongTrinh);
+        luuHoSoVaoDanhSach(hoSo);
+        renderAll();
       }
     }
 
@@ -906,6 +1049,7 @@
                 const aiExtra = await goiGeminiDocHoaDon_(grp.pdf);
                 if (!xmlData.stk && aiExtra.stk) xmlData.stk = aiExtra.stk;
                 if (!xmlData.nganHang && aiExtra.nganHang) xmlData.nganHang = aiExtra.nganHang;
+                if (!xmlData.diaChi && aiExtra.diaChi) xmlData.diaChi = aiExtra.diaChi;
               } catch (_) {}
             }
             pendingReviewQueue.push({
@@ -945,30 +1089,74 @@
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (evt) => {
-          const xmlDoc = new DOMParser().parseFromString(evt.target.result, "text/xml");
-          const soHd = xmlDoc.querySelector("SHDon, InvNo")?.textContent?.trim() || "001";
-          let ngayHd = xmlDoc.querySelector("NLap, InvDate")?.textContent?.trim() || getNgayLapISO();
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(evt.target.result, "text/xml");
+          
+          // Hàm phụ trợ quét an toàn không phân biệt chữ hoa/thường hay cấp thẻ
+          const layGiaTriTag = (tags) => {
+            for (let tag of tags) {
+              const el = xmlDoc.querySelector(tag);
+              if (el && el.textContent && el.textContent.trim()) {
+                return el.textContent.trim();
+              }
+            }
+            // Quét vét cạn toàn bộ các node con nếu cấu trúc XML có namespace phức tạp
+            for (let tag of tags) {
+              const parts = tag.split(" ");
+              const localName = parts[parts.length - 1];
+              const allEls = xmlDoc.getElementsByTagName(localName);
+              if (allEls.length > 0 && allEls[0].textContent && allEls[0].textContent.trim()) {
+                return allEls[0].textContent.trim();
+              }
+            }
+            return "";
+          };
+
+          const soHd = layGiaTriTag(["SHDon", "InvNo", "SoHDon", "No"]) || "001";
+          let ngayHd = layGiaTriTag(["NLap", "InvDate", "Ngay", "Date"]) || getNgayLapISO();
           if (ngayHd.includes("T")) ngayHd = ngayHd.split("T")[0];
-          const tenBan = xmlDoc.querySelector("NBan Ten, SellerName")?.textContent?.trim() || "CÔNG TY CUNG CẤP";
-          const stk = xmlDoc.querySelector("NBan STK, SellerBankAccount")?.textContent?.trim() || "";
-          const nganHang = xmlDoc.querySelector("NBan NHang, SellerBankName")?.textContent?.trim() || "";
+          
+          const tenBan = layGiaTriTag(["NBan Ten", "SellerName", "Ten", "Name"]) || "CÔNG TY CUNG CẤP";
+          
+          // Quét toàn diện các thẻ chứa địa chỉ bên bán
+          const diaChi = layGiaTriTag([
+            "NBan DChi", "NBan Address", "NBan SellerAddress", 
+            "SellerAddress", "DChi", "Address", "NBanDC"
+          ]) || "TP. Hồ Chí Minh";
+
+          const stk = layGiaTriTag(["NBan STK", "SellerBankAccount", "STK", "BankAccount"]) || "";
+          const nganHang = layGiaTriTag(["NBan NHang", "SellerBankName", "NHang", "BankName"]) || "";
 
           const items = [];
-          xmlDoc.querySelectorAll("HHDVu, Item").forEach(node => {
-            const ten = node.querySelector("THHDVu, ItemName")?.textContent?.trim();
-            if (!ten) return;
-            const dvt = node.querySelector("DVTinh, Unit")?.textContent?.trim() || "Cái";
-            const sl = parseFloat(node.querySelector("SLuong, Quantity")?.textContent || "1") || 1;
-            let tt = chuanHoaSoTienVN(node.querySelector("ThTien, Amount")?.textContent || "0");
-            const vat = node.querySelector("TSuat, VatRate")?.textContent?.trim() || "";
+          const itemNodes = xmlDoc.querySelectorAll("HHDVu, Item, LineItem, ChiTietHHDVu");
+          itemNodes.forEach(node => {
+            const tenEl = node.querySelector("THHDVu, ItemName, TenHHDVu, Ten");
+            if (!tenEl || !tenEl.textContent.trim()) return;
+            const ten = tenEl.textContent.trim();
+            
+            const dvtEl = node.querySelector("DVTinh, Unit, DVT");
+            const dvt = dvtEl ? dvtEl.textContent.trim() : "Cái";
+            
+            const slEl = node.querySelector("SLuong, Quantity, SoLuong");
+            const sl = slEl ? (parseFloat(slEl.textContent) || 1) : 1;
+            
+            const ttEl = node.querySelector("ThTien, Amount, ThanhTien");
+            let tt = ttEl ? chuanHoaSoTienVN(ttEl.textContent) : 0;
+            
+            const vatEl = node.querySelector("TSuat, VatRate, ThueSuat");
+            const vat = vatEl ? vatEl.textContent.trim() : "";
             if (vat.includes("8")) tt = Math.round(tt * 1.08);
             else if (vat.includes("10")) tt = Math.round(tt * 1.1);
-            items.push({ tenHang: ten, dvt, soLuong: sl, donGia: Math.round(tt / sl), thanhTien: tt });
+            
+            items.push({ tenHang: ten, dvt, soLuong: sl, donGia: sl > 0 ? Math.round(tt / sl) : tt, thanhTien: tt });
           });
 
-          const tongTien = chuanHoaSoTienVN(xmlDoc.querySelector("TgTTSo, TotalAmountWithVAT")?.textContent || 0) || items.reduce((a, b) => a + b.thanhTien, 0);
+          const tongTienEl = xmlDoc.querySelector("TgTTSo, TotalAmountWithVAT, TongTienThanhToan, TgTT");
+          const tongTien = tongTienEl ? chuanHoaSoTienVN(tongTienEl.textContent) : items.reduce((a, b) => a + b.thanhTien, 0);
+
           const previewHtml = `<div class="p-2"><h3 class="font-bold text-sm text-sky-800">${tenBan}</h3><p class="text-xs text-slate-500 mb-3">HĐ số: <b>${soHd}</b> • Ngày: ${ngayHd}</p><table class="w-full border text-xs"><thead class="bg-slate-100"><tr><th class="p-1.5 border">Tên hàng</th><th class="p-1.5 border">SL</th><th class="p-1.5 border text-right">Thành tiền</th></tr></thead><tbody>${items.map(i => `<tr><td class="p-1.5 border">${i.tenHang}</td><td class="p-1.5 border text-center">${i.soLuong}</td><td class="p-1.5 border text-right font-bold">${i.thanhTien.toLocaleString("vi-VN")}</td></tr>`).join("")}</tbody></table></div>`;
-          resolve({ donViBan: tenBan, soHoaDon: soHd, ngayHoaDon: ngayHd, stk, nganHang, tongTien, items, previewHtml });
+          
+          resolve({ donViBan: tenBan, diaChi, soHoaDon: soHd, ngayHoaDon: ngayHd, stk, nganHang, tongTien, items, previewHtml });
         };
         reader.readAsText(file);
       });
@@ -989,6 +1177,7 @@
       }
 
       document.getElementById("rv_don_vi_ban").value = data.donViBan || "";
+      document.getElementById("rv_dia_chi").value = data.diaChi || "TP. Hồ Chí Minh";
       document.getElementById("rv_so_hd").value = data.soHoaDon || "";
       document.getElementById("rv_ngay_hd").value = data.ngayHoaDon || "";
       document.getElementById("rv_stk").value = data.stk || "";
@@ -1030,6 +1219,7 @@
 
     function xacNhanLuuHoaDonTuReview() {
       const donViBan = document.getElementById("rv_don_vi_ban").value.trim();
+      const diaChi = document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh"; // <-- Lấy đúng giá trị từ ô địa chỉ
       const soHoaDon = document.getElementById("rv_so_hd").value.trim();
       const ngayHoaDon = document.getElementById("rv_ngay_hd").value;
       const stk = document.getElementById("rv_stk").value.trim();
@@ -1042,9 +1232,9 @@
         soHoaDon,
         ngayHoaDon,
         donViBan,
+        diaChi, // <-- Lưu địa chỉ vào hóa đơn
         stk,
         nganHang,
-        diaChi: "TP. Hồ Chí Minh",
         nguoiGiao: "",
         chucVuGiao: "",
         nguoiNhan: "",
@@ -1056,6 +1246,7 @@
       if (hoSo.danhSachGDN.length === 1 && hoSo.danhSachGDN[0].cacHoaDonDuocChon.length === 0) {
         hoSo.danhSachGDN[0].cacHoaDonDuocChon.push(newHdId);
         hoSo.danhSachGDN[0].tenThuHuong = donViBan;
+        hoSo.danhSachGDN[0].diaChi = diaChi; // <-- Đồng bộ sang Giấy đề nghị chuyển khoản
         hoSo.danhSachGDN[0].stk = `${stk}${nganHang ? " - " + nganHang : ""}`;
       }
 
@@ -1150,6 +1341,9 @@
       renderDanhSachGDN();
       renderDanhSachBangKe();
       renderQuyetToan();
+      if (hoSo && hoSo.id) {
+        luuHoSoVaoDanhSach(hoSo);
+      }
     }
 
     function renderHeaderLists() {
@@ -1265,6 +1459,7 @@
       cur.chucVuGiao = document.getElementById("bb_chuc_vu_giao").value;
       cur.nguoiNhan = document.getElementById("bb_nguoi_nhan").value;
       cur.chucVuNhan = document.getElementById("bb_chuc_vu_nhan").value;
+      if (hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);
     }
 
     function apDungNguoiGiaoNhanChoTatCaHD() {
@@ -1280,6 +1475,7 @@
         h.nguoiNhan = ngNhan;
         h.chucVuNhan = cvNhan;
       });
+      if (hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);
       Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã áp dụng cho tất cả hóa đơn", showConfirmButton: false, timer: 1800 });
     }
 
@@ -1374,6 +1570,7 @@
           </div>
         `;
       }).join("");
+      if (hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);
     }
 
     function toggleHoaDonTrongGDN(gdnId, hdId) {
@@ -1388,6 +1585,7 @@
         const hd = hoSo.danhSachHoaDon.find(h => h.id === hdId);
         if (hd) {
           gdn.tenThuHuong = hd.donViBan;
+          gdn.diaChi = hd.diaChi || "TP. Hồ Chí Minh";
           gdn.stk = `${hd.stk}${hd.nganHang ? " - " + hd.nganHang : ""}`;
         }
       }
@@ -1511,8 +1709,8 @@
         return `
           <tr>
             <td class="p-2.5 text-center text-slate-400">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${item.noiDung}" onchange="hoSo.danhSachDuToan[${idx}].noiDung = this.value" class="w-full p-1.5 rounded border auto-fill-field font-semibold text-xs"></td>
-            <td class="p-2"><input type="text" value="${item.dvt}" onchange="hoSo.danhSachDuToan[${idx}].dvt = this.value" class="w-16 p-1.5 rounded border auto-fill-field text-center text-xs"></td>
+            <td class="p-2"><input type="text" value="${item.noiDung}" onchange="hoSo.danhSachDuToan[${idx}].noiDung = this.value; if(hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);" class="w-full p-1.5 rounded border auto-fill-field font-semibold text-xs"></td>
+            <td class="p-2"><input type="text" value="${item.dvt}" onchange="hoSo.danhSachDuToan[${idx}].dvt = this.value; if(hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);" class="w-16 p-1.5 rounded border auto-fill-field text-center text-xs"></td>
             <td class="p-2"><input type="number" value="${item.soLuong}" onchange="hoSo.danhSachDuToan[${idx}].soLuong = parseFloat(this.value)||1; hoSo.danhSachDuToan[${idx}].thanhTienDT = hoSo.danhSachDuToan[${idx}].soLuong * hoSo.danhSachDuToan[${idx}].donGia; renderAll();" class="w-14 p-1.5 rounded border auto-fill-field text-center text-xs"></td>
             <td class="p-2"><input type="number" value="${item.donGia}" onchange="hoSo.danhSachDuToan[${idx}].donGia = parseFloat(this.value)||0; hoSo.danhSachDuToan[${idx}].thanhTienDT = hoSo.danhSachDuToan[${idx}].soLuong * hoSo.danhSachDuToan[${idx}].donGia; renderAll();" class="w-24 p-1.5 rounded border auto-fill-field text-right text-xs"></td>
             <td class="p-2.5 text-right font-bold">${item.thanhTienDT.toLocaleString("vi-VN")} đ</td>
@@ -1534,7 +1732,7 @@
                 placeholder="0"
                 title="Tự cộng theo HĐ đã chọn hoặc nhập tay số tiền theo Danh sách chi"
                 oninput="capNhatTienThucTeTuNhap(${idx}, this.value)"
-                class="w-28 p-1.5 rounded border ${isAutoTT ? "auto-fill-field" : "input-field"} text-right font-black text-sky-700 text-xs"
+                class="w-32 p-1.5 rounded border ${isAutoTT ? "auto-fill-field" : "input-field"} text-right font-black text-sky-700 text-xs"
               >
             </td>
             <td id="qt-cl-${idx}" class="p-2.5 text-right font-bold ${cl >= 0 ? "text-emerald-600" : "text-rose-600"}">${(cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN")} đ</td>
@@ -1556,6 +1754,7 @@
         clCell.innerText = `${cl >= 0 ? "+" : ""}${cl.toLocaleString("vi-VN")} đ`;
       }
       capNhatTongQuyetToanFooter();
+      if (hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);
     }
 
     function capNhatTongQuyetToanFooter() {
@@ -1724,7 +1923,7 @@
             ten_thu_huong: gdn.tenThuHuong || "",
             stk: gdn.stk || "",
             ngan_hang: "",
-            dia_chi: "TP. Hồ Chí Minh",
+            dia_chi: gdn.diaChi || "TP. Hồ Chí Minh",
             noi_dung_ck: ndCk.replace(/^Thanh toán tiền\s*/i, ""),
             truong_don_vi: truongDV
           }
@@ -1972,7 +2171,8 @@
     function taiDuLieuMauKiemThu() {
       hoSo.danhSachHoaDon = [{
         id: "hd_1123", soHoaDon: "1123", ngayHoaDon: "2026-10-26", donViBan: "CÔNG TY TNHH THIẾT KẾ QUẢNG CÁO IN ẤN THÁI LONG",
-        stk: "116002670285", nganHang: "Vietinbank - CN 10", diaChi: "TP. Hồ Chí Minh",
+        diaChi: "TP. Hồ Chí Minh",
+        stk: "116002670285", nganHang: "Vietinbank - CN 10",
         nguoiGiao: "", chucVuGiao: "",
         nguoiNhan: "", chucVuNhan: "",
         items: [
