@@ -1166,6 +1166,7 @@
     }
 
     function moModalReviewHD(data, fileType = "pdf", rawFile = null) {
+      currentReviewMeta = { fileType, rawFile, previewHtml: data.previewHtml || "" };
       document.getElementById("pdf-container-wrapper").classList.toggle("hidden", fileType !== "pdf");
       document.getElementById("pdf-zoom-tools").classList.toggle("hidden", fileType !== "pdf");
 
@@ -1190,6 +1191,41 @@
       currentReviewItems = JSON.parse(JSON.stringify(data.items || []));
       renderTableItemsReview();
       document.getElementById("modal-review-hd").classList.remove("hidden");
+    }
+
+    async function moXemLaiHoaDon(hdId) {
+      const hd = hoSo.danhSachHoaDon.find(h => h.id === hdId);
+      if (!hd) return;
+      editingHoaDonId = hd.id;
+
+      const cached = invoiceFileCache[hd.id];
+      if (cached && cached.fileType === "pdf" && cached.rawFile) {
+        await renderPdfToCanvas(cached.rawFile);
+        moModalReviewHD(hd, "pdf", cached.rawFile);
+        return;
+      }
+      if (cached && cached.fileType === "img" && cached.rawFile) {
+        moModalReviewHD(hd, "img", cached.rawFile);
+        return;
+      }
+
+      // Nếu là file XML hoặc đã F5 tải lại trang -> hiển thị bảng tóm tắt hóa đơn bên trái
+      const fallbackHtml = (cached && cached.previewHtml) || `
+        <div class="p-2 space-y-2">
+          <h3 class="font-bold text-sm text-sky-800">${hd.donViBan}</h3>
+          <p class="text-xs text-slate-500">HĐ số: <b>${hd.soHoaDon}</b> • Ngày: ${dinhDangNgayVN(hd.ngayHoaDon)}</p>
+          <p class="text-xs text-slate-500">Địa chỉ: ${hd.diaChi || "TP. Hồ Chí Minh"}</p>
+          <table class="w-full border text-xs mt-2">
+            <thead class="bg-slate-100">
+              <tr><th class="p-1.5 border">Tên hàng</th><th class="p-1.5 border">SL</th><th class="p-1.5 border text-right">Thành tiền</th></tr>
+            </thead>
+            <tbody>
+              ${(hd.items || []).map(i => `<tr><td class="p-1.5 border">${i.tenHang}</td><td class="p-1.5 border text-center">${i.soLuong}</td><td class="p-1.5 border text-right font-bold">${i.thanhTien.toLocaleString("vi-VN")}</td></tr>`).join("")}
+            </tbody>
+          </table>
+          <p class="text-[11px] text-amber-700 italic pt-2">* Bản PDF/Ảnh gốc chỉ lưu tạm trong phiên hiện tại (mất sau khi tải lại trang).</p>
+        </div>`;
+      moModalReviewHD({ ...hd, previewHtml: fallbackHtml }, "xml", null);
     }
 
     function renderTableItemsReview() {
@@ -1217,46 +1253,56 @@
     }
 
     function dongModalReviewHD() {
+      editingHoaDonId = null;
       document.getElementById("modal-review-hd").classList.add("hidden");
     }
 
     function xacNhanLuuHoaDonTuReview() {
       const donViBan = document.getElementById("rv_don_vi_ban").value.trim();
-      const diaChi = document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh"; // <-- Lấy đúng giá trị từ ô địa chỉ
+      const diaChi = document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh";
       const soHoaDon = document.getElementById("rv_so_hd").value.trim();
       const ngayHoaDon = document.getElementById("rv_ngay_hd").value;
       const stk = document.getElementById("rv_stk").value.trim();
       const nganHang = document.getElementById("rv_ngan_hang").value.trim();
       const tongTien = parseFloat(document.getElementById("rv_tong_tien").value) || 0;
+      const items = currentReviewItems.filter(i => i.tenHang);
 
-      const newHdId = "hd_" + Date.now() + "_" + Math.floor(Math.random() * 100);
-      hoSo.danhSachHoaDon.push({
-        id: newHdId,
-        soHoaDon,
-        ngayHoaDon,
-        donViBan,
-        diaChi, // <-- Lưu địa chỉ vào hóa đơn
-        stk,
-        nganHang,
-        nguoiGiao: "",
-        chucVuGiao: "",
-        nguoiNhan: "",
-        chucVuNhan: "",
-        items: currentReviewItems.filter(i => i.tenHang),
-        tongTien
-      });
+      let targetId = editingHoaDonId;
 
-      if (hoSo.danhSachGDN.length === 1 && hoSo.danhSachGDN[0].cacHoaDonDuocChon.length === 0) {
-        hoSo.danhSachGDN[0].cacHoaDonDuocChon.push(newHdId);
-        hoSo.danhSachGDN[0].tenThuHuong = donViBan;
-        hoSo.danhSachGDN[0].diaChi = diaChi; // <-- Đồng bộ sang Giấy đề nghị chuyển khoản
-        hoSo.danhSachGDN[0].stk = `${stk}${nganHang ? " - " + nganHang : ""}`;
+      if (targetId) {
+        // Cập nhật hóa đơn đang xem lại
+        const idx = hoSo.danhSachHoaDon.findIndex(h => h.id === targetId);
+        if (idx !== -1) {
+          hoSo.danhSachHoaDon[idx] = {
+            ...hoSo.danhSachHoaDon[idx],
+            soHoaDon, ngayHoaDon, donViBan, diaChi, stk, nganHang, items, tongTien
+          };
+        }
+      } else {
+        // Thêm hóa đơn mới
+        targetId = "hd_" + Date.now() + "_" + Math.floor(Math.random() * 100);
+        hoSo.danhSachHoaDon.push({
+          id: targetId,
+          soHoaDon, ngayHoaDon, donViBan, diaChi, stk, nganHang,
+          nguoiGiao: "", chucVuGiao: "", nguoiNhan: "", chucVuNhan: "",
+          items, tongTien
+        });
+
+        // Lưu tạm file gốc vào RAM để click xem lại được ngay trong phiên
+        invoiceFileCache[targetId] = { ...currentReviewMeta };
+
+        if (hoSo.danhSachGDN.length === 1 && hoSo.danhSachGDN[0].cacHoaDonDuocChon.length === 0) {
+          hoSo.danhSachGDN[0].cacHoaDonDuocChon.push(targetId);
+          hoSo.danhSachGDN[0].tenThuHuong = donViBan;
+          hoSo.danhSachGDN[0].diaChi = diaChi;
+          hoSo.danhSachGDN[0].stk = `${stk}${nganHang ? " - " + nganHang : ""}`;
+        }
       }
 
       dongModalReviewHD();
       renderAll();
 
-      document.getElementById("select-hd-bien-ban").value = newHdId;
+      document.getElementById("select-hd-bien-ban").value = targetId;
       renderBienBan();
 
       if (pendingReviewQueue.length > 0) {
