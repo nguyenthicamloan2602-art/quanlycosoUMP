@@ -628,6 +628,46 @@
     let currentReviewMeta = { fileType: "xml", rawFile: null, previewHtml: "" };
     const invoiceFileCache = {}; // Lưu file PDF/Ảnh tạm trong phiên hiện tại để xem lại
 
+    function openInvoiceDB_() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("UMP_INVOICE_FILES_DB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveInvoiceFileToDB(id, meta) {
+      try {
+        const db = await openInvoiceDB_();
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put(meta, id);
+      } catch (e) { console.warn("Không lưu được file vào IndexedDB:", e); }
+    }
+
+    async function getInvoiceFileFromDB(id) {
+      try {
+        const db = await openInvoiceDB_();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("files", "readonly");
+          const req = tx.objectStore("files").get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function deleteInvoiceFileFromDB(id) {
+      try {
+        const db = await openInvoiceDB_();
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").delete(id);
+      } catch (e) {}
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       khoiTaoKeoThaPan();
       renderDanhSachTheHoSo();
@@ -1198,7 +1238,11 @@
       if (!hd) return;
       editingHoaDonId = hd.id;
 
-      const cached = invoiceFileCache[hd.id];
+      let cached = invoiceFileCache[hd.id];
+      if (!cached) {
+        cached = await getInvoiceFileFromDB(hd.id);
+        if (cached) invoiceFileCache[hd.id] = cached;
+      }
       if (cached && cached.fileType === "pdf" && cached.rawFile) {
         await renderPdfToCanvas(cached.rawFile);
         moModalReviewHD(hd, "pdf", cached.rawFile);
@@ -1290,6 +1334,7 @@
 
         // Lưu tạm file gốc vào RAM để click xem lại được ngay trong phiên
         invoiceFileCache[targetId] = { ...currentReviewMeta };
+        saveInvoiceFileToDB(targetId, { ...currentReviewMeta });
 
         if (hoSo.danhSachGDN.length === 1 && hoSo.danhSachGDN[0].cacHoaDonDuocChon.length === 0) {
           hoSo.danhSachGDN[0].cacHoaDonDuocChon.push(targetId);
@@ -1441,6 +1486,8 @@
     }
 
     function xoaHoaDon(hdId) {
+      delete invoiceFileCache[hdId];
+      deleteInvoiceFileFromDB(hdId);
       hoSo.danhSachHoaDon = hoSo.danhSachHoaDon.filter(h => h.id !== hdId);
       hoSo.danhSachGDN.forEach(g => g.cacHoaDonDuocChon = g.cacHoaDonDuocChon.filter(id => id !== hdId));
       hoSo.danhSachDuToan.forEach(d => { if (d.hoaDonIds) d.hoaDonIds = d.hoaDonIds.filter(id => id !== hdId); });
