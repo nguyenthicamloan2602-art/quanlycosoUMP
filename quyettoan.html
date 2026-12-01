@@ -757,9 +757,9 @@
         };
         if (!Array.isArray(hoSo.danhSachBangKe) || hoSo.danhSachBangKe.length === 0) {
           hoSo.danhSachBangKe = [{
-            id: "bk_1",
+            id: "bk_" + Date.now(),
             nguoiDeNghi: "Nguyễn Văn Thiên",
-            cacHoaDonDuocChon: ["hd_1123"]
+            cacHoaDonDuocChon: []
           }];
         }
         document.getElementById("hs_ten_chuong_trinh").value = hoSo.tenChuongTrinh;
@@ -772,7 +772,6 @@
     }
 
     function quayLaiTrangChonHoSo() {
-      // Lưu lại trước khi thoát
       if (hoSo && hoSo.id) {
         luuHoSoVaoDanhSach(hoSo);
       }
@@ -835,6 +834,7 @@
       }
 
       hoSoDangMoId = "hs_" + Date.now();
+      // Reset sạch sẽ hoàn toàn biến hoSo cho chương trình mới
       hoSo = {
         id: hoSoDangMoId,
         tenChuongTrinh: ten,
@@ -868,6 +868,8 @@
       document.getElementById("step-init-folder").classList.add("hidden");
       document.getElementById("workspace-container").classList.remove("hidden");
       document.getElementById("header-actions").classList.remove("hidden");
+      
+      // BẮT BUỘC gọi renderAll() để vẽ lại toàn bộ giao diện rỗng mới
       renderAll();
     }
 
@@ -1760,7 +1762,6 @@
       return rows;
     }
 
-    JavaScript
     function renderDanhSachBangKe() {
       const container = document.getElementById("container-ds-bang-ke");
       if (!Array.isArray(hoSo.danhSachBangKe) || hoSo.danhSachBangKe.length === 0) {
@@ -1769,12 +1770,6 @@
           nguoiDeNghi: "Nguyễn Văn Thiên",
           cacHoaDonDuocChon: []
         }];
-      }
-      if (!hoSo.danhSachBangKe) hoSo.danhSachBangKe = [];
-
-      if (!hoSo.danhSachBangKe.length) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Chưa có bảng kê nào. Bấm <strong>"+ Thêm Bảng kê"</strong> để tạo mới.</div>`;
-        return;
       }
 
       container.innerHTML = hoSo.danhSachBangKe.map((bk, idx) => {
