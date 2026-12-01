@@ -1619,6 +1619,23 @@
 
     function renderDanhSachGDN() {
       const container = document.getElementById("container-ds-gdn");
+      if (!Array.isArray(hoSo.danhSachGDN) || hoSo.danhSachGDN.length === 0) {
+        hoSo.danhSachGDN = [{
+          id: "gdn_" + Date.now(),
+          tieuDe: "Phiếu 1",
+          nguoiDeNghi: "Nguyễn Văn Thiên",
+          donViDeNghi: DEFAULT_DON_VI,
+          truongDonVi: "Nguyễn Ngọc Tú",
+          tenChuongTrinh: hoSo.tenChuongTrinh,
+          nguonKinhPhi: "Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm 2026.",
+          loaiThuHuong: "CONG_TY",
+          tenThuHuong: "",
+          stk: "",
+          diaChi: "TP. Hồ Chí Minh",
+          noiDungCk: "",
+          cacHoaDonDuocChon: []
+        }];
+      }
       container.innerHTML = hoSo.danhSachGDN.map((gdn, idx) => {
         let ttTinh = 0;
         hoSo.danhSachHoaDon.forEach(h => { if ((gdn.cacHoaDonDuocChon || []).includes(h.id)) ttTinh += h.tongTien; });
@@ -1743,8 +1760,16 @@
       return rows;
     }
 
+    JavaScript
     function renderDanhSachBangKe() {
       const container = document.getElementById("container-ds-bang-ke");
+      if (!Array.isArray(hoSo.danhSachBangKe) || hoSo.danhSachBangKe.length === 0) {
+        hoSo.danhSachBangKe = [{
+          id: "bk_" + Date.now(),
+          nguoiDeNghi: "Nguyễn Văn Thiên",
+          cacHoaDonDuocChon: []
+        }];
+      }
       if (!hoSo.danhSachBangKe) hoSo.danhSachBangKe = [];
 
       if (!hoSo.danhSachBangKe.length) {
