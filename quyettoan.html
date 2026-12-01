@@ -1453,6 +1453,7 @@
       renderBienBanOptions();
       renderBienBan();
       renderDanhSachGDN();
+      renderDanhSachBangKe(); // <-- Thêm dòng này để Tab 3 luôn tự vẽ sẵn Bảng kê 1
       renderQuyetToan();
       if (hoSo && hoSo.id) {
         luuHoSoVaoDanhSach(hoSo);
@@ -1727,9 +1728,8 @@
       renderDanhSachGDN();
     }
 
-    // TAB 3: BẢNG KÊ ĐỀ NGHỊ THANH TOÁN (HOẠT ĐỘNG ĐỘC LẬP)
     function themMoiBangKe() {
-      if (!hoSo.danhSachBangKe) hoSo.danhSachBangKe = [];
+      if (!Array.isArray(hoSo.danhSachBangKe)) hoSo.danhSachBangKe = [];
       hoSo.danhSachBangKe.push({
         id: "bk_" + Date.now(),
         nguoiDeNghi: "Nguyễn Văn Thiên",
@@ -1766,10 +1766,10 @@
       const container = document.getElementById("container-ds-bang-ke");
       if (!Array.isArray(hoSo.danhSachBangKe) || hoSo.danhSachBangKe.length === 0) {
         hoSo.danhSachBangKe = [{
-          id: "bk_" + Date.now(),
-          nguoiDeNghi: "Nguyễn Văn Thiên",
-          cacHoaDonDuocChon: []
-        }];
+        id: "bk_1",
+        nguoiDeNghi: "Nguyễn Văn Thiên",
+        cacHoaDonDuocChon: ["hd_1123"]
+      }];
       }
 
       container.innerHTML = hoSo.danhSachBangKe.map((bk, idx) => {
@@ -1777,41 +1777,38 @@
         const tongTien = rows.reduce((a, b) => a + b.thanhTien, 0);
 
         return `
-          <div class="p-5 rounded-2xl border border-emerald-200/80 bg-white space-y-4">
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2.5">
                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
                 <span class="font-extrabold text-sm text-slate-800">Bảng kê ${idx + 1}</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-lg transition">
+              <div class="flex items-center gap-1.5">
+                <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-lg">
                   <i class="fa-solid fa-eye"></i> Xem Bảng kê
                 </button>
-                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold rounded-lg transition shadow-xs">
+                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold rounded-lg">
                   <i class="fa-solid fa-download"></i> Tải Word
                 </button>
-                <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs ml-1" title="Xóa bảng kê này">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
+                <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs ml-1"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-bold text-slate-500">Hóa đơn thuộc bảng kê này:</span>
+              ${hoSo.danhSachHoaDon.length === 0 ? '<span class="text-slate-400 italic">Chưa có hóa đơn</span>' : ""}
+              ${hoSo.danhSachHoaDon.map(h => `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "bg-emerald-50 border-emerald-400 font-bold text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-600"}">
+                  <input type="checkbox" ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "checked" : ""} onchange="toggleHoaDonTrongBangKe('${bk.id}', '${h.id}')" class="rounded text-emerald-600">
+                  <span>HĐ ${h.soHoaDon} (${h.tongTien.toLocaleString("vi-VN")} đ)</span>
+                </label>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <label class="block text-slate-500 font-semibold mb-1">Người đề nghị</label>
                 <input type="text" value="${bk.nguoiDeNghi || "Nguyễn Văn Thiên"}" onchange="hoSo.danhSachBangKe[${idx}].nguoiDeNghi = this.value; if(hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);" class="w-full p-2 rounded-lg input-field font-bold">
-              </div>
-              <div class="sm:col-span-2 space-y-1">
-                <span class="block text-slate-500 font-semibold">Hóa đơn đưa vào Bảng kê này:</span>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${hoSo.danhSachHoaDon.length === 0 ? '<span class="text-slate-400 italic">Chưa có hóa đơn</span>' : ""}
-                  ${hoSo.danhSachHoaDon.map(h => `
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "bg-emerald-50 border-emerald-400 font-bold text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-600"}">
-                      <input type="checkbox" ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "checked" : ""} onchange="toggleHoaDonTrongBangKe('${bk.id}', '${h.id}')" class="rounded text-emerald-600">
-                      <span>HĐ ${h.soHoaDon} (${h.tongTien.toLocaleString("vi-VN")} đ)</span>
-                    </label>
-                  `).join("")}
-                </div>
               </div>
             </div>
 
