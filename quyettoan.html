@@ -410,10 +410,10 @@
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
           <div>
             <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Bảng kê đề nghị thanh toán</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Mỗi Giấy đề nghị chuyển khoản ở Tab 2 tự động tạo ra 01 Bảng kê đi kèm danh sách chứng từ đã chọn.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Bảng kê, tick chọn các hóa đơn cần kê khai rồi xem trước hoặc tải file Word.</p>
           </div>
-          <button onclick="chuyenTab(2)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-            <i class="fa-solid fa-pen-to-square text-sky-600"></i> Điều chỉnh chứng từ ở Tab 2
+          <button onclick="themMoiBangKe()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+            <i class="fa-solid fa-plus"></i> Thêm Bảng kê
           </button>
         </div>
 
@@ -616,7 +616,8 @@
       tenChuongTrinh: "",
       danhSachHoaDon: [],
       danhSachDuToan: [],
-      danhSachGDN: []
+      danhSachGDN: [],
+      danhSachBangKe: [] // <-- Thêm mảng độc lập cho Tab 3
     };
 
     let currentReviewItems = [];
@@ -751,7 +752,20 @@
       const found = ds.find(item => item.id === id);
       if (found) {
         hoSoDangMoId = found.id;
-        hoSo = found;
+        hoSo = {
+          danhSachHoaDon: [],
+          danhSachDuToan: [],
+          danhSachGDN: [],
+          danhSachBangKe: [],
+          ...found
+        };
+        if (!Array.isArray(hoSo.danhSachBangKe) || hoSo.danhSachBangKe.length === 0) {
+          hoSo.danhSachBangKe = [{
+            id: "bk_1",
+            nguoiDeNghi: "Nguyễn Văn Thiên",
+            cacHoaDonDuocChon: ["hd_1123"]
+          }];
+        }
         document.getElementById("hs_ten_chuong_trinh").value = hoSo.tenChuongTrinh;
         document.getElementById("lbl-ten-chuong-trinh-active").innerText = hoSo.tenChuongTrinh;
         document.getElementById("step-init-folder").classList.add("hidden");
@@ -767,7 +781,7 @@
         luuHoSoVaoDanhSach(hoSo);
       }
       hoSoDangMoId = null;
-      hoSo = { id: null, tenChuongTrinh: "", danhSachHoaDon: [], danhSachDuToan: [], danhSachGDN: [] };
+      hoSo = { id: null, tenChuongTrinh: "", danhSachHoaDon: [], danhSachDuToan: [], danhSachGDN: [], danhSachBangKe: [] };
       document.getElementById("workspace-container").classList.add("hidden");
       document.getElementById("header-actions").classList.add("hidden");
       document.getElementById("step-init-folder").classList.remove("hidden");
@@ -843,6 +857,11 @@
           stk: "",
           diaChi: "TP. Hồ Chí Minh",
           noiDungCk: "",
+          cacHoaDonDuocChon: []
+        }],
+        danhSachBangKe: [{
+          id: "bk_" + (Date.now() + 1),
+          nguoiDeNghi: "Nguyễn Văn Thiên",
           cacHoaDonDuocChon: []
         }]
       };
@@ -1342,6 +1361,9 @@
           hoSo.danhSachGDN[0].diaChi = diaChi;
           hoSo.danhSachGDN[0].stk = `${stk}${nganHang ? " - " + nganHang : ""}`;
         }
+        if ((hoSo.danhSachBangKe || []).length === 1 && hoSo.danhSachBangKe[0].cacHoaDonDuocChon.length === 0) {
+          hoSo.danhSachBangKe[0].cacHoaDonDuocChon.push(targetId);
+        }
       }
 
       dongModalReviewHD();
@@ -1433,7 +1455,6 @@
       renderBienBanOptions();
       renderBienBan();
       renderDanhSachGDN();
-      renderDanhSachBangKe();
       renderQuyetToan();
       if (hoSo && hoSo.id) {
         luuHoSoVaoDanhSach(hoSo);
@@ -1490,6 +1511,10 @@
       deleteInvoiceFileFromDB(hdId);
       hoSo.danhSachHoaDon = hoSo.danhSachHoaDon.filter(h => h.id !== hdId);
       hoSo.danhSachGDN.forEach(g => g.cacHoaDonDuocChon = g.cacHoaDonDuocChon.filter(id => id !== hdId));
+      hoSo.danhSachBangKe = (hoSo.danhSachBangKe || []).map(b => ({
+        ...b,
+        cacHoaDonDuocChon: (b.cacHoaDonDuocChon || []).filter(id => id !== hdId)
+      }));
       hoSo.danhSachDuToan.forEach(d => { if (d.hoaDonIds) d.hoaDonIds = d.hoaDonIds.filter(id => id !== hdId); });
       renderAll();
     }
@@ -1594,7 +1619,6 @@
         cacHoaDonDuocChon: []
       });
       renderDanhSachGDN();
-      renderDanhSachBangKe();
     }
 
     function renderDanhSachGDN() {
@@ -1620,7 +1644,7 @@
                 <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-lg">
                   <i class="fa-solid fa-download"></i> Tải GĐN
                 </button>
-                <button onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN(); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs ml-1"><i class="fa-solid fa-trash"></i></button>
+                <button onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN();" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs ml-1"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
 
@@ -1638,7 +1662,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <label class="block text-slate-500 font-semibold mb-1">Người đề nghị</label>
-                <input type="text" value="${gdn.nguoiDeNghi}" onchange="hoSo.danhSachGDN[${idx}].nguoiDeNghi = this.value; renderDanhSachBangKe();" class="w-full p-2 rounded-lg input-field font-bold">
+                <input type="text" value="${gdn.nguoiDeNghi}" onchange="hoSo.danhSachGDN[${idx}].nguoiDeNghi = this.value; if(hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);" class="w-full p-2 rounded-lg input-field font-bold">
               </div>
               <div>
                 <label class="block text-slate-500 font-semibold mb-1">Đơn vị / Cá nhân thụ hưởng</label>
@@ -1686,16 +1710,37 @@
         }
       }
       renderDanhSachGDN();
+    }
+
+    // TAB 3: BẢNG KÊ ĐỀ NGHỊ THANH TOÁN (HOẠT ĐỘNG ĐỘC LẬP)
+    function themMoiBangKe() {
+      if (!hoSo.danhSachBangKe) hoSo.danhSachBangKe = [];
+      hoSo.danhSachBangKe.push({
+        id: "bk_" + Date.now(),
+        nguoiDeNghi: "Nguyễn Văn Thiên",
+        cacHoaDonDuocChon: []
+      });
       renderDanhSachBangKe();
     }
 
-    // TAB 3: BẢNG KÊ ĐỀ NGHỊ THANH TOÁN (TỰ ĐỘNG THEO TỪNG GĐN CHUYỂN KHOẢN)
-    function layDanhSachHangHoaTheoGdn(gdnId) {
-      const gdn = hoSo.danhSachGDN.find(g => g.id === gdnId) || hoSo.danhSachGDN[0];
-      if (!gdn) return [];
+    function toggleHoaDonTrongBangKe(bkId, hdId) {
+      const bk = (hoSo.danhSachBangKe || []).find(b => b.id === bkId);
+      if (!bk) return;
+      if (!bk.cacHoaDonDuocChon) bk.cacHoaDonDuocChon = [];
+      if (bk.cacHoaDonDuocChon.includes(hdId)) {
+        bk.cacHoaDonDuocChon = bk.cacHoaDonDuocChon.filter(id => id !== hdId);
+      } else {
+        bk.cacHoaDonDuocChon.push(hdId);
+      }
+      renderDanhSachBangKe();
+    }
+
+    function layDanhSachHangHoaTheoBangKe(bkId) {
+      const bk = (hoSo.danhSachBangKe || []).find(b => b.id === bkId) || (hoSo.danhSachBangKe || [])[0];
+      if (!bk) return [];
       let rows = [];
       hoSo.danhSachHoaDon.forEach(h => {
-        if ((gdn.cacHoaDonDuocChon || []).includes(h.id)) {
+        if ((bk.cacHoaDonDuocChon || []).includes(h.id)) {
           h.items.forEach(it => rows.push({ soHd: h.soHoaDon, ngay: h.ngayHoaDon, ...it }));
         }
       });
@@ -1704,36 +1749,53 @@
 
     function renderDanhSachBangKe() {
       const container = document.getElementById("container-ds-bang-ke");
-      if (!hoSo.danhSachGDN.length) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Chưa có phiếu chuyển khoản nào ở Tab 2.</div>`;
+      if (!hoSo.danhSachBangKe) hoSo.danhSachBangKe = [];
+
+      if (!hoSo.danhSachBangKe.length) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Chưa có bảng kê nào. Bấm <strong>"+ Thêm Bảng kê"</strong> để tạo mới.</div>`;
         return;
       }
 
-      container.innerHTML = hoSo.danhSachGDN.map((gdn, idx) => {
-        const selectedHds = hoSo.danhSachHoaDon.filter(h => (gdn.cacHoaDonDuocChon || []).includes(h.id));
-        const rows = layDanhSachHangHoaTheoGdn(gdn.id);
+      container.innerHTML = hoSo.danhSachBangKe.map((bk, idx) => {
+        const rows = layDanhSachHangHoaTheoBangKe(bk.id);
         const tongTien = rows.reduce((a, b) => a + b.thanhTien, 0);
-        const nhanHieuChungTu = selectedHds.length
-          ? selectedHds.map(h => `HĐ ${h.soHoaDon}`).join(", ")
-          : "Chưa chọn hóa đơn";
 
         return `
           <div class="p-5 rounded-2xl border border-emerald-200/80 bg-white space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">STT ${idx + 1}</span>
-                  <span class="font-extrabold text-sm text-slate-800">Bảng kê — Phiếu ${idx + 1}</span>
-                </div>
-                <p class="text-xs text-slate-500">Gồm các chứng từ: <b class="text-sky-700">${nhanHieuChungTu}</b> • Người đề nghị: <b>${gdn.nguoiDeNghi}</b></p>
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span class="font-extrabold text-sm text-slate-800">Bảng kê ${idx + 1}</span>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="moXemTruoc('BANG_KE', '${gdn.id}')" class="px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-xl transition">
+                <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-lg transition">
                   <i class="fa-solid fa-eye"></i> Xem Bảng kê
                 </button>
-                <button onclick="taiFileWord('BANG_KE', '${gdn.id}')" class="px-3.5 py-2 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold rounded-xl transition shadow-xs">
+                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold rounded-lg transition shadow-xs">
                   <i class="fa-solid fa-download"></i> Tải Word
                 </button>
+                <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs ml-1" title="Xóa bảng kê này">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">Người đề nghị</label>
+                <input type="text" value="${bk.nguoiDeNghi || "Nguyễn Văn Thiên"}" onchange="hoSo.danhSachBangKe[${idx}].nguoiDeNghi = this.value; if(hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);" class="w-full p-2 rounded-lg input-field font-bold">
+              </div>
+              <div class="sm:col-span-2 space-y-1">
+                <span class="block text-slate-500 font-semibold">Hóa đơn đưa vào Bảng kê này:</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${hoSo.danhSachHoaDon.length === 0 ? '<span class="text-slate-400 italic">Chưa có hóa đơn</span>' : ""}
+                  ${hoSo.danhSachHoaDon.map(h => `
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "bg-emerald-50 border-emerald-400 font-bold text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-600"}">
+                      <input type="checkbox" ${(bk.cacHoaDonDuocChon || []).includes(h.id) ? "checked" : ""} onchange="toggleHoaDonTrongBangKe('${bk.id}', '${h.id}')" class="rounded text-emerald-600">
+                      <span>HĐ ${h.soHoaDon} (${h.tongTien.toLocaleString("vi-VN")} đ)</span>
+                    </label>
+                  `).join("")}
+                </div>
               </div>
             </div>
 
@@ -1750,7 +1812,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   ${rows.length === 0
-                    ? `<tr><td colspan="5" class="py-5 text-center text-slate-400">Chưa có hóa đơn nào được tick chọn cho Phiếu ${idx + 1} ở Tab 2</td></tr>`
+                    ? `<tr><td colspan="5" class="py-5 text-center text-slate-400">Chưa có hóa đơn nào được chọn cho Bảng kê ${idx + 1}</td></tr>`
                     : rows.map((r, rIdx) => `
                       <tr>
                         <td class="p-2.5 text-center text-slate-400">${rIdx + 1}</td>
@@ -1773,6 +1835,7 @@
           </div>
         `;
       }).join("");
+      if (hoSo && hoSo.id) luuHoSoVaoDanhSach(hoSo);
     }
 
     // TAB 4: BẢNG QUYẾT TOÁN
@@ -1929,12 +1992,12 @@
       const nguoiDeNghiMacDinh = "Nguyễn Văn Thiên";
 
       if (type === "BANG_KE") {
-        const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0] || {};
-        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
-        const rows = layDanhSachHangHoaTheoGdn(gdn.id);
+        const bk = (hoSo.danhSachBangKe || []).find(b => b.id === id) || (hoSo.danhSachBangKe || [])[0] || {};
+        const sttBk = (hoSo.danhSachBangKe || []).findIndex(b => b.id === bk.id) + 1 || 1;
+        const rows = layDanhSachHangHoaTheoBangKe(bk.id);
         const tong = rows.reduce((a, b) => a + b.thanhTien, 0);
         return {
-          outName: `Bang_ke_Phieu_${sttPhieu}.docx`,
+          outName: `Bang_ke_${sttBk}.docx`,
           dataObj: {
             don_vi: donVi,
             ngay,
@@ -1951,7 +2014,7 @@
             tong_tien: tong.toLocaleString("vi-VN"),
             tong_chu: docSoThanhChu(tong),
             truong_don_vi: truongDV,
-            nguoi_de_nghi: gdn.nguoiDeNghi || nguoiDeNghiMacDinh
+            nguoi_de_nghi: bk.nguoiDeNghi || nguoiDeNghiMacDinh
           }
         };
       }
@@ -2119,12 +2182,15 @@
       }
 
       if (type === "BANG_KE") {
-        const gdn = hoSo.danhSachGDN.find(g => g.id === id) || hoSo.danhSachGDN[0];
-        if (!gdn) return "Chưa có phiếu đề nghị nào để lập bảng kê.";
-        const sttPhieu = hoSo.danhSachGDN.findIndex(g => g.id === gdn.id) + 1 || 1;
-        const rows = layDanhSachHangHoaTheoGdn(gdn.id);
+        const bk = (hoSo.danhSachBangKe || []).find(b => b.id === id) || (hoSo.danhSachBangKe || [])[0];
+        if (!bk) return "Chưa có bảng kê nào.";
+        const sttBk = (hoSo.danhSachBangKe || []).findIndex(b => b.id === bk.id) + 1 || 1;
+        if (!String(bk.nguoiDeNghi || "").trim()) {
+          return `Bảng kê ${sttBk} còn thiếu <b>Người đề nghị</b>.`;
+        }
+        const rows = layDanhSachHangHoaTheoBangKe(bk.id);
         if (!rows.length) {
-          return `Bảng kê (Phiếu ${sttPhieu}) chưa có hóa đơn nào được chọn ở Tab 2.`;
+          return `Bảng kê ${sttBk} chưa chọn hóa đơn nào.`;
         }
       }
 
@@ -2206,7 +2272,9 @@
       for (const gdn of hoSo.danhSachGDN) {
         const loiGdn = kiemTraDuLieuTruocKhiXuat("GDN", gdn.id);
         if (loiGdn) { chuyenTab(2); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiGdn }); return; }
-        const loiBk = kiemTraDuLieuTruocKhiXuat("BANG_KE", gdn.id);
+      }
+      for (const bk of (hoSo.danhSachBangKe || [])) {
+        const loiBk = kiemTraDuLieuTruocKhiXuat("BANG_KE", bk.id);
         if (loiBk) { chuyenTab(3); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiBk }); return; }
       }
       const loiQt = kiemTraDuLieuTruocKhiXuat("QUYET_TOAN");
@@ -2228,10 +2296,13 @@
           const gdnPack = chuanBiDuLieuXuatWord("GDN", gdn.id);
           const blobGdn = await taoBlobTuTemplateDrive("GDN", gdnPack.dataObj);
           zip.file(`2_${i + 1}_Giay_de_nghi_CK_Phieu_${i + 1}.docx`, blobGdn);
+        }
 
-          const bkPack = chuanBiDuLieuXuatWord("BANG_KE", gdn.id);
+        for (let i = 0; i < (hoSo.danhSachBangKe || []).length; i++) {
+          const bk = hoSo.danhSachBangKe[i];
+          const bkPack = chuanBiDuLieuXuatWord("BANG_KE", bk.id);
           const blobBk = await taoBlobTuTemplateDrive("BANG_KE", bkPack.dataObj);
-          zip.file(`3_${i + 1}_Bang_ke_Phieu_${i + 1}.docx`, blobBk);
+          zip.file(`3_${i + 1}_Bang_ke_${i + 1}.docx`, blobBk);
         }
 
         const qtPack = chuanBiDuLieuXuatWord("QUYET_TOAN");
