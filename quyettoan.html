@@ -17,7 +17,6 @@
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.4/dist/pizzip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
@@ -105,9 +104,6 @@
       <div id="header-actions" class="hidden flex items-center gap-2.5">
         <button onclick="taiDuLieuMauKiemThu()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-vial text-sky-600"></i> Dữ liệu mẫu
-        </button>
-        <button onclick="taiTronBoHoSo()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-file-zipper"></i> Xuất trọn bộ (.zip)
         </button>
         <button onclick="hoanTatVaLuuHoSo()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Lưu và quay về danh sách hồ sơ">
           <i class="fa-solid fa-check-double"></i> Hoàn tất hồ sơ
@@ -2257,64 +2253,6 @@
       } catch (err) {
         Swal.close();
         Swal.fire("Lỗi xuất Word", err.message, "error");
-      }
-    }
-
-    async function taiTronBoHoSo() {
-      if (!hoSo.danhSachHoaDon.length && !hoSo.danhSachDuToan.length) {
-        Swal.fire({ icon: "warning", title: "Hồ sơ trống", text: "Vui lòng tải hóa đơn và dự toán trước khi xuất." });
-        return;
-      }
-      for (const hd of hoSo.danhSachHoaDon) {
-        const loiBb = kiemTraDuLieuTruocKhiXuat("BIEN_BAN", hd.id);
-        if (loiBb) { chuyenTab(1); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiBb }); return; }
-      }
-      for (const gdn of hoSo.danhSachGDN) {
-        const loiGdn = kiemTraDuLieuTruocKhiXuat("GDN", gdn.id);
-        if (loiGdn) { chuyenTab(2); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiGdn }); return; }
-      }
-      for (const bk of (hoSo.danhSachBangKe || [])) {
-        const loiBk = kiemTraDuLieuTruocKhiXuat("BANG_KE", bk.id);
-        if (loiBk) { chuyenTab(3); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiBk }); return; }
-      }
-      const loiQt = kiemTraDuLieuTruocKhiXuat("QUYET_TOAN");
-      if (loiQt) { chuyenTab(4); Swal.fire({ icon: "warning", title: "Chưa điền đủ thông tin", html: loiQt }); return; }
-
-      Swal.fire({ title: LOADING_MSG, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const zip = new JSZip();
-
-        for (let i = 0; i < hoSo.danhSachHoaDon.length; i++) {
-          const cur = hoSo.danhSachHoaDon[i];
-          const { dataObj } = chuanBiDuLieuXuatWord("BIEN_BAN", cur.id);
-          const blobBb = await taoBlobTuTemplateDrive("BIEN_BAN", dataObj);
-          zip.file(`1_${i + 1}_Bien_ban_tiep_nhan_HD_${cur.soHoaDon}.docx`, blobBb);
-        }
-
-        for (let i = 0; i < hoSo.danhSachGDN.length; i++) {
-          const gdn = hoSo.danhSachGDN[i];
-          const gdnPack = chuanBiDuLieuXuatWord("GDN", gdn.id);
-          const blobGdn = await taoBlobTuTemplateDrive("GDN", gdnPack.dataObj);
-          zip.file(`2_${i + 1}_Giay_de_nghi_CK_Phieu_${i + 1}.docx`, blobGdn);
-        }
-
-        for (let i = 0; i < (hoSo.danhSachBangKe || []).length; i++) {
-          const bk = hoSo.danhSachBangKe[i];
-          const bkPack = chuanBiDuLieuXuatWord("BANG_KE", bk.id);
-          const blobBk = await taoBlobTuTemplateDrive("BANG_KE", bkPack.dataObj);
-          zip.file(`3_${i + 1}_Bang_ke_${i + 1}.docx`, blobBk);
-        }
-
-        const qtPack = chuanBiDuLieuXuatWord("QUYET_TOAN");
-        const blobQt = await taoBlobTuTemplateDrive("QUYET_TOAN", qtPack.dataObj);
-        zip.file("4_Bang_quyet_toan_kinh_phi.docx", blobQt);
-
-        const content = await zip.generateAsync({ type: "blob" });
-        saveAs(content, "Ho_so_quyet_toan_UMP.zip");
-        Swal.close();
-      } catch (err) {
-        Swal.close();
-        Swal.fire("Lỗi đóng gói hồ sơ", err.message, "error");
       }
     }
 
