@@ -3766,18 +3766,33 @@
             icon: "success",
             title: "Tạo link thành công!",
             html: `
-              <div class="text-left text-xs space-y-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 mt-2">
+              <div class="text-left text-xs space-y-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-200 mt-2">
                 <p><b>Tên Tab:</b> <span class="font-bold text-sky-700">${result.tenTab}</span></p>
                 <p><b>Chương trình (L1):</b> ${result.tenChuongTrinh}</p>
-                <p><b>Mã CTV điểm danh (N1):</b> <span class="font-mono font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${result.maCtv}</span></p>
-                <p><b>Đường link:</b></p>
-                <input type="text" value="${result.link}" readonly class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold select-all">
+
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Đường dẫn:</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" value="${result.link}" readonly class="flex-1 p-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 select-all outline-none">
+                    <button type="button" onclick="navigator.clipboard.writeText('${result.link}'); this.innerText='Đã chép!'; setTimeout(()=>this.innerText='Sao chép',1500)" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-bold whitespace-nowrap transition">Sao chép</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Mã hoạt động:</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" value="${result.maCtv}" readonly class="flex-1 p-2 bg-white border border-rose-200 rounded-xl text-xs font-mono font-black text-rose-600 select-all outline-none">
+                    <button type="button" onclick="navigator.clipboard.writeText('${result.maCtv}'); this.innerText='Đã chép!'; setTimeout(()=>this.innerText='Sao chép',1500)" class="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-bold whitespace-nowrap transition">Sao chép</button>
+                  </div>
+                </div>
               </div>
             `,
-            confirmButtonText: "Sao chép Link & Mã CTV",
+            confirmButtonText: "Sao chép tất cả & Đóng",
             confirmButtonColor: "#0284c7"
-          }).then(() => {
-            navigator.clipboard.writeText(`Link đăng ký: ${result.link}\nMã CTV điểm danh: ${result.maCtv}`);
+          }).then((r) => {
+            if (r.isConfirmed) {
+              navigator.clipboard.writeText(`Đường dẫn: ${result.link}\nMã hoạt động: ${result.maCtv}`);
+            }
           });
 
           loadLichSuTaoLink();
