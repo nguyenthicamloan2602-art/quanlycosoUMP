@@ -703,12 +703,13 @@
               <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
-                    <th class="p-3 w-12 text-center">STT</th>
-                    <th class="p-3 min-w-[240px]">Đơn vị / Tên hoạt động</th>
-                    <th class="p-3 w-32">Thời gian</th>
-                    <th class="p-3 min-w-[210px] text-right">Kinh phí (VNĐ)</th>
-                    <th class="p-3 min-w-[195px] text-center">Tiến độ hồ sơ</th>
-                    <th class="p-3 min-w-[210px]">Phụ trách &amp; Ghi chú</th>
+                    <th class="p-3 w-11 text-center">STT</th>
+                    <th class="p-3 min-w-[220px]">Đơn vị / Tên hoạt động</th>
+                    <th class="p-3 w-28">Thời gian</th>
+                    <th class="p-3 min-w-[185px] text-right">Kinh phí (VNĐ)</th>
+                    <th class="p-3 w-32 text-right">Chênh lệch<br><span class="text-[10px] font-normal text-slate-400">(Tờ trình − Thực tế)</span></th>
+                    <th class="p-3 min-w-[180px] text-center">Tiến độ hồ sơ</th>
+                    <th class="p-3 min-w-[195px]">Phụ trách &amp; Ghi chú</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
@@ -2949,11 +2950,7 @@
       const sumDTDangKy = list.reduce((s, x) => s + (Number(x.duToanDauNam) || 0), 0);
       const sumDTDuyet = list.reduce((s, x) => s + (Number(x.duToanToTrinh) || 0), 0);
       const sumThucTe = list.reduce((s, x) => s + (Number(x.thanhToanThucTe) || 0), 0);
-      const sumChenhLech = list.reduce((s, x) => {
-        const tt = Number(x.thanhToanThucTe) || 0;
-        const dt = Number(x.duToanToTrinh) || 0;
-        return s + (tt > 0 ? (dt - tt) : 0);
-      }, 0);
+      const sumChenhLech = sumDTDuyet - sumThucTe;
 
       document.getElementById("adm-stat-dtdk").innerText = `${sumDTDangKy.toLocaleString("vi-VN")} đ`;
       document.getElementById("adm-stat-dtduyet").innerText = `${sumDTDuyet.toLocaleString("vi-VN")} đ`;
@@ -2966,7 +2963,6 @@
       const tfoot = document.getElementById("tfoot-admin-theodoi");
       const allList = danhSachHoatDongKinhPhi || [];
 
-      // Cập nhật dropdown đơn vị tự động
       const selDonVi = document.getElementById("flt-donvi-select");
       if (selDonVi) {
         const curVal = selDonVi.value;
@@ -3001,12 +2997,12 @@
       filtered.sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
         tfoot.innerHTML = "";
         return;
       }
 
-      let sumDtdn = 0, sumDttr = 0, sumTt = 0, sumClCoThucTe = 0;
+      let sumDtdn = 0, sumDttr = 0, sumTt = 0, sumChenhLech = 0;
 
       tbody.innerHTML = filtered.map((item, idx) => {
         const unitName = String(item.tenDonVi || DEFAULT_DON_VI).trim();
@@ -3019,7 +3015,7 @@
         sumDtdn += dtDauNam;
         sumDttr += dtToTrinh;
         sumTt += ttThucTe;
-        if (ttThucTe > 0) sumClCoThucTe += chenhLech;
+        sumChenhLech += chenhLech;
 
         const chuaNopDuToan = (!item.chkToTrinh && dtToTrinh === 0);
         const dangTrinhKy = Boolean(item.dangTrinhKy);
@@ -3036,6 +3032,8 @@
           </button>
         `;
 
+        const clColor = chenhLech < 0 ? "text-rose-600" : (chenhLech > 0 ? "text-indigo-700" : "text-slate-400");
+
         return `
           <tr class="${rowBgClass} transition align-top">
             <td class="p-3 text-center font-extrabold text-slate-500">${idx + 1}</td>
@@ -3046,24 +3044,22 @@
             </td>
             <td class="p-3 text-slate-600 font-medium whitespace-nowrap">${item.thoiGianToChuc || "---"}</td>
             <td class="p-3 text-right space-y-1 tabular-nums">
-              <div class="flex justify-between gap-3 text-[11px]">
+              <div class="flex justify-between gap-2 text-[11px]">
                 <span class="text-slate-400">Đầu năm:</span>
                 <span class="font-bold text-slate-700">${dtDauNam.toLocaleString("vi-VN")}</span>
               </div>
-              <div class="flex justify-between gap-3 text-[11px]">
+              <div class="flex justify-between gap-2 text-[11px]">
                 <span class="text-slate-400">Tờ trình:</span>
                 <span class="font-extrabold ${chuaNopDuToan ? 'text-rose-600 italic' : 'text-sky-700'}">${chuaNopDuToan ? "Chưa nộp" : dtToTrinh.toLocaleString("vi-VN")}</span>
               </div>
-              <div class="flex justify-between gap-3 text-[11px]">
+              <div class="flex justify-between gap-2 text-[11px]">
                 <span class="text-slate-400">Thực tế:</span>
                 <span class="font-extrabold text-emerald-700">${ttThucTe.toLocaleString("vi-VN")}</span>
               </div>
-              ${ttThucTe > 0 ? `
-                <div class="flex justify-between gap-3 text-[10.5px] pt-0.5 border-t border-slate-200/70">
-                  <span class="text-slate-400">Chênh lệch:</span>
-                  <span class="font-bold ${chenhLech < 0 ? 'text-rose-600' : 'text-indigo-700'}">${chenhLech.toLocaleString("vi-VN")}</span>
-                </div>
-              ` : ""}
+            </td>
+            <td class="p-3 text-right tabular-nums">
+              <div class="font-black text-xs ${clColor}">${chenhLech.toLocaleString("vi-VN")} đ</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${chenhLech < 0 ? "Vượt dự toán" : (chenhLech > 0 ? "Còn dư DT" : "Khớp")}</div>
             </td>
             <td class="p-3">
               <div class="grid grid-cols-2 gap-1.5">
@@ -3090,10 +3086,12 @@
         <tr>
           <td colspan="3" class="p-3 text-right uppercase text-slate-700">Tổng cộng (${filtered.length} hoạt động):</td>
           <td class="p-3 text-right space-y-0.5 text-[11px] tabular-nums">
-            <div class="flex justify-between gap-3"><span class="text-slate-500 font-semibold">Đầu năm:</span><span>${sumDtdn.toLocaleString("vi-VN")} đ</span></div>
-            <div class="flex justify-between gap-3 text-sky-800"><span class="font-semibold">Tờ trình:</span><span>${sumDttr.toLocaleString("vi-VN")} đ</span></div>
-            <div class="flex justify-between gap-3 text-emerald-800"><span class="font-semibold">Thực tế:</span><span>${sumTt.toLocaleString("vi-VN")} đ</span></div>
-            <div class="flex justify-between gap-3 text-indigo-800"><span class="font-semibold">Chênh lệch:</span><span>${sumClCoThucTe.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 font-semibold">Đầu năm:</span><span>${sumDtdn.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-2 text-sky-800"><span class="font-semibold">Tờ trình:</span><span>${sumDttr.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-2 text-emerald-800"><span class="font-semibold">Thực tế:</span><span>${sumTt.toLocaleString("vi-VN")} đ</span></div>
+          </td>
+          <td class="p-3 text-right tabular-nums text-xs font-black ${sumChenhLech < 0 ? 'text-rose-700' : 'text-indigo-800'}">
+            ${sumChenhLech.toLocaleString("vi-VN")} đ
           </td>
           <td colspan="2"></td>
         </tr>
