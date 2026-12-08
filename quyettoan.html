@@ -181,7 +181,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- DANH MỤC DỌC 4 BƯỚC (USER) -->
-          <aside class="lg:col-span-3 xl:col-span-2 glass-card rounded-2xl p-3.5 space-y-2 text-xs font-bold lg:sticky lg:top-4">
+          <aside class="lg:col-span-2 xl:col-span-2 glass-card rounded-2xl p-3.5 space-y-3.5 text-xs font-bold lg:sticky lg:top-4">
             <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Quy trình thực hiện</div>
             <button onclick="chuyenUserStep(1)" id="ustep-btn-1" class="w-full py-3 px-3.5 rounded-xl bg-sky-600 text-white shadow-sm transition flex items-center gap-2.5 text-left">
               <span id="ustep-badge-1" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
@@ -270,53 +270,35 @@
               </div>
 
               <!-- TẢI LÊN DANH SÁCH BTC & NGƯỜI THAM GIA (ĐẨY VỀ CƠ SỞ DỮ LIỆU ADMIN) -->
-              <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-4 text-xs">
-                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-indigo-100 pb-3">
+              <div class="bg-white rounded-3xl p-6 border border-indigo-100 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <h4 class="font-extrabold text-indigo-950 uppercase flex items-center gap-1.5">
-                      <i class="fa-solid fa-file-excel text-emerald-600"></i> Nộp danh sách Ban Tổ Chức (BTC) &amp; Người tham gia
-                    </h4>
-                    <p class="text-[11px] text-slate-500 mt-0.5">File Excel gồm 5 cột: <b>STT, MSSV, Họ tên, Trường/Khoa, Lớp</b>. Gửi đi sẽ xuất hiện tại mục <b>Cơ sở dữ liệu</b> của Admin.</p>
+                    <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                      <span class="text-emerald-600">📗</span> NỘP DANH SÁCH BAN TỔ CHỨC (BTC) & NGƯỜI THAM GIA
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">
+                      File Excel (<b>.xlsx</b>) gồm 2 sheet: <b>BTC</b> và <b>Nguoi_tham_gia</b> (mỗi sheet gồm 5 cột: <b>STT, MSSV, Họ tên, Trường/Khoa, Lớp</b>).
+                    </p>
                   </div>
-                  <button type="button" onclick="taiFileMau5Cot()" class="px-3.5 py-2 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 rounded-xl font-bold flex items-center gap-1.5 shrink-0">
-                    <i class="fa-solid fa-download"></i> Tải File Mẫu (.xlsx)
+                  <button type="button" onclick="taiFileMauDrlChung()" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-1.5">
+                    ⬇ Tải File Mẫu (.xlsx)
                   </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                   <div>
-                    <label class="block font-bold text-slate-700 mb-1">Ngày tổ chức</label>
-                    <input type="date" id="ds_ngay_to_chuc" class="w-full p-2.5 rounded-xl bg-white border border-slate-200 font-bold">
-                  </div>
-                  <div id="wrap-ds-muc-drl" class="hidden">
-                    <label class="block font-bold text-slate-700 mb-1">Mục ĐRL (chọn hoặc nhập)</label>
-                    <div class="flex gap-2">
-                      <select onchange="if(this.value) document.getElementById('ds_muc_drl_input').value = this.value" class="p-2.5 rounded-xl bg-white border border-slate-200 font-bold">
-                        <option value="">-- Gợi ý --</option>
-                        <option value="1.2">1.2</option>
-                        <option value="3.1">3.1</option>
-                        <option value="4.1">4.1</option>
-                        <option value="4.2">4.2</option>
-                      </select>
-                      <input type="text" id="ds_muc_drl_input" value="3.1" oninput="this.value = this.value.replace(/,/g, '.')" placeholder="VD: 3.1" class="flex-1 p-2.5 rounded-xl bg-white border border-slate-200 font-bold text-sky-700">
-                    </div>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2.5">
-                    <label class="block font-extrabold text-slate-800">Danh sách Ban Tổ Chức (BTC)</label>
-                    <input type="file" id="file_ds_btc" accept=".xlsx,.xls,.csv" class="w-full text-xs">
-                    <button type="button" onclick="guiDanhSachThamGiaVeAdmin('BTC', 'file_ds_btc')" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">
-                      <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS BTC sang Admin
-                    </button>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Ngày tổ chức</label>
+                    <input type="date" id="drlNgayToChuc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">
                   </div>
 
-                  <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2.5">
-                    <label class="block font-extrabold text-slate-800">Danh sách Người tham gia</label>
-                    <input type="file" id="file_ds_thamgia" accept=".xlsx,.xls,.csv" class="w-full text-xs">
-                    <button type="button" onclick="guiDanhSachThamGiaVeAdmin('NGUOI_THAM_GIA', 'file_ds_thamgia')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold">
-                      <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS Người tham gia sang Admin
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn file Excel danh sách (.xlsx)</label>
+                    <input type="file" id="fileDanhSachDrlChung" accept=".xlsx,.xls" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700">
+                  </div>
+
+                  <div>
+                    <button type="button" id="btnGuiDrlChung" onclick="guiDanhSachDrlChung()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                      <span>🚀 Gửi Danh sách sang Admin</span>
                     </button>
                   </div>
                 </div>
@@ -1359,13 +1341,14 @@
       toggleMucDrlInput();
       renderNguonKinhPhiRows();
 
-      const dtInp = document.getElementById("ds_ngay_to_chuc");
+      const dtInp = document.getElementById("drlNgayToChuc");
       if (dtInp && !dtInp.value) dtInp.value = getNgayLapISO();
     }
 
     function toggleMucDrlInput() {
       const isYes = document.getElementById("hd_drl_yes").checked;
-      document.getElementById("wrap-ds-muc-drl").classList.toggle("hidden", !isYes);
+      const wrap = document.getElementById("wrap-ds-muc-drl");
+      if (wrap) wrap.classList.toggle("hidden", !isYes);
     }
 
     function capNhatTongNguonKinhPhiLabel() {
@@ -1440,76 +1423,112 @@
       }
     }
 
-    function taiFileMau5Cot() {
-      const rows = [
-        { "STT": 1, "MSSV": "225101001", "Họ tên": "Nguyễn Văn A", "Trường/Khoa": "Khoa Điều dưỡng - Kỹ thuật Y học", "Lớp": "ĐD22" },
-        { "STT": 2, "MSSV": "225101002", "Họ tên": "Trần Thị B", "Trường/Khoa": "Khoa Y", "Lớp": "Y2022A" }
-      ];
-      const ws = XLSX.utils.json_to_sheet(rows);
+    // 1. Tạo và tải file Excel mẫu gồm 2 sheet: BTC và Nguoi_tham_gia
+    function taiFileMauDrlChung() {
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "DanhSach");
-      XLSX.writeFile(wb, "Mau_DanhSach_BTC_NguoiThamGia_5Cot.xlsx");
+      const headers = [["STT", "MSSV", "Họ tên", "Trường/Khoa", "Lớp"]];
+      const wsBtc = XLSX.utils.aoa_to_sheet([
+        ...headers,
+        [1, "225101001", "Nguyễn Văn A", "Khoa Điều dưỡng - Kỹ thuật Y học", "ĐD22"]
+      ]);
+      const wsNtg = XLSX.utils.aoa_to_sheet([
+        ...headers,
+        [1, "225101002", "Trần Thị B", "Khoa Y", "Y2022A"]
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsBtc, "BTC");
+      XLSX.utils.book_append_sheet(wb, wsNtg, "Nguoi_tham_gia");
+      XLSX.writeFile(wb, "Mau_DanhSach_BTC_NguoiThamGia.xlsx");
     }
 
-    async function guiDanhSachThamGiaVeAdmin(loaiDS, inputId) {
-      if (!MAIN_PORTAL_API_URL) return Swal.fire("Thiếu API", "Không tìm thấy API_URL từ config.js.", "error");
-      const fileInp = document.getElementById(inputId);
-      if (!fileInp || !fileInp.files.length) return Swal.fire("Chưa chọn file", "Vui lòng chọn file Excel (.xlsx/.csv) trước khi gửi!", "warning");
-
-      const coDRL = document.getElementById("hd_drl_yes").checked;
-      const mucDrlVal = coDRL
-        ? (document.getElementById("ds_muc_drl_input").value.trim().replace(/,/g, ".") || "3.1")
-        : "Không cộng";
-      if (coDRL && (!mucDrlVal || mucDrlVal === "Không cộng")) {
-        return Swal.fire("Thiếu Mục ĐRL", "Hoạt động có cấp ĐRL, vui lòng chọn hoặc nhập Mục ĐRL!", "warning");
+    // 2. Đọc cả 2 sheet từ 1 file Excel duy nhất và gửi về Cơ sở dữ liệu Admin
+    async function guiDanhSachDrlChung() {
+      if (!MAIN_PORTAL_API_URL) {
+        return Swal.fire("Thiếu API", "Không tìm thấy API_URL từ config.js.", "error");
+      }
+      const fileInp = document.getElementById("fileDanhSachDrlChung");
+      if (!fileInp || !fileInp.files.length) {
+        return Swal.fire("Chưa chọn file", "Vui lòng chọn file Excel (.xlsx) trước khi gửi!", "warning");
       }
 
-      const rawDate = document.getElementById("ds_ngay_to_chuc").value || getNgayLapISO();
-      const ngayVN = dinhDangNgayVN(rawDate);
       const file = fileInp.files[0];
+      const rawDate = document.getElementById("drlNgayToChuc")?.value || getNgayLapISO();
+      const ngayVN = dinhDangNgayVN(rawDate);
+      const coDRL = document.getElementById("hd_drl_yes").checked;
+      const mucDrlVal = coDRL ? "Có cấp ĐRL" : "Không cộng";
 
-      Swal.fire({ title: "Đang gửi danh sách sang Admin...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang xử lý & gửi danh sách sang Admin...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
       try {
-        const reader = new FileReader();
-        const base64Url = await new Promise((resolve, reject) => {
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        const arrayBuf = await file.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(arrayBuf), { type: "array" });
+
+        const btcSheetName = wb.SheetNames.find(n => n.toLowerCase().includes("btc")) || wb.SheetNames[0];
+        const ntgSheetName = wb.SheetNames.find(n => n !== btcSheetName) || null;
+
+        const extractSheetRows = (sName) => {
+          if (!sName || !wb.Sheets[sName]) return [];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1 });
+          return rows.slice(1).filter(r => r && (r[1] || r[2]));
+        };
+
+        const rowsBTC = extractSheetRows(btcSheetName);
+        const rowsNTG = extractSheetRows(ntgSheetName);
+
+        if (!rowsBTC.length && !rowsNTG.length) {
+          Swal.close();
+          return Swal.fire("File trống", "Không tìm thấy dữ liệu sinh viên trong sheet BTC hoặc Nguoi_tham_gia!", "warning");
+        }
 
         const u = currentSessionUser || {};
-        const labelLoai = loaiDS === "BTC" ? "BTC" : "Người tham gia";
-        const tenCTGui = `${hoSo.tenChuongTrinh || document.getElementById("hd_ten_hoat_dong").value.trim()} — DS ${labelLoai}`;
+        const tenCTBase = hoSo.tenChuongTrinh || document.getElementById("hd_ten_hoat_dong").value.trim() || "Hoạt động đơn vị";
 
-        const res = await fetch(MAIN_PORTAL_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "CTV_SUBMIT_DATA_FILE",
-            data: {
-              username: u.username || "",
-              hoTen: u.tenDonVi || u.hoTen || u.username || DEFAULT_DON_VI,
-              tenChuongTrinh: tenCTGui,
-              ngayToChuc: ngayVN,
-              mucDrl: mucDrlVal,
-              fileName: file.name,
-              fileBase64: base64Url,
-              loaiNguoiGui: "DON_VI",
-              phanLoaiDS: labelLoai
-            }
-          })
-        });
-        const json = await res.json();
-        Swal.close();
-        if (json.success) {
-          fileInp.value = "";
-          Swal.fire("Thành công", json.message || "Đã chuyển danh sách về mục Cơ sở dữ liệu của Admin!", "success");
-        } else {
-          Swal.fire("Lỗi gửi file", json.message || "Không thể gửi danh sách.", "error");
+        // Hàm phụ tách từng sheet thành file .xlsx base64 để đẩy đúng luồng CTV_SUBMIT_DATA_FILE của Admin
+        const sendOneSheet = async (sheetName, labelLoai) => {
+          const singleWb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(singleWb, wb.Sheets[sheetName], "DanhSach");
+          const b64 = XLSX.write(singleWb, { bookType: "xlsx", type: "base64" });
+          const dataUrl = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${b64}`;
+
+          const res = await fetch(MAIN_PORTAL_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "CTV_SUBMIT_DATA_FILE",
+              data: {
+                username: u.username || "",
+                hoTen: u.tenDonVi || u.hoTen || u.username || DEFAULT_DON_VI,
+                tenChuongTrinh: `${tenCTBase} — DS ${labelLoai}`,
+                ngayToChuc: ngayVN,
+                mucDrl: mucDrlVal,
+                fileName: `${labelLoai}_${file.name}`,
+                fileBase64: dataUrl,
+                loaiNguoiGui: "DON_VI",
+                phanLoaiDS: labelLoai
+              }
+            })
+          });
+          return await res.json();
+        };
+
+        if (rowsBTC.length) {
+          const r1 = await sendOneSheet(btcSheetName, "BTC");
+          if (!r1.success) throw new Error(r1.message || "Lỗi gửi danh sách BTC.");
         }
+        if (rowsNTG.length) {
+          const r2 = await sendOneSheet(ntgSheetName, "Người tham gia");
+          if (!r2.success) throw new Error(r2.message || "Lỗi gửi danh sách Người tham gia.");
+        }
+
+        Swal.close();
+        fileInp.value = "";
+        Swal.fire(
+          "Thành công",
+          `Đã tách và gửi ${rowsBTC.length} BTC cùng ${rowsNTG.length} Người tham gia về Cơ sở dữ liệu Admin!`,
+          "success"
+        );
       } catch (err) {
         Swal.close();
-        Swal.fire("Lỗi kết nối", err.message, "error");
+        Swal.fire("Lỗi gửi file", err.message, "error");
       }
     }
 
@@ -1747,6 +1766,7 @@
         Swal.close();
         renderStatusBadgesUser();
         Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin!" : "Đã lưu kế hoạch lên Drive!", timer: 1600, showConfirmButton: false });
+        if (chuyenSangAdmin) chuyenUserStep(3); // <-- Thêm dòng này
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
@@ -1998,7 +2018,7 @@
         hoSo.dangTrinhKy = true;
         hoSo.trangThaiBuoc = "CHO_DUYET_DT";
       }
-      Swal.fire({ title: "Đang lưu & tạo file Dự toán trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang lưu & tạo Tờ trình dự toán trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await guiLenServerHoatDong_({
           maHD: hoSo.maHD,
@@ -2017,6 +2037,7 @@
         Swal.close();
         renderStatusBadgesUser();
         Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin duyệt!" : "Đã lưu dự toán lên Drive!", timer: 1600, showConfirmButton: false });
+        if (chuyenSangAdmin) chuyenUserStep(4);
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
