@@ -216,7 +216,6 @@
             <section id="view-ustep-1" class="glass-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div class="border-b border-slate-100 pb-3.5">
                 <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">1. Tạo hoạt động</h3>
-                <p class="text-xs text-slate-500 mt-1">Nhập thông tin hoạt động, nguồn kinh phí dự kiến, cấp ĐRL và chuyển danh sách BTC / Người tham gia về mục Cơ sở dữ liệu của Admin.</p>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
@@ -330,8 +329,8 @@
                   <button type="button" onclick="aiDinhDangKeHoach()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> AI định dạng KH
                   </button>
-                  <button type="button" onclick="xuatKeHoachWord()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-download"></i> Xuất KH Word
+                  <button type="button" onclick="moXemTruocKeHoachUser()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i> Xem trước &amp; Sửa
                   </button>
                 </div>
               </div>
@@ -378,28 +377,25 @@
 
             <!-- BƯỚC 3: DỰ TOÁN KINH PHÍ -->
             <section id="view-ustep-3" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
-              <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
+              <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
                 <div class="font-black uppercase text-sm text-amber-900">
-                  <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa lập Dự toán kinh phí
+                  <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa lập Dự toán
                 </div>
-                <p>Bước Dự toán chỉ mở cho các hoạt động có chọn nguồn <b>"Kinh phí hoạt động Đoàn - Hội (BGH phê duyệt)"</b> và đã được <b>Admin tích xác nhận BGH phê duyệt</b>.</p>
+                <p>Mở khóa sau khi hoạt động có nguồn <b>Kinh phí Đoàn - Hội</b> và được <b>Admin tích xác nhận duyệt</b>.</p>
               </div>
 
               <div id="dt-form-wrap" class="space-y-4">
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
-                  <div>
-                    <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Dự toán kinh phí</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Nhập bảng dự toán, AI gợi ý giá và công ty cung cấp, xuất tờ trình theo mẫu.</p>
-                  </div>
+                  <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Dự toán kinh phí</h3>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="themDongUserDuToan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
                       + Thêm dòng
                     </button>
-                    <button type="button" onclick="aiGoiYDuToanChoDongDau()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <button type="button" onclick="aiGoiYDuToanChoDong()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
                       <i class="fa-solid fa-robot"></i> AI gợi ý giá &amp; NCC
                     </button>
-                    <button type="button" onclick="xuatToTrinhDuToanWord()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                      <i class="fa-solid fa-download"></i> Xuất Tờ trình Word
+                    <button type="button" onclick="moXemTruocDuToanUser()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-eye"></i> Xem trước &amp; Sửa
                     </button>
                   </div>
                 </div>
@@ -407,22 +403,23 @@
                 <div id="ai-suggestion-box" class="hidden p-4 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700 space-y-1.5"></div>
 
                 <div class="overflow-x-auto">
-                  <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[760px]">
+                  <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[920px]">
                     <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                       <tr>
                         <th class="p-3 w-12 text-center">STT</th>
-                        <th class="p-3">Nội dung chi dự toán</th>
-                        <th class="p-3 w-24 text-center">ĐVT</th>
-                        <th class="p-3 w-24 text-right">SL</th>
-                        <th class="p-3 w-36 text-right">Đơn giá (đ)</th>
-                        <th class="p-3 w-36 text-right">Thành tiền</th>
-                        <th class="p-3 w-10 text-center"></th>
+                        <th class="p-3 min-w-[210px]">Nội dung chi dự toán</th>
+                        <th class="p-3 min-w-[170px]">Nhà cung cấp</th>
+                        <th class="p-3 w-20 text-center">ĐVT</th>
+                        <th class="p-3 w-20 text-right">SL</th>
+                        <th class="p-3 w-32 text-right">Đơn giá (đ)</th>
+                        <th class="p-3 w-32 text-right">Thành tiền</th>
+                        <th class="p-3 w-20 text-center">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody id="tbody-user-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
                     <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
                       <tr>
-                        <td colspan="5" class="p-3.5 text-right text-slate-600">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
+                        <td colspan="6" class="p-3.5 text-right text-slate-600">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
                         <td class="p-3.5 text-right font-black text-sky-700 text-base" id="user-dt-tong">0 đ</td>
                         <td></td>
                       </tr>
@@ -604,21 +601,26 @@
     <div id="admin-section" class="hidden space-y-6">
 
       <!-- 3 Ô THỐNG KÊ -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl p-6 space-y-1.5">
-          <span class="text-xs font-extrabold uppercase text-slate-400">Hoạt động đã làm / đang làm</span>
-          <div id="adm-stat-count" class="text-3xl font-black text-sky-700">0</div>
-          <p id="adm-stat-subcount" class="text-xs text-slate-500">0 hoàn tất TT • 0 đang làm</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán đăng ký</span>
+          <div id="adm-stat-dtdk" class="text-2xl font-black text-slate-800">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng cột Dự toán đầu năm</p>
         </div>
-        <div class="glass-card rounded-2xl p-6 space-y-1.5">
-          <span class="text-xs font-extrabold uppercase text-slate-400">Số tiền dự toán theo đăng ký</span>
-          <div id="adm-stat-dutoan" class="text-3xl font-black text-amber-700">0 đ</div>
-          <p class="text-xs text-slate-500">Tổng cột Dự toán đầu năm</p>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán được duyệt</span>
+          <div id="adm-stat-dtduyet" class="text-2xl font-black text-sky-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng cột Dự toán tờ trình</p>
         </div>
-        <div class="glass-card rounded-2xl p-6 space-y-1.5">
-          <span class="text-xs font-extrabold uppercase text-slate-400">Số tiền đã thanh toán</span>
-          <div id="adm-stat-thucte" class="text-3xl font-black text-emerald-700">0 đ</div>
-          <p class="text-xs text-slate-500">Tổng cột TT thực tế</p>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Quyết toán thực tế</span>
+          <div id="adm-stat-thucte" class="text-2xl font-black text-emerald-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng cột Thanh toán thực tế</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Chênh lệch</span>
+          <div id="adm-stat-chenhlech" class="text-2xl font-black text-indigo-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Dự toán duyệt − Thực tế</p>
         </div>
       </div>
 
@@ -728,40 +730,62 @@
 
           <!-- 2. ADMIN SỬA DỰ TOÁN -->
           <section id="adm-view-du-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
-            <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-3 border-b border-slate-100 pb-4">
-              <div class="flex-1">
-                <label class="block text-xs font-bold text-slate-600 mb-1.5">Chọn hoạt động cần duyệt / sửa dự toán:</label>
+            <div class="flex flex-col lg:flex-row justify-between lg:items-end gap-3 border-b border-slate-100 pb-4">
+              <div class="flex-1 space-y-1.5">
+                <label class="block text-xs font-bold text-slate-600">Chọn hoạt động:</label>
                 <div class="flex flex-wrap items-center gap-2">
-                  <select id="adm-select-hd-dutoan" onchange="renderAdminDuToanEditor()" class="flex-1 min-w-[260px] max-w-2xl p-3 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"></select>
-                  <a id="adm-btn-drive-dutoan" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold items-center gap-1.5">
-                    <i class="fa-brands fa-google-drive text-amber-600"></i> Mở Drive
+                  <select id="adm-select-hd-dutoan" onchange="renderAdminDuToanEditor()" class="flex-1 min-w-[260px] max-w-xl p-3 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"></select>
+                  <a id="adm-btn-doc-kh" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold items-center gap-1.5">
+                    <i class="fa-solid fa-file-word text-indigo-600"></i> Sửa KH trên Drive
+                  </a>
+                  <a id="adm-btn-doc-dt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold items-center gap-1.5">
+                    <i class="fa-solid fa-file-word text-sky-600"></i> Sửa Dự toán trên Drive
+                  </a>
+                  <a id="adm-btn-drive-dutoan" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold items-center gap-1.5">
+                    <i class="fa-brands fa-google-drive text-amber-600"></i> Thư mục Drive
                   </a>
                 </div>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="admThemDongDuToan()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">+ Thêm dòng</button>
-                <button onclick="admLuuDuToan(false)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
-                <button onclick="admLuuDuToan(true)" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
+                <button onclick="admLuuDuToan()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold">Lưu số liệu</button>
+              </div>
+            </div>
+
+            <!-- TẢI FILE DỰ TOÁN ĐÃ DUYỆT LÊN ĐỂ MỞ KHÓA QUYẾT TOÁN CHO USER -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-0.5">
+                <div class="font-extrabold text-emerald-950 uppercase">
+                  <i class="fa-solid fa-file-circle-check text-emerald-600 mr-1"></i> Tải lên file Dự toán đã duyệt (Mở khóa Quyết toán cho đơn vị)
+                </div>
+                <div id="adm-approved-dt-status" class="text-slate-600">Chưa có file dự toán duyệt tải lên.</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <input type="file" id="adm-input-approved-dt" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" onchange="admUploadApprovedDuToan(event)">
+                <button type="button" onclick="document.getElementById('adm-input-approved-dt').click()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Tải file dự toán lên
+                </button>
               </div>
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[760px]">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[820px]">
                 <thead class="bg-slate-50 font-bold border-b">
                   <tr>
                     <th class="p-3 w-12 text-center">STT</th>
                     <th class="p-3">Nội dung dự toán</th>
-                    <th class="p-3 w-24 text-center">ĐVT</th>
-                    <th class="p-3 w-24 text-right">SL</th>
-                    <th class="p-3 w-36 text-right">Đơn giá (đ)</th>
-                    <th class="p-3 w-36 text-right">Thành tiền</th>
-                    <th class="p-3 w-10"></th>
+                    <th class="p-3 min-w-[160px]">Nhà cung cấp</th>
+                    <th class="p-3 w-20 text-center">ĐVT</th>
+                    <th class="p-3 w-20 text-right">SL</th>
+                    <th class="p-3 w-32 text-right">Đơn giá (đ)</th>
+                    <th class="p-3 w-32 text-right">Thành tiền</th>
+                    <th class="p-3 w-12"></th>
                   </tr>
                 </thead>
                 <tbody id="tbody-adm-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
                 <tfoot class="bg-slate-50 font-bold border-t">
                   <tr>
-                    <td colspan="5" class="p-3.5 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
+                    <td colspan="6" class="p-3.5 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
                     <td class="p-3.5 text-right font-black text-sky-700 text-base" id="adm-dt-tong">0 đ</td>
                     <td></td>
                   </tr>
@@ -774,12 +798,8 @@
           <section id="adm-view-quyet-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
               <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Quyết toán theo thư mục đơn vị</h3>
-              <div class="flex gap-2.5">
-                <button onclick="admLuuQuyetToan(false)" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
-                <button onclick="admLuuQuyetToan(true)" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
-              </div>
+              <button onclick="admLuuQuyetToan()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
             </div>
-
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
               <div id="adm-unit-folders" class="md:col-span-4 space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
               <div id="adm-unit-detail-panel" class="md:col-span-8 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4"></div>
@@ -1477,6 +1497,63 @@
       }
     }
 
+    function moXemTruocKeHoachUser() {
+      const kh = docKeHoachTuForm_();
+      Swal.fire({
+        title: "Xem trước & Chỉnh sửa Kế hoạch",
+        width: "760px",
+        html: `
+          <div class="text-left space-y-3 text-xs pt-2">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div><b>Đơn vị:</b> ${DEFAULT_DON_VI}</div>
+              <div><b>Hoạt động:</b> ${hoSo.tenChuongTrinh}</div>
+              <div><b>Thời gian:</b> ${hoSo.thoiGianToChuc || "---"}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Số ký hiệu</label>
+                <input id="pv_kh_so" type="text" value="${(kh.soKyHieu || "").replace(/"/g, "&quot;")}" class="w-full p-2.5 border rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Địa điểm</label>
+                <input id="pv_kh_dd" type="text" value="${(kh.diaDiem || "").replace(/"/g, "&quot;")}" class="w-full p-2.5 border rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">I. Mục đích</label>
+              <textarea id="pv_kh_md" rows="2" class="w-full p-2.5 border rounded-xl">${kh.mucDich || ""}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">II. Yêu cầu</label>
+              <textarea id="pv_kh_yc" rows="2" class="w-full p-2.5 border rounded-xl">${kh.yeuCau || ""}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">III. Nội dung chương trình</label>
+              <textarea id="pv_kh_nd" rows="3" class="w-full p-2.5 border rounded-xl">${kh.noiDung || ""}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">IV. Tiến độ thực hiện</label>
+              <textarea id="pv_kh_td" rows="2" class="w-full p-2.5 border rounded-xl">${kh.tienDo || ""}</textarea>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Cập nhật nội dung",
+        cancelButtonText: "Đóng",
+        confirmButtonColor: "#0284c7"
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        document.getElementById("kh_so_ky_hieu").value = document.getElementById("pv_kh_so").value.trim();
+        document.getElementById("kh_dia_diem").value = document.getElementById("pv_kh_dd").value.trim();
+        document.getElementById("kh_muc_dich").value = document.getElementById("pv_kh_md").value.trim();
+        document.getElementById("kh_yeu_cau").value = document.getElementById("pv_kh_yc").value.trim();
+        document.getElementById("kh_noi_dung").value = document.getElementById("pv_kh_nd").value.trim();
+        document.getElementById("kh_tien_do").value = document.getElementById("pv_kh_td").value.trim();
+        docKeHoachTuForm_();
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã cập nhật bản xem trước KH!", showConfirmButton: false, timer: 1400 });
+      });
+    }
+
     async function luuBuoc2(chuyenSangAdmin) {
       docKeHoachTuForm_();
       hoSo.chkKeHoach = true;
@@ -1484,18 +1561,24 @@
         hoSo.dangTrinhKy = true;
         hoSo.trangThaiBuoc = "CHO_DUYET_KH";
       }
-      Swal.fire({ title: "Đang lưu kế hoạch...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang lưu & tạo file Kế hoạch trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        await guiLenServerHoatDong_({
+        const res = await guiLenServerHoatDong_({
           maHD: hoSo.maHD,
           keHoach: hoSo.keHoach,
           chkKeHoach: true,
           dangTrinhKy: hoSo.dangTrinhKy,
-          trangThaiBuoc: hoSo.trangThaiBuoc
+          trangThaiBuoc: hoSo.trangThaiBuoc,
+          generateDocType: "KE_HOACH",
+          templateId: TEMPLATE_DRIVE_IDS.KE_HOACH
         }, false);
+        if (res && res.record) {
+          hoSo.keHoachDocId = res.record.keHoachDocId || hoSo.keHoachDocId;
+          hoSo.keHoachDocUrl = res.record.keHoachDocUrl || hoSo.keHoachDocUrl;
+        }
         Swal.close();
         renderStatusBadgesUser();
-        Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin!" : "Đã lưu kế hoạch!", timer: 1500, showConfirmButton: false });
+        Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin!" : "Đã lưu kế hoạch lên Drive!", timer: 1600, showConfirmButton: false });
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
@@ -1504,7 +1587,7 @@
 
     function isDuToanUnlocked_() {
       const hasDoanHoi = (hoSo.nguonKinhPhi || []).some(n => String(n.loai || "").includes("Đoàn - Hội"));
-      return Boolean(hasDoanHoi && hoSo.bghPheDuyet);
+      return Boolean(hasDoanHoi && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
     }
 
     function renderStep3Form() {
@@ -1514,7 +1597,7 @@
       if (!unlocked) return;
 
       if (!Array.isArray(hoSo.duToanItems) || !hoSo.duToanItems.length) {
-        hoSo.duToanItems = [{ noiDung: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 }];
+        hoSo.duToanItems = [{ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 }];
       }
       renderUserDuToanRows();
     }
@@ -1541,12 +1624,18 @@
         return `
           <tr>
             <td class="p-2.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" placeholder="Tên hạng mục dự toán..." class="w-full p-2 rounded-lg border input-field font-semibold text-xs"></td>
-            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-20 p-2 rounded-lg border input-field text-center text-xs"></td>
+            <td class="p-2"><input type="text" value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" placeholder="Nhập nội dung chi..." class="w-full p-2 rounded-lg border input-field font-semibold text-xs"></td>
+            <td class="p-2"><input type="text" value="${(it.nhaCungCap || "").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].nhaCungCap = this.value" placeholder="Tên công ty / NCC..." class="w-full p-2 rounded-lg border input-field text-xs"></td>
+            <td class="p-2"><input type="text" value="${(it.dvt || "Cái").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-20 p-2 rounded-lg border input-field text-center text-xs"></td>
             <td class="p-2"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongUserDuToan(${idx});" class="w-20 p-2 rounded-lg border input-field text-right font-bold text-xs"></td>
             <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongUserDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs"></td>
             <td id="user-dt-tt-${idx}" class="p-2.5 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
-            <td class="p-2 text-center"><button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderUserDuToanRows();" class="text-slate-400 hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button></td>
+            <td class="p-2 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="aiGoiYDuToanChoDong(${idx})" title="AI gợi ý dòng này" class="text-purple-600 hover:bg-purple-50 p-1.5 rounded-lg"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                <button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderUserDuToanRows();" title="Xóa dòng" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
@@ -1555,13 +1644,21 @@
     }
 
     function themDongUserDuToan() {
-      hoSo.duToanItems.push({ noiDung: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 });
+      hoSo.duToanItems.push({ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 });
       renderUserDuToanRows();
     }
 
-    async function aiGoiYDuToanChoDongDau() {
-      const first = (hoSo.duToanItems || [])[0] || { noiDung: hoSo.tenChuongTrinh, dvt: "Cái", soLuong: 1 };
-      Swal.fire({ title: "AI đang gợi ý đơn giá & NCC...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    async function aiGoiYDuToanChoDong(targetIdx) {
+      const items = hoSo.duToanItems || [];
+      let idx = typeof targetIdx === "number" ? targetIdx : items.findIndex(x => String(x.noiDung || "").trim() && !(Number(x.donGia) > 0));
+      if (idx === -1) idx = items.findIndex(x => String(x.noiDung || "").trim());
+
+      if (idx === -1 || !String(items[idx]?.noiDung || "").trim()) {
+        return Swal.fire("Chưa nhập nội dung", "Vui lòng nhập tên nội dung chi dự toán trước khi bấm gợi ý AI!", "warning");
+      }
+
+      const row = items[idx];
+      Swal.fire({ title: `AI đang tra cứu "${row.noiDung}"...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await fetch(GEMINI_BACKEND_URL, {
           method: "POST",
@@ -1570,9 +1667,9 @@
             action: "AI_SUGGEST_DU_TOAN",
             data: {
               tenHoatDong: hoSo.tenChuongTrinh,
-              tenHangMuc: first.noiDung || hoSo.tenChuongTrinh,
-              dvt: first.dvt || "Cái",
-              soLuong: first.soLuong || 1
+              tenHangMuc: row.noiDung.trim(),
+              dvt: row.dvt || "Cái",
+              soLuong: row.soLuong || 1
             }
           })
         });
@@ -1581,33 +1678,35 @@
         if (!json.success) throw new Error(json.message || "Không thể gợi ý dự toán.");
 
         const s = json.suggestion || {};
-        if (hoSo.duToanItems && hoSo.duToanItems[0]) {
-          if (s.donGia && Number(s.donGia) > 0) {
-            hoSo.duToanItems[0].donGia = Math.round(Number(s.donGia));
-          }
-          if (s.dvt && !hoSo.duToanItems[0].dvt) {
-            hoSo.duToanItems[0].dvt = s.dvt;
-          }
-          renderUserDuToanRows();
+        if (s.donGia && Number(s.donGia) > 0) row.donGia = Math.round(Number(s.donGia));
+        if (s.dvt) row.dvt = s.dvt;
+        const nccList = Array.isArray(s.nhaCungCap) ? s.nhaCungCap : [];
+        if (s.nhaCungCapChon) {
+          row.nhaCungCap = s.nhaCungCapChon;
+        } else if (nccList[0]) {
+          row.nhaCungCap = nccList[0].ten || nccList[0];
         }
+        renderUserDuToanRows();
 
         const box = document.getElementById("ai-suggestion-box");
-        const nccList = Array.isArray(s.nhaCungCap) ? s.nhaCungCap : [];
         box.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div class="font-extrabold text-purple-900 uppercase text-[11px]">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý từ AI cho hạng mục 1
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý AI cho mục #${idx + 1}: ${row.noiDung}
             </div>
             <button type="button" onclick="document.getElementById('ai-suggestion-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs">&times;</button>
           </div>
-          <p class="font-semibold text-slate-800">Đơn giá tham khảo: <b class="text-purple-700">${Number(s.donGia || 0).toLocaleString("vi-VN")} đ/${s.dvt || first.dvt || "đơn vị"}</b></p>
+          <p class="font-semibold text-slate-800">Đơn giá đề xuất: <b class="text-purple-700">${Number(s.donGia || 0).toLocaleString("vi-VN")} đ/${s.dvt || row.dvt || "đơn vị"}</b></p>
           ${s.ghiChu ? `<p class="text-slate-600">${s.ghiChu}</p>` : ""}
           ${nccList.length ? `
             <div class="pt-1">
-              <span class="font-bold text-slate-700 block mb-1">Nhà cung cấp gợi ý:</span>
-              <ul class="list-disc pl-5 space-y-0.5 text-slate-700">
-                ${nccList.map(n => `<li><b>${n.ten || n}</b>${n.lienHe ? ` — ${n.lienHe}` : ""}${n.diaChi ? ` (${n.diaChi})` : ""}</li>`).join("")}
-              </ul>
+              <span class="font-bold text-slate-700 block mb-1">Nhà cung cấp phù hợp (bấm để chọn vào dòng):</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${nccList.map(n => {
+                  const tenNcc = String(n.ten || n).replace(/'/g, "\\'");
+                  return `<button type="button" onclick="hoSo.duToanItems[${idx}].nhaCungCap='${tenNcc}'; renderUserDuToanRows();" class="px-2.5 py-1 bg-white hover:bg-purple-100 border border-purple-200 rounded-lg text-[11px] font-bold text-purple-900">${n.ten || n}${n.lienHe ? ` (${n.lienHe})` : ""}</button>`;
+                }).join("")}
+              </div>
             </div>
           ` : ""}
         `;
@@ -1618,6 +1717,74 @@
       }
     }
 
+    function moXemTruocDuToanUser() {
+      renderUserDuToanRows();
+      const draft = JSON.parse(JSON.stringify(hoSo.duToanItems || []));
+
+      const buildRowsHtml = () => draft.map((it, i) => {
+        const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+        return `
+          <tr class="border-b">
+            <td class="p-2 text-center">${i + 1}</td>
+            <td class="p-1.5"><input id="pv_dt_nd_${i}" type="text" value="${(it.noiDung || "").replace(/"/g, "&quot;")}" class="w-full p-1.5 border rounded"></td>
+            <td class="p-1.5"><input id="pv_dt_ncc_${i}" type="text" value="${(it.nhaCungCap || "").replace(/"/g, "&quot;")}" class="w-full p-1.5 border rounded"></td>
+            <td class="p-1.5"><input id="pv_dt_dvt_${i}" type="text" value="${(it.dvt || "Cái").replace(/"/g, "&quot;")}" class="w-16 p-1.5 border rounded text-center"></td>
+            <td class="p-1.5"><input id="pv_dt_sl_${i}" type="number" step="any" value="${it.soLuong || 1}" class="w-16 p-1.5 border rounded text-right"></td>
+            <td class="p-1.5"><input id="pv_dt_dg_${i}" type="number" value="${Number(it.donGia) || 0}" class="w-28 p-1.5 border rounded text-right"></td>
+            <td class="p-2 text-right font-bold text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
+          </tr>
+        `;
+      }).join("");
+
+      const tong = draft.reduce((s, x) => s + Math.round((Number(x.soLuong) || 0) * (Number(x.donGia) || 0)), 0);
+
+      Swal.fire({
+        title: "Xem trước & Chỉnh sửa Bảng dự toán",
+        width: "960px",
+        html: `
+          <div class="text-left space-y-3 text-xs pt-2">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between gap-2">
+              <div><b>Hoạt động:</b> ${hoSo.tenChuongTrinh}</div>
+              <div><b>Tổng dự toán:</b> <span class="font-black text-sky-700">${tong.toLocaleString("vi-VN")} đ</span></div>
+            </div>
+            <div class="overflow-x-auto max-h-[52vh]">
+              <table class="w-full border border-slate-200 text-xs">
+                <thead class="bg-slate-100 font-bold">
+                  <tr>
+                    <th class="p-2 w-10 text-center">STT</th>
+                    <th class="p-2">Nội dung chi</th>
+                    <th class="p-2">Nhà cung cấp</th>
+                    <th class="p-2 w-16 text-center">ĐVT</th>
+                    <th class="p-2 w-16 text-right">SL</th>
+                    <th class="p-2 w-28 text-right">Đơn giá</th>
+                    <th class="p-2 w-28 text-right">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>${buildRowsHtml()}</tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Áp dụng chỉnh sửa",
+        cancelButtonText: "Đóng",
+        confirmButtonColor: "#0284c7"
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        draft.forEach((it, i) => {
+          it.noiDung = document.getElementById(`pv_dt_nd_${i}`).value.trim();
+          it.nhaCungCap = document.getElementById(`pv_dt_ncc_${i}`).value.trim();
+          it.dvt = document.getElementById(`pv_dt_dvt_${i}`).value.trim();
+          it.soLuong = parseFloat(document.getElementById(`pv_dt_sl_${i}`).value) || 0;
+          it.donGia = Math.round(Number(document.getElementById(`pv_dt_dg_${i}`).value) || 0);
+          it.thanhTienDT = Math.round(it.soLuong * it.donGia);
+        });
+        hoSo.duToanItems = draft;
+        renderUserDuToanRows();
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã cập nhật bảng dự toán!", showConfirmButton: false, timer: 1400 });
+      });
+    }
+
     async function xuatToTrinhDuToanWord() {
       renderUserDuToanRows();
       const ngayLap = getNgayLapISO();
@@ -1625,6 +1792,7 @@
       const items = (hoSo.duToanItems || []).map((it, idx) => ({
         stt: idx + 1,
         noi_dung: it.noiDung || "",
+        nha_cung_cap: it.nhaCungCap || "",
         dvt: it.dvt || "",
         so_luong: it.soLuong || 0,
         don_gia: Number(it.donGia || 0).toLocaleString("vi-VN"),
@@ -1657,19 +1825,25 @@
         hoSo.dangTrinhKy = true;
         hoSo.trangThaiBuoc = "CHO_DUYET_DT";
       }
-      Swal.fire({ title: "Đang lưu dự toán...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang lưu & tạo file Dự toán trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        await guiLenServerHoatDong_({
+        const res = await guiLenServerHoatDong_({
           maHD: hoSo.maHD,
           duToanItems: hoSo.duToanItems,
           duToanToTrinh: hoSo.duToanToTrinh,
           chkToTrinh: true,
           dangTrinhKy: hoSo.dangTrinhKy,
-          trangThaiBuoc: hoSo.trangThaiBuoc
+          trangThaiBuoc: hoSo.trangThaiBuoc,
+          generateDocType: "DU_TOAN",
+          templateId: TEMPLATE_DRIVE_IDS.DU_TOAN
         }, false);
+        if (res && res.record) {
+          hoSo.duToanDocId = res.record.duToanDocId || hoSo.duToanDocId;
+          hoSo.duToanDocUrl = res.record.duToanDocUrl || hoSo.duToanDocUrl;
+        }
         Swal.close();
         renderStatusBadgesUser();
-        Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin duyệt!" : "Đã lưu dự toán!", timer: 1500, showConfirmButton: false });
+        Swal.fire({ icon: "success", title: chuyenSangAdmin ? "Đã lưu và chuyển Admin duyệt!" : "Đã lưu dự toán lên Drive!", timer: 1600, showConfirmButton: false });
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
@@ -1680,14 +1854,7 @@
     // BƯỚC 4: QUYẾT TOÁN & HÓA ĐƠN ĐIỆN TỬ (USER)
     // =========================================================================
     function isQuyetToanUnlocked_() {
-      const st = String(hoSo.trangThaiBuoc || "");
-      return Boolean(
-        hoSo.duToanDaDuyet ||
-        st === "DA_DUYET_DT" ||
-        st === "CHO_DUYET_QT" ||
-        st === "HOAN_TAT" ||
-        (Array.isArray(hoSo.duToanItems) && hoSo.duToanItems.length > 0 && Number(hoSo.duToanToTrinh || 0) > 0 && !hoSo.dangTrinhKy)
-      );
+      return Boolean(hoSo.approvedDuToanFileUrl || hoSo.duToanDaDuyet);
     }
 
     function renderStep4LockState() {
@@ -1753,10 +1920,14 @@
       document.getElementById("badge-so-dt").innerText = `${items.length} mục`;
       const box = document.getElementById("container-tom-tat-du-toan");
       let total = 0;
+      const approvedLinkHtml = hoSo.approvedDuToanFileUrl
+        ? `<a href="${hoSo.approvedDuToanFileUrl}" target="_blank" rel="noopener noreferrer" class="mb-2 flex items-center justify-between p-2 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700"><span><i class="fa-solid fa-file-check mr-1"></i> ${hoSo.approvedDuToanFileName || "Xem file dự toán đã duyệt"}</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+        : "";
+
       if (!items.length) {
-        box.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-2">Chưa có dòng dự toán.</p>`;
+        box.innerHTML = approvedLinkHtml + `<p class="text-[11px] text-slate-400 italic text-center py-2">Chưa có dòng dự toán.</p>`;
       } else {
-        box.innerHTML = items.map((it, idx) => {
+        box.innerHTML = approvedLinkHtml + items.map((it, idx) => {
           const tt = Number(it.thanhTienDT) || Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
           total += tt;
           return `
@@ -2108,7 +2279,6 @@
       if (pendingReviewQueue.length) moTiepHoaDonTrongHangDoi();
     }
 
-    // --- TAB 1 QUYẾT TOÁN: BIÊN BẢN TIẾP NHẬN ---
     function renderSelectBienBan() {
       const sel = document.getElementById("select-hd-bien-ban");
       const list = hoSo.danhSachHoaDon || [];
@@ -2184,7 +2354,6 @@
       Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã áp dụng cho tất cả HĐ!", showConfirmButton: false, timer: 1400 });
     }
 
-    // --- TAB 2 QUYẾT TOÁN: GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN ---
     function themMoiGiayDeNghiCK() {
       if (!Array.isArray(hoSo.danhSachGDN)) hoSo.danhSachGDN = [];
       hoSo.danhSachGDN.push({
@@ -2261,7 +2430,6 @@
       renderDanhSachGDN();
     }
 
-    // --- TAB 3 QUYẾT TOÁN: BẢNG KÊ THANH TOÁN ---
     function themMoiBangKe() {
       if (!Array.isArray(hoSo.danhSachBangKe)) hoSo.danhSachBangKe = [];
       hoSo.danhSachBangKe.push({
@@ -2314,10 +2482,9 @@
       renderDanhSachBangKe();
     }
 
-    // --- TAB 4 QUYẾT TOÁN: BẢNG QUYẾT TOÁN ---
     function themDongDuToanThuCong() {
       if (!Array.isArray(hoSo.duToanItems)) hoSo.duToanItems = [];
-      hoSo.duToanItems.push({ noiDung: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0, hoaDonId: "", thanhTienTT: 0 });
+      hoSo.duToanItems.push({ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0, hoaDonId: "", thanhTienTT: 0 });
       renderBangQuyetToan();
     }
 
@@ -2421,7 +2588,6 @@
       }
     }
 
-    // --- XUẤT & XEM TRƯỚC WORD ---
     function chuanBiDuLieuWord_(loai, subIdx = 0) {
       const ngayLap = getNgayLapISO();
       const [nam, thang, ngay] = ngayLap.split("-");
@@ -2616,8 +2782,8 @@
       hoSo.nguonKinhPhi = [{ loai: NGUON_KINH_PHI_OPTIONS[0], ghiChuLoai: "", soTien: 5000000 }];
       hoSo.bghPheDuyet = true;
       hoSo.duToanItems = [
-        { noiDung: "In ấn backdrop và standee chương trình", dvt: "Bộ", soLuong: 1, donGia: 1800000, thanhTienDT: 1800000, thanhTienTT: 1750000 },
-        { noiDung: "Nước suối phục vụ Ban tổ chức & đại biểu", dvt: "Thùng", soLuong: 10, donGia: 110000, thanhTienDT: 1100000, thanhTienTT: 1050000 }
+        { noiDung: "In ấn backdrop và standee chương trình", nhaCungCap: "Công ty TNHH In Ấn Quảng Cáo Minh Tâm", dvt: "Bộ", soLuong: 1, donGia: 1400000, thanhTienDT: 1400000, thanhTienTT: 1350000 },
+        { noiDung: "Nước suối phục vụ Ban tổ chức & đại biểu", nhaCungCap: "Đại lý Nước uống Tinh Khiết Sài Gòn", dvt: "Thùng", soLuong: 10, donGia: 105000, thanhTienDT: 1050000, thanhTienTT: 1050000 }
       ];
       renderStep1Form();
       renderStep3Form();
@@ -2626,7 +2792,7 @@
     }
 
     // =========================================================================
-    // KHU VỰC ADMIN: ĐỒNG BỘ GOOGLE SHEET, THỐNG KÊ, BẢNG, DỰ TOÁN & QUYẾT TOÁN
+    // KHU VỰC ADMIN: ĐỒNG BỘ GOOGLE SHEET, 4 Ô THỐNG KÊ, BẢNG, DỰ TOÁN & QT
     // =========================================================================
     async function dongBoVaMoGoogleSheet() {
       const btn = document.getElementById("btn-open-tracking-sheet");
@@ -2672,15 +2838,19 @@
 
     function renderAdminStats() {
       const list = danhSachHoatDongKinhPhi || [];
-      const activeCount = list.filter(x => x.chkKeHoach || x.chkToTrinh || x.chkToChucXong || x.chkThanhToan).length;
-      const doneTT = list.filter(x => x.chkThanhToan).length;
-      const sumDTDauNam = list.reduce((s, x) => s + (Number(x.duToanDauNam) || 0), 0);
+      const sumDTDangKy = list.reduce((s, x) => s + (Number(x.duToanDauNam) || 0), 0);
+      const sumDTDuyet = list.reduce((s, x) => s + (Number(x.duToanToTrinh) || 0), 0);
       const sumThucTe = list.reduce((s, x) => s + (Number(x.thanhToanThucTe) || 0), 0);
+      const sumChenhLech = list.reduce((s, x) => {
+        const tt = Number(x.thanhToanThucTe) || 0;
+        const dt = Number(x.duToanToTrinh) || 0;
+        return s + (tt > 0 ? (dt - tt) : 0);
+      }, 0);
 
-      document.getElementById("adm-stat-count").innerText = activeCount;
-      document.getElementById("adm-stat-subcount").innerText = `${doneTT} hoàn tất TT • ${Math.max(0, activeCount - doneTT)} đang làm`;
-      document.getElementById("adm-stat-dutoan").innerText = `${sumDTDauNam.toLocaleString("vi-VN")} đ`;
+      document.getElementById("adm-stat-dtdk").innerText = `${sumDTDangKy.toLocaleString("vi-VN")} đ`;
+      document.getElementById("adm-stat-dtduyet").innerText = `${sumDTDuyet.toLocaleString("vi-VN")} đ`;
       document.getElementById("adm-stat-thucte").innerText = `${sumThucTe.toLocaleString("vi-VN")} đ`;
+      document.getElementById("adm-stat-chenhlech").innerText = `${sumChenhLech.toLocaleString("vi-VN")} đ`;
     }
 
     function renderAdminTheoDoiTable() {
@@ -2706,6 +2876,7 @@
         const dtToTrinh = Number(item.duToanToTrinh) || 0;
         const ttThucTe = Number(item.thanhToanThucTe) || 0;
         const chenhLech = dtToTrinh - ttThucTe;
+        const khChecked = Boolean(item.chkKeHoach || item.bghPheDuyet);
 
         if (fDonVi && !String(item.tenDonVi || "").toLowerCase().includes(fDonVi)) return false;
         if (fTenHD && !String(item.tenHoatDong || "").toLowerCase().includes(fTenHD)) return false;
@@ -2714,7 +2885,7 @@
         if (fDttr && !String(dtToTrinh).includes(fDttr)) return false;
         if (fTt && !String(ttThucTe).includes(fTt)) return false;
         if (fCl && !String(chenhLech).includes(fCl)) return false;
-        if (fKh !== "ALL" && (item.chkKeHoach ? "1" : "0") !== fKh) return false;
+        if (fKh !== "ALL" && (khChecked ? "1" : "0") !== fKh) return false;
         if (fTr !== "ALL" && (item.chkToTrinh ? "1" : "0") !== fTr) return false;
         if (fTc !== "ALL" && (item.chkToChucXong ? "1" : "0") !== fTc) return false;
         if (fNtt !== "ALL" && (item.chkThanhToan ? "1" : "0") !== fNtt) return false;
@@ -2746,6 +2917,7 @@
         const dtToTrinh = Number(item.duToanToTrinh) || 0;
         const ttThucTe = Number(item.thanhToanThucTe) || 0;
         const chenhLech = dtToTrinh - ttThucTe;
+        const khChecked = Boolean(item.chkKeHoach || item.bghPheDuyet);
 
         sumDtdn += dtDauNam;
         sumDttr += dtToTrinh;
@@ -2776,7 +2948,7 @@
             <td class="p-2.5 text-right font-bold ${ttThucTe > 0 ? (chenhLech < 0 ? 'text-rose-700' : 'text-slate-800') : 'text-slate-400'}">
               ${ttThucTe > 0 ? chenhLech.toLocaleString("vi-VN") : "---"}
             </td>
-            <td class="p-2.5 text-center"><input type="checkbox" ${item.chkKeHoach ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkKeHoach', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
+            <td class="p-2.5 text-center"><input type="checkbox" ${khChecked ? "checked" : ""} onchange="admToggleKHTC('${item.maHD}', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToTrinh ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToTrinh', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToChucXong ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToChucXong', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkThanhToan ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkThanhToan', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
@@ -2784,14 +2956,9 @@
               <input type="text" value="${item.vphsvPhuTrach || ""}" onchange="admToggleField('${item.maHD}', 'vphsvPhuTrach', this.value)" placeholder="Tên chuyên viên..." class="w-full px-2 py-1.5 bg-white/90 border border-slate-200 rounded text-[11px] font-semibold">
             </td>
             <td class="p-2 space-y-1">
-              <div class="flex flex-wrap items-center gap-2 text-[10.5px] font-bold">
-                <label class="inline-flex items-center gap-1 text-sky-800 cursor-pointer">
-                  <input type="checkbox" ${item.bghPheDuyet ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'bghPheDuyet', this.checked)"> BGH duyệt
-                </label>
-                <label class="inline-flex items-center gap-1 text-amber-900 cursor-pointer">
-                  <input type="checkbox" ${dangTrinhKy ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'dangTrinhKy', this.checked)"> Đang trình ký
-                </label>
-              </div>
+              <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-900 cursor-pointer">
+                <input type="checkbox" ${dangTrinhKy ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'dangTrinhKy', this.checked)"> Đang trình ký
+              </label>
               <input type="text" value="${item.ghiChuAdmin || ""}" onchange="admToggleField('${item.maHD}', 'ghiChuAdmin', this.value)" placeholder="Ghi chú..." class="w-full px-2 py-1 bg-white/90 border border-slate-200 rounded text-[11px]">
             </td>
           </tr>
@@ -2804,10 +2971,30 @@
           <td class="p-3 text-right text-slate-900">${sumDtdn.toLocaleString("vi-VN")}</td>
           <td class="p-3 text-right text-sky-900">${sumDttr.toLocaleString("vi-VN")}</td>
           <td class="p-3 text-right text-emerald-900">${sumTt.toLocaleString("vi-VN")}</td>
-          <td class="p-3 text-right text-indigo-900" title="Chỉ cộng các dòng đã có TT thực tế > 0">${sumClCoThucTe.toLocaleString("vi-VN")}</td>
+          <td class="p-3 text-right text-indigo-900">${sumClCoThucTe.toLocaleString("vi-VN")}</td>
           <td colspan="6"></td>
         </tr>
       `;
+    }
+
+    async function admToggleKHTC(maHD, checked) {
+      const target = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
+      if (!target) return;
+      target.chkKeHoach = checked;
+      target.bghPheDuyet = checked;
+      renderAdminStats();
+      renderAdminTheoDoiTable();
+      try {
+        await guiLenServerHoatDong_({
+          maHD,
+          username: target.username,
+          tenDonVi: target.tenDonVi,
+          chkKeHoach: checked,
+          bghPheDuyet: checked
+        }, true);
+      } catch (e) {
+        Swal.fire("Lỗi cập nhật", e.message, "error");
+      }
     }
 
     async function admToggleField(maHD, fieldName, value) {
@@ -2828,7 +3015,7 @@
       }
     }
 
-    // --- ADMIN TAB 2: SỬA & DUYỆT DỰ TOÁN ---
+    // --- ADMIN TAB 2: SỬA DỰ TOÁN TRÊN DRIVE & TẢI FILE DỰ TOÁN DUYỆT ---
     function renderAdminDuToanSelector() {
       const sel = document.getElementById("adm-select-hd-dutoan");
       const list = danhSachHoatDongKinhPhi || [];
@@ -2865,21 +3052,37 @@
       const hd = getAdminActiveDuToanHD_();
       const tbody = document.getElementById("tbody-adm-dutoan");
       const driveBtn = document.getElementById("adm-btn-drive-dutoan");
+      const docKhBtn = document.getElementById("adm-btn-doc-kh");
+      const docDtBtn = document.getElementById("adm-btn-doc-dt");
+      const statusBox = document.getElementById("adm-approved-dt-status");
+
       if (!hd) {
         tbody.innerHTML = "";
-        if (driveBtn) driveBtn.classList.add("hidden");
+        [driveBtn, docKhBtn, docDtBtn].forEach(b => b && b.classList.add("hidden"));
         return;
       }
-      if (driveBtn) {
-        if (hd.driveFolderUrl) {
-          driveBtn.href = hd.driveFolderUrl;
-          driveBtn.classList.remove("hidden");
-          driveBtn.classList.add("inline-flex");
+
+      const toggleLinkBtn = (btn, url) => {
+        if (!btn) return;
+        if (url) {
+          btn.href = url;
+          btn.classList.remove("hidden");
+          btn.classList.add("inline-flex");
         } else {
-          driveBtn.classList.add("hidden");
-          driveBtn.classList.remove("inline-flex");
+          btn.classList.add("hidden");
+          btn.classList.remove("inline-flex");
         }
+      };
+      toggleLinkBtn(driveBtn, hd.driveFolderUrl);
+      toggleLinkBtn(docKhBtn, hd.keHoachDocUrl);
+      toggleLinkBtn(docDtBtn, hd.duToanDocUrl);
+
+      if (statusBox) {
+        statusBox.innerHTML = hd.approvedDuToanFileUrl
+          ? `<span class="text-emerald-700 font-bold">Đã tải lên: <a href="${hd.approvedDuToanFileUrl}" target="_blank" class="underline">${hd.approvedDuToanFileName || "Xem file dự toán duyệt"}</a> (Bước Quyết toán đã mở cho đơn vị)</span>`
+          : `Chưa có file dự toán duyệt tải lên (Đơn vị chưa thể mở mục Quyết toán).`;
       }
+
       if (!Array.isArray(hd.duToanItems)) hd.duToanItems = [];
       let total = 0;
 
@@ -2890,8 +3093,9 @@
         return `
           <tr>
             <td class="p-2 text-center font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].noiDung = this.value" class="w-full p-2 border rounded-lg input-field font-semibold"></td>
-            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].dvt = this.value" class="w-20 p-2 border rounded-lg input-field text-center"></td>
+            <td class="p-2"><input type="text" value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].noiDung = this.value" class="w-full p-2 border rounded-lg input-field font-semibold"></td>
+            <td class="p-2"><input type="text" value="${(it.nhaCungCap || "").replace(/"/g, "&quot;")}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].nhaCungCap = this.value" class="w-full p-2 border rounded-lg input-field"></td>
+            <td class="p-2"><input type="text" value="${(it.dvt || "Cái").replace(/"/g, "&quot;")}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].dvt = this.value" class="w-20 p-2 border rounded-lg input-field text-center"></td>
             <td class="p-2"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongAdminDuToan(${idx});" class="w-20 p-2 border rounded-lg input-field text-right font-bold"></td>
             <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); getAdminActiveDuToanHD_().duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongAdminDuToan(${idx});" class="w-32 p-2 border rounded-lg input-field money-input font-bold"></td>
             <td id="adm-dt-tt-${idx}" class="p-2 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
@@ -2908,19 +3112,16 @@
       const hd = getAdminActiveDuToanHD_();
       if (!hd) return;
       if (!Array.isArray(hd.duToanItems)) hd.duToanItems = [];
-      hd.duToanItems.push({ noiDung: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 });
+      hd.duToanItems.push({ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 });
       renderAdminDuToanEditor();
     }
 
-    async function admLuuDuToan(taiXuong) {
+    async function admLuuDuToan() {
       const hd = getAdminActiveDuToanHD_();
       if (!hd) return;
       renderAdminDuToanEditor();
-      hd.duToanDaDuyet = true;
-      hd.dangTrinhKy = false;
-      hd.trangThaiBuoc = "DA_DUYET_DT";
 
-      Swal.fire({ title: "Đang lưu dự toán đã duyệt...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang lưu & cập nhật file Dự toán trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         await guiLenServerHoatDong_({
           maHD: hd.maHD,
@@ -2928,21 +3129,57 @@
           tenDonVi: hd.tenDonVi,
           duToanItems: hd.duToanItems,
           duToanToTrinh: hd.duToanToTrinh,
-          duToanDaDuyet: true,
-          dangTrinhKy: false,
-          trangThaiBuoc: "DA_DUYET_DT"
+          generateDocType: "DU_TOAN",
+          templateId: TEMPLATE_DRIVE_IDS.DU_TOAN
         }, false);
         Swal.close();
-
-        if (taiXuong) {
-          hoSo = { ...taoHoSoRong_(hd.tenHoatDong), ...hd, tenChuongTrinh: hd.tenHoatDong };
-          await xuatToTrinhDuToanWord();
-        } else {
-          Swal.fire({ icon: "success", title: "Đã lưu dự toán và mở bước Quyết toán cho đơn vị!", timer: 1600, showConfirmButton: false });
-        }
+        renderAdminDuToanEditor();
+        Swal.fire({ icon: "success", title: "Đã lưu số liệu và cập nhật file Google Docs trên Drive!", timer: 1600, showConfirmButton: false });
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
+      }
+    }
+
+    async function admUploadApprovedDuToan(event) {
+      const file = (event.target.files || [])[0];
+      event.target.value = "";
+      if (!file) return;
+      const hd = getAdminActiveDuToanHD_();
+      if (!hd) return;
+
+      Swal.fire({ title: "Đang tải file Dự toán lên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const reader = new FileReader();
+        const base64Data = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "UPLOAD_APPROVED_DUTOAN_FILE",
+            data: {
+              maHD: hd.maHD,
+              fileName: file.name,
+              mimeType: file.type || "application/pdf",
+              base64Data
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể tải file lên.");
+
+        await taiDuLieuHoatDongKinhPhi();
+        renderAdminDuToanEditor();
+        Swal.fire("Thành công", "Đã tải file Dự toán lên Drive và mở khóa bước Quyết toán cho đơn vị!", "success");
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi tải file", e.message, "error");
       }
     }
 
@@ -3006,11 +3243,11 @@
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <b class="text-slate-900 text-sm">${it.tenHoatDong}</b>
                   <div class="flex items-center gap-2">
-                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Drive</a>` : ""}
+                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Mở Drive</a>` : ""}
                     <span class="text-xs font-medium text-slate-500">${it.thoiGianToChuc || "---"}</span>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Dự toán tờ trình (đ)</label>
                     <input type="text" inputmode="numeric" value="${formatMoneyDisplay(dt)}"
@@ -3027,14 +3264,6 @@
                       oninput="formatInputMoneyLive(this); admCapNhatSoQuyetToan('${it.maHD}', 'thanhToanThucTe', parseMoneyVN(this.value));"
                       class="w-full p-2.5 border rounded-xl input-field money-input font-extrabold text-emerald-700 text-sm">
                   </div>
-                  <div class="flex items-end gap-2">
-                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'DU_TOAN')" class="flex-1 py-2.5 px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl font-bold text-xs">
-                      <i class="fa-solid fa-download mr-1"></i> Dự toán
-                    </button>
-                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'QUYET_TOAN')" class="flex-1 py-2.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-bold text-xs">
-                      <i class="fa-solid fa-download mr-1"></i> Quyết toán
-                    </button>
-                  </div>
                 </div>
               </div>
             `;
@@ -3048,15 +3277,7 @@
       if (it) it[field] = val;
     }
 
-    async function admTaiHoSoQuyetToan(maHD, loai) {
-      const it = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
-      if (!it) return;
-      hoSo = { ...taoHoSoRong_(it.tenHoatDong), ...it, tenChuongTrinh: it.tenHoatDong };
-      if (loai === "DU_TOAN") await xuatToTrinhDuToanWord();
-      else await taiFileWord("QUYET_TOAN");
-    }
-
-    async function admLuuQuyetToan(taiXuong) {
+    async function admLuuQuyetToan() {
       const unitItems = (danhSachHoatDongKinhPhi || []).filter(x => String(x.tenDonVi || DEFAULT_DON_VI).trim() === selectedAdminUnitName);
       if (!unitItems.length) return;
 
@@ -3074,12 +3295,7 @@
           }, false);
         }
         Swal.close();
-
-        if (taiXuong && unitItems[0]) {
-          await admTaiHoSoQuyetToan(unitItems[0].maHD, "QUYET_TOAN");
-        } else {
-          Swal.fire({ icon: "success", title: "Đã lưu toàn bộ quyết toán của đơn vị!", timer: 1600, showConfirmButton: false });
-        }
+        Swal.fire({ icon: "success", title: "Đã lưu toàn bộ quyết toán của đơn vị!", timer: 1600, showConfirmButton: false });
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu", e.message, "error");
