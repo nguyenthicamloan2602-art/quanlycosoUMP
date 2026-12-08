@@ -980,6 +980,7 @@
 
     let currentSessionUser = null;
     let workingYear = new Date().getFullYear();
+    let currentYearSheetUrl = "";
 
     function doiNamLamViec(newYear) {
       workingYear = Number(newYear) || new Date().getFullYear();
@@ -1189,6 +1190,7 @@
         const data = await res.json();
         if (data && data.success && Array.isArray(data.list)) {
           danhSachHoatDongKinhPhi = data.list;
+          if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
           if (isAdminMode) {
             renderAdminAll();
             if (!document.getElementById("adm-view-ho-so-qtv").classList.contains("hidden")) {
@@ -3007,12 +3009,17 @@
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ Sheet...</span>`;
       }
       try {
-        const res = await fetch(`${GEMINI_BACKEND_URL}?action=SYNC_AND_OPEN_SHEET&year=${workingYear}&t=${Date.now()}`);
-        const json = await res.json();
-        window.open((json && json.sheetUrl) ? json.sheetUrl : TRACKING_SHEET_URL, "_blank", "noopener,noreferrer");
-      } catch (e) {
-        window.open(TRACKING_SHEET_URL, "_blank", "noopener,noreferrer");
-      } finally {
+      const res = await fetch(`${GEMINI_BACKEND_URL}?action=SYNC_AND_OPEN_SHEET&year=${workingYear}`);
+      const json = await res.json();
+      const targetUrl = (json && json.sheetUrl) ? json.sheetUrl : (currentYearSheetUrl || TRACKING_SHEET_URL);
+      if (targetUrl) {
+        if (json && json.sheetUrl) currentYearSheetUrl = json.sheetUrl;
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      }
+    } catch (e) {
+      const fallbackUrl = currentYearSheetUrl || TRACKING_SHEET_URL;
+      if (fallbackUrl) window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+    } finally {
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = oldHtml;
