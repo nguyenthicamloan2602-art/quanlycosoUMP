@@ -677,23 +677,23 @@
 
           <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG -->
           <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex flex-col lg:flex-row justify-between lg:items-center gap-3 border-b border-slate-100 pb-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
               <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí</h3>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div class="relative">
                   <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input type="text" id="flt-search-all" oninput="renderAdminTheoDoiTable()" placeholder="Tìm hoạt động, đơn vị, chuyên viên..." class="pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white w-64">
+                  <input type="text" id="flt-search-all" oninput="renderAdminTheoDoiTable()" placeholder="Tìm hoạt động, đơn vị..." class="pl-8 pr-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white w-48">
                 </div>
-                <select id="flt-donvi-select" onchange="renderAdminTheoDoiTable()" class="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold max-w-[200px]">
+                <select id="flt-donvi-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold max-w-[175px]">
                   <option value="ALL">Tất cả đơn vị</option>
                 </select>
-                <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
+                <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
                   <option value="ALL">Tất cả trạng thái</option>
                   <option value="CHUA_NOP">Chưa nộp tờ trình</option>
                   <option value="TRINH_KY">Đang trình ký</option>
                   <option value="DA_QT">Đã nộp quyết toán</option>
                 </select>
-                <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold shrink-0">
+                <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap">
                   <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
                 </button>
               </div>
@@ -703,13 +703,13 @@
               <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
-                    <th class="p-3 w-11 text-center">STT</th>
-                    <th class="p-3 min-w-[220px]">Đơn vị / Tên hoạt động</th>
-                    <th class="p-3 w-28">Thời gian</th>
-                    <th class="p-3 min-w-[185px] text-right">Kinh phí (VNĐ)</th>
-                    <th class="p-3 w-32 text-right">Chênh lệch<br><span class="text-[10px] font-normal text-slate-400">(Tờ trình − Thực tế)</span></th>
-                    <th class="p-3 min-w-[180px] text-center">Tiến độ hồ sơ</th>
-                    <th class="p-3 min-w-[195px]">Phụ trách &amp; Ghi chú</th>
+                    <th class="px-2 py-2.5 w-10 text-center">STT</th>
+                    <th class="px-2.5 py-2.5">Đơn vị / Tên hoạt động</th>
+                    <th class="px-2.5 py-2.5 w-24">Thời gian</th>
+                    <th class="px-2.5 py-2.5 w-44 text-right">Kinh phí (VNĐ)</th>
+                    <th class="px-2.5 py-2.5 w-28 text-right whitespace-nowrap">Chênh lệch</th>
+                    <th class="px-2.5 py-2.5 w-40 text-center">Tiến độ hồ sơ</th>
+                    <th class="px-2.5 py-2.5 w-48">Phụ trách &amp; Ghi chú</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
