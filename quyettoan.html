@@ -364,6 +364,19 @@
                   <textarea id="kh_tien_do" rows="2" class="w-full p-3 rounded-xl input-field"></textarea>
                 </div>
               </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">V. Quyền lợi sinh viên tham gia (tích chọn theo QĐ 1714/QĐ-ĐHYD)</label>
+                <div id="kh-quyen-loi-checklist" class="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200 max-h-52 overflow-y-auto text-xs"></div>
+                <textarea id="kh_quyen_loi_khac" rows="2" placeholder="Nhập thêm quyền lợi khác (nếu có, mỗi ý 1 dòng)..." class="mt-2 w-full p-3 rounded-xl input-field text-xs"></textarea>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="block text-xs font-extrabold text-slate-700">VI. Ban Tổ chức chương trình</label>
+                  <button type="button" onclick="themDongBanToChucKH()" class="px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg text-xs font-bold">+ Thêm thành viên BTC</button>
+                </div>
+                <div id="kh-btc-list" class="space-y-2"></div>
+              </div>
 
               <div class="flex justify-end gap-2.5 pt-2">
                 <button type="button" onclick="luuBuoc2(false)" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
@@ -909,10 +922,48 @@
     };
 
     const NGUON_KINH_PHI_OPTIONS = [
-      "Kinh phí hoạt động Đoàn - Hội (BGH phê duyệt)",
-      "Vận động tài trợ",
-      "Quỹ đơn vị",
-      "Khác"
+      "Dự toán kinh phí hoạt động Đoàn - Hội năm 2026 được Ban Giám hiệu phê duyệt.",
+      "Từ quỹ hoạt động của Câu Lạc bộ/ Đội/ Trung tâm",
+      "Vận động từ các nguồn tài trợ",
+      "Hoạt động gây quỹ của các thành viên trong Câu Lạc bộ/Đội/Trung tâm"
+    ];
+
+    const QUYEN_LOI_QD1714_OPTIONS = [
+      {
+        code: "1.2.1",
+        label: "Mục 1.2.1: Tham gia các hoạt động (HĐ) của các câu lạc bộ học thuật (NCKH, ngoại ngữ, kỹ năng); tham gia hỗ trợ giảng viên NCKH có xác nhận của giảng viên; tham gia hội thảo, hội nghị khoa học và các cuộc thi NCKH cấp Trường/Khoa",
+        text: "Tham gia các hoạt động (HĐ) của các câu lạc bộ học thuật (NCKH, ngoại ngữ, kỹ năng); tham gia hỗ trợ giảng viên NCKH có xác nhận của giảng viên; tham gia hội thảo, hội nghị khoa học và các cuộc thi NCKH cấp Trường/Khoa (Mục 1.2.1 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "1.2.2",
+        label: "Mục 1.2.2: Tham gia các hoạt động của các câu lạc bộ học thuật (NCKH, ngoại ngữ, kỹ năng); tham gia hỗ trợ giảng viên NCKH có xác nhận của giảng viên; tham gia hội thảo, hội nghị khoa học và các cuộc thi NCKH cấp ĐHYD TPHCM trở lên",
+        text: "Tham gia các hoạt động của các câu lạc bộ học thuật (NCKH, ngoại ngữ, kỹ năng); tham gia hỗ trợ giảng viên NCKH có xác nhận của giảng viên; tham gia hội thảo, hội nghị khoa học và các cuộc thi NCKH cấp ĐHYD TPHCM trở lên (Mục 1.2.2 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "1.2.3",
+        label: "Mục 1.2.3: Là thành viên Ban Tổ chức, Ban Chủ nhiệm (Trưởng/Phó) các HĐ, CLB học thuật, NCKH, Ngoại ngữ, Kỹ năng cấp ĐHYD TPHCM, Trường/Khoa",
+        text: "Là thành viên Ban Tổ chức, Ban Chủ nhiệm (Trưởng/Phó) các HĐ, CLB học thuật, NCKH, Ngoại ngữ, Kỹ năng cấp ĐHYD TPHCM, Trường/Khoa (Mục 1.2.3 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "3.1.1",
+        label: "Mục 3.1.1: Tham gia các hoạt động chính trị, văn hóa, văn nghệ, thể thao cấp Trường/Khoa, Lớp",
+        text: "Tham gia các hoạt động chính trị, văn hóa, văn nghệ, thể thao cấp Trường/Khoa, Lớp (Mục 3.1.1 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "3.1.2",
+        label: "Mục 3.1.2: Tham gia các hoạt động chính trị, văn hóa, văn nghệ, thể thao cấp ĐHYD TPHCM trở lên",
+        text: "Tham gia các hoạt động chính trị, văn hóa, văn nghệ, thể thao cấp ĐHYD TPHCM trở lên (Mục 3.1.2 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "4.1.4",
+        label: "Mục 4.1.4: Tham gia các hoạt động công ích, tình nguyện, công tác xã hội cấp Lớp, Trường/Khoa, ĐHYD TPHCM (thời gian dưới 5 ngày)",
+        text: "Tham gia các hoạt động công ích, tình nguyện, công tác xã hội cấp Lớp, Trường/Khoa, ĐHYD TPHCM (thời gian dưới 5 ngày) (Mục 4.1.4 - Phiếu ĐGRL theo QĐ 1714)."
+      },
+      {
+        code: "4.1.5",
+        label: "Mục 4.1.5: Tham gia các hoạt động công ích, tình nguyện, công tác xã hội cấp ĐHYD TPHCM trở lên (thời gian dưới 5 ngày)",
+        text: "Tham gia các hoạt động công ích, tình nguyện, công tác xã hội cấp ĐHYD TPHCM trở lên (thời gian dưới 5 ngày) (Mục 4.1.5 - Phiếu ĐGRL theo QĐ 1714)."
+      }
     ];
 
     const DEFAULT_DON_VI = "Đoàn Đại học Y Dược TP. Hồ Chí Minh";
@@ -974,7 +1025,7 @@
         tenChuongTrinh: ten || "",
         thoiGianToChuc: "",
         nguonKinhPhi: [
-          { loai: "Kinh phí hoạt động Đoàn - Hội (BGH phê duyệt)", ghiChuLoai: "", soTien: 0 }
+          { loai: NGUON_KINH_PHI_OPTIONS[0], ghiChuLoai: "", soTien: 0 }
         ],
         duToanDauNam: 0,
         coCapDRL: false,
@@ -1308,7 +1359,7 @@
     }
 
     function themDongNguonKinhPhi() {
-      hoSo.nguonKinhPhi.push({ loai: "Vận động tài trợ", ghiChuLoai: "", soTien: 0 });
+      hoSo.nguonKinhPhi.push({ loai: NGUON_KINH_PHI_OPTIONS[2], ghiChuLoai: "", soTien: 0 });
       renderNguonKinhPhiRows();
     }
 
@@ -1421,26 +1472,128 @@
       }
     }
 
+    function renderQuyenLoiChecklistKH_() {
+      const box = document.getElementById("kh-quyen-loi-checklist");
+      if (!box) return;
+      const selectedCodes = (hoSo.keHoach && Array.isArray(hoSo.keHoach.quyenLoiCodes)) ? hoSo.keHoach.quyenLoiCodes : [];
+      box.innerHTML = QUYEN_LOI_QD1714_OPTIONS.map(opt => {
+        const checked = selectedCodes.includes(opt.code);
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:border-sky-300 cursor-pointer">
+            <input type="checkbox" value="${opt.code}" ${checked ? "checked" : ""} onchange="docKeHoachTuForm_()" class="mt-0.5 rounded text-sky-600">
+            <span class="text-slate-700 leading-snug">${opt.label}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderBanToChucKH_() {
+      const box = document.getElementById("kh-btc-list");
+      if (!box) return;
+      if (!hoSo.keHoach) hoSo.keHoach = {};
+      if (!Array.isArray(hoSo.keHoach.banToChuc) || !hoSo.keHoach.banToChuc.length) {
+        hoSo.keHoach.banToChuc = [{ hoTen: "Đ/c Nguyễn Văn A", lop: "YHCT23", vaiTro: "Trưởng BTC" }];
+      }
+      box.innerHTML = hoSo.keHoach.banToChuc.map((m, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" value="${(m.hoTen || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].hoTen = this.value" placeholder="Họ và tên (VD: Đ/c Nguyễn Văn A)" class="col-span-5 p-2 rounded-lg input-field text-xs">
+          <input type="text" value="${(m.lop || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].lop = this.value" placeholder="Lớp (VD: YHCT23)" class="col-span-3 p-2 rounded-lg input-field text-xs">
+          <input type="text" value="${(m.vaiTro || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].vaiTro = this.value" placeholder="Vai trò (VD: Trưởng BTC)" class="col-span-3 p-2 rounded-lg input-field text-xs">
+          <button type="button" onclick="hoSo.keHoach.banToChuc.splice(${idx},1); renderBanToChucKH_();" class="col-span-1 text-rose-500 font-bold text-center">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function themDongBanToChucKH() {
+      if (!hoSo.keHoach) hoSo.keHoach = {};
+      if (!Array.isArray(hoSo.keHoach.banToChuc)) hoSo.keHoach.banToChuc = [];
+      hoSo.keHoach.banToChuc.push({ hoTen: "", lop: "", vaiTro: "" });
+      renderBanToChucKH_();
+    }
+
     function renderStep2Form() {
       const kh = hoSo.keHoach || {};
-      document.getElementById("kh_so_ky_hieu").value = kh.soKyHieu || "";
+      document.getElementById("kh_so_ky_hieu").value = kh.soKyHieu || "   /KH-BTK";
       document.getElementById("kh_dia_diem").value = kh.diaDiem || "";
-      document.getElementById("kh_muc_dich").value = kh.mucDich || "";
-      document.getElementById("kh_yeu_cau").value = kh.yeuCau || "";
+      document.getElementById("kh_muc_dich").value = kh.mucDich || "- Thực hiện Công tác Hội và phong trào Sinh viên năm học 2025 - 2026.\n- Tạo môi trường giao lưu, học tập cho sinh viên.";
+      document.getElementById("kh_yeu_cau").value = kh.yeuCau || "- Chương trình nhận được sự quan tâm đông đảo từ các bạn sinh viên.\n- Công tác truyền thông hiệu quả, sáng tạo và đạt hiệu quả cao.\n- Phối hợp tổ chức chặt chẽ với các đơn vị.";
       document.getElementById("kh_noi_dung").value = kh.noiDung || "";
-      document.getElementById("kh_tien_do").value = kh.tienDo || "";
+      document.getElementById("kh_tien_do").value = kh.tienDo || "- Ngày xx/xx/2026: Lên kế hoạch chương trình.\n- Từ ngày xx/xx đến ngày xx/xx/2026: Tổ chức chương trình.\n- Ngày xx/xx/2026: Họp tổng kết cuối chương trình.";
+      if (document.getElementById("kh_quyen_loi_khac")) {
+        document.getElementById("kh_quyen_loi_khac").value = kh.quyenLoiKhac || "";
+      }
+      renderQuyenLoiChecklistKH_();
+      renderBanToChucKH_();
     }
 
     function docKeHoachTuForm_() {
+      const prevBtc = (hoSo.keHoach && Array.isArray(hoSo.keHoach.banToChuc)) ? hoSo.keHoach.banToChuc : [];
+      const checkedCodes = Array.from(document.querySelectorAll("#kh-quyen-loi-checklist input[type='checkbox']:checked")).map(cb => cb.value);
+      const quyenLoiKhac = document.getElementById("kh_quyen_loi_khac")?.value.trim() || "";
+
+      const quyenLoiLines = checkedCodes
+        .map(code => QUYEN_LOI_QD1714_OPTIONS.find(o => o.code === code)?.text)
+        .filter(Boolean)
+        .map(t => `- ${t}`);
+      if (quyenLoiKhac) {
+        quyenLoiKhac.split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
+          quyenLoiLines.push(line.startsWith("-") ? line : `- ${line}`);
+        });
+      }
+
+      const nguonLines = (hoSo.nguonKinhPhi || [])
+        .filter(n => String(n.loai || "").trim())
+        .map(n => `- ${String(n.loai).trim()}`);
+
       hoSo.keHoach = {
         soKyHieu: document.getElementById("kh_so_ky_hieu").value.trim(),
         diaDiem: document.getElementById("kh_dia_diem").value.trim(),
         mucDich: document.getElementById("kh_muc_dich").value.trim(),
         yeuCau: document.getElementById("kh_yeu_cau").value.trim(),
+        doiTuong: "- Toàn thể sinh viên Đại học Y Dược TP. Hồ Chí Minh.",
         noiDung: document.getElementById("kh_noi_dung").value.trim(),
-        tienDo: document.getElementById("kh_tien_do").value.trim()
+        tienDo: document.getElementById("kh_tien_do").value.trim(),
+        quyenLoiCodes: checkedCodes,
+        quyenLoiKhac,
+        quyenLoiText: quyenLoiLines.join("\n"),
+        nguonKinhPhiText: nguonLines.join("\n"),
+        banToChuc: prevBtc
       };
       return hoSo.keHoach;
+    }
+
+    async function xuatKeHoachWord() {
+      const kh = docKeHoachTuForm_();
+      const ngayLap = getNgayLapISO();
+      const [nam, thang, ngay] = ngayLap.split("-");
+      Swal.fire({ title: "Đang xuất file Kế hoạch...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const blob = await renderTemplateWithData_(TEMPLATE_DRIVE_IDS.KE_HOACH, {
+          don_vi: DEFAULT_DON_VI,
+          ten_chuong_trinh: hoSo.tenChuongTrinh,
+          thoi_gian: hoSo.thoiGianToChuc,
+          dia_diem: kh.diaDiem,
+          so_ky_hieu: kh.soKyHieu,
+          muc_dich: kh.mucDich,
+          yeu_cau: kh.yeuCau,
+          doi_tuong: kh.doiTuong,
+          noi_dung: kh.noiDung,
+          nguon_kinh_phi_text: kh.nguonKinhPhiText || "- Dự toán kinh phí hoạt động Đoàn - Hội năm 2026 được Ban Giám hiệu phê duyệt.",
+          quyen_loi_sv: kh.quyenLoiText || "- Sinh viên tham gia chương trình được xác nhận tham gia hoạt động cấp Đại học hoặc Cấp Khoa/Trường.",
+          ban_to_chuc: (kh.banToChuc || []).map(m => ({
+            ho_ten: m.hoTen || "",
+            lop: m.lop || "",
+            vai_tro: m.vaiTro || ""
+          })),
+          tien_do: kh.tienDo,
+          ngay, thang, nam
+        });
+        saveAs(blob, `Ke_hoach_${hoSo.tenChuongTrinh.slice(0, 30)}.docx`);
+        Swal.close();
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi xuất Word", e.message, "error");
+      }
     }
 
     async function aiDinhDangKeHoach() {
@@ -1468,32 +1621,6 @@
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi AI", e.message, "error");
-      }
-    }
-
-    async function xuatKeHoachWord() {
-      const kh = docKeHoachTuForm_();
-      const ngayLap = getNgayLapISO();
-      const [nam, thang, ngay] = ngayLap.split("-");
-      Swal.fire({ title: "Đang xuất file Kế hoạch...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const blob = await renderTemplateWithData_(TEMPLATE_DRIVE_IDS.KE_HOACH, {
-          don_vi: DEFAULT_DON_VI,
-          ten_chuong_trinh: hoSo.tenChuongTrinh,
-          thoi_gian: hoSo.thoiGianToChuc,
-          dia_diem: kh.diaDiem,
-          so_ky_hieu: kh.soKyHieu,
-          muc_dich: kh.mucDich,
-          yeu_cau: kh.yeuCau,
-          noi_dung: kh.noiDung,
-          tien_do: kh.tienDo,
-          ngay, thang, nam
-        });
-        saveAs(blob, `Ke_hoach_${hoSo.tenChuongTrinh.slice(0, 30)}.docx`);
-        Swal.close();
-      } catch (e) {
-        Swal.close();
-        Swal.fire("Lỗi xuất Word", e.message, "error");
       }
     }
 
@@ -1789,6 +1916,7 @@
       renderUserDuToanRows();
       const ngayLap = getNgayLapISO();
       const [nam, thang, ngay] = ngayLap.split("-");
+      const kh = hoSo.keHoach || {};
       const items = (hoSo.duToanItems || []).map((it, idx) => ({
         stt: idx + 1,
         noi_dung: it.noiDung || "",
@@ -1805,6 +1933,10 @@
           don_vi: DEFAULT_DON_VI,
           ten_chuong_trinh: hoSo.tenChuongTrinh,
           thoi_gian: hoSo.thoiGianToChuc,
+          so_ky_hieu: kh.soKyHieu || "   /KH-BTK",
+          ngay_kh: ngay,
+          thang_kh: thang,
+          nam_kh: nam,
           items,
           tong_tien: Number(hoSo.duToanToTrinh || 0).toLocaleString("vi-VN"),
           tong_tien_chu: docSoTienBangChu_(hoSo.duToanToTrinh || 0),
