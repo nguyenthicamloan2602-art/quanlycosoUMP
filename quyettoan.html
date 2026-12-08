@@ -89,9 +89,14 @@
           <h1 class="text-base sm:text-lg font-extrabold text-slate-800 uppercase tracking-tight">
             ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP.HCM
           </h1>
-          <p class="text-xs font-semibold text-sky-600 mt-0.5">
-            Quản lý hoạt động – Kế hoạch – Dự toán – Quyết toán kinh phí
-            <span id="lbl-role-badge" class="ml-2 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
+          <p class="text-xs font-semibold text-sky-600 mt-0.5 flex flex-wrap items-center gap-2">
+            <span>Quản lý hoạt động – Kế hoạch – Dự toán – Quyết toán kinh phí</span>
+            <span id="lbl-role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
+            <select id="select-working-year" onchange="doiNamLamViec(this.value)" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-extrabold cursor-pointer">
+              <option value="2026">Năm 2026</option>
+              <option value="2027">Năm 2027</option>
+              <option value="2028">Năm 2028</option>
+            </select>
           </p>
         </div>
       </div>
@@ -609,11 +614,11 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- KHU VỰC ADMIN: QUẢN LÝ HOẠT ĐỘNG (THỐNG KÊ + BẢNG + DỰ TOÁN + QT)  -->
+    <!-- KHU VỰC ADMIN: QUẢN LÝ HỒ SƠ ĐƠN VỊ & TỰ LẬP HỒ SƠ CỦA QTV            -->
     <!-- ===================================================================== -->
     <div id="admin-section" class="hidden space-y-6">
 
-      <!-- 3 Ô THỐNG KÊ -->
+      <!-- 4 Ô THỐNG KÊ THEO NĂM -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-5 space-y-1">
           <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán đăng ký</span>
@@ -637,22 +642,30 @@
         </div>
       </div>
 
-      <!-- BỐ CỤC 2 CỘT ADMIN: DANH MỤC DỌC TRÁI + NỘI DUNG PHẢI -->
+      <!-- BỐ CỤC 2 CỘT ADMIN -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <aside class="lg:col-span-3 xl:col-span-2 glass-card rounded-2xl p-3.5 space-y-3.5 text-xs font-bold lg:sticky lg:top-4">
           <div class="space-y-1.5">
-            <div class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Danh mục quản lý</div>
+            <div class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">1. Duyệt hồ sơ đơn vị</div>
             <button onclick="switchAdminSubTab('theo-doi')" id="adm-sub-theo-doi" class="w-full px-3.5 py-3 rounded-xl bg-sky-600 text-white transition flex items-center gap-2.5 text-left shadow-sm">
               <i class="fa-solid fa-table-list w-4 text-center"></i>
-              <span>Danh sách theo dõi</span>
+              <span>Bảng theo dõi chung</span>
             </button>
             <button onclick="switchAdminSubTab('du-toan')" id="adm-sub-du-toan" class="w-full px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
               <i class="fa-solid fa-calculator w-4 text-center"></i>
-              <span>Dự toán</span>
+              <span>Duyệt Dự toán</span>
             </button>
             <button onclick="switchAdminSubTab('quyet-toan')" id="adm-sub-quyet-toan" class="w-full px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
-              <i class="fa-solid fa-folder-tree w-4 text-center"></i>
-              <span>Quyết toán (Theo đơn vị)</span>
+              <i class="fa-solid fa-folder-open w-4 text-center"></i>
+              <span>Xem Quyết toán đơn vị</span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-1.5">
+            <div class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-500">2. Hồ sơ của QTV</div>
+            <button onclick="switchAdminSubTab('ho-so-qtv')" id="adm-sub-ho-so-qtv" class="w-full px-3.5 py-3 rounded-xl text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition flex items-center gap-2.5 text-left">
+              <i class="fa-solid fa-file-signature w-4 text-center"></i>
+              <span>Làm hồ sơ của QTV</span>
             </button>
           </div>
 
@@ -678,7 +691,7 @@
           <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG -->
           <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
-              <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí</h3>
+              <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí (<span id="lbl-table-year">2026</span>)</h3>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div class="relative">
                   <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -717,7 +730,7 @@
             </div>
           </section>
 
-          <!-- 2. ADMIN SỬA DỰ TOÁN -->
+          <!-- 2. ADMIN DUYỆT DỰ TOÁN -->
           <section id="adm-view-du-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
             <div class="flex flex-col lg:flex-row justify-between lg:items-end gap-3 border-b border-slate-100 pb-4">
               <div class="flex-1 space-y-1.5">
@@ -741,7 +754,6 @@
               </div>
             </div>
 
-            <!-- TẢI FILE DỰ TOÁN ĐÃ DUYỆT LÊN ĐỂ MỞ KHÓA QUYẾT TOÁN CHO USER -->
             <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div class="space-y-0.5">
                 <div class="font-extrabold text-emerald-950 uppercase">
@@ -783,17 +795,39 @@
             </div>
           </section>
 
-          <!-- 3. ADMIN QUYẾT TOÁN THEO THƯ MỤC ĐƠN VỊ -->
+          <!-- 3. ADMIN XEM HỒ SƠ QUYẾT TOÁN CỦA CÁC ĐƠN VỊ (ĐÃ BỎ 2 Ô NHẬP SỐ TIỀN THỪA) -->
           <section id="adm-view-quyet-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
-              <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Quyết toán theo thư mục đơn vị</h3>
-              <button onclick="admLuuQuyetToan()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Kiểm tra &amp; Đối soát hồ sơ Quyết toán của đơn vị</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Xem chi tiết hóa đơn, minh chứng chuyển khoản và xác nhận hoàn tất quyết toán.</p>
+              </div>
+              <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Làm mới dữ liệu
+              </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
-              <div id="adm-unit-folders" class="md:col-span-4 space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+              <div id="adm-unit-folders" class="md:col-span-4 space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
               <div id="adm-unit-detail-panel" class="md:col-span-8 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4"></div>
             </div>
           </section>
+
+          <!-- 4. KHÔNG GIAN LÀM HỒ SƠ CỦA RIÊNG QTV (TỰ TẠO KH - DỰ TOÁN - QUYẾT TOÁN) -->
+          <section id="adm-view-ho-so-qtv" class="hidden space-y-5">
+            <div class="glass-card rounded-2xl p-5 bg-indigo-50/60 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-sm uppercase text-indigo-950 flex items-center gap-2">
+                  <i class="fa-solid fa-briefcase text-indigo-600"></i> Hồ sơ hoạt động &amp; quyết toán do Ban Quản Trị trực tiếp thực hiện
+                </h3>
+                <p class="text-xs text-slate-600 mt-0.5">Tạo kế hoạch, lập dự toán và xuất bộ hồ sơ quyết toán cho các chương trình của Văn phòng Đoàn - Hội.</p>
+              </div>
+              <button onclick="quayVeDanhSachHoatDongUser()" class="px-4 py-2 bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 rounded-xl text-xs font-bold shrink-0">
+                <i class="fa-solid fa-list mr-1"></i> Danh sách hoạt động của QTV
+              </button>
+            </div>
+            <div id="qtv-embedded-workspace-host"></div>
+          </section>
+
         </div>
       </div>
 
@@ -945,6 +979,14 @@
     const DEFAULT_DON_VI = "Đoàn Đại học Y Dược TP. Hồ Chí Minh";
 
     let currentSessionUser = null;
+    let workingYear = new Date().getFullYear();
+
+    function doiNamLamViec(newYear) {
+      workingYear = Number(newYear) || new Date().getFullYear();
+      const lblYear = document.getElementById("lbl-table-year");
+      if (lblYear) lblYear.innerText = workingYear;
+      taiDuLieuHoatDongKinhPhi();
+    }
     let isAdminMode = false;
     let danhSachHoatDongKinhPhi = [];
     let selectedAdminUnitName = "";
@@ -1118,6 +1160,17 @@
         document.getElementById("user-section").classList.remove("hidden");
       }
 
+      const selYear = document.getElementById("select-working-year");
+      if (selYear) {
+        if (!Array.from(selYear.options).some(o => Number(o.value) === workingYear)) {
+          const opt = document.createElement("option");
+          opt.value = workingYear;
+          opt.textContent = `Năm ${workingYear}`;
+          selYear.prepend(opt);
+        }
+        selYear.value = String(workingYear);
+      }
+
       taiDuLieuHoatDongKinhPhi();
     });
 
@@ -1127,6 +1180,7 @@
         const u = currentSessionUser || {};
         const qs = new URLSearchParams({
           action: "GET_ALL_HOAT_DONG_KINH_PHI",
+          year: workingYear,
           role: isAdminMode ? "ADMIN" : "USER",
           username: u.username || "",
           tenDonVi: u.tenDonVi || u.hoTen || ""
@@ -1137,6 +1191,9 @@
           danhSachHoatDongKinhPhi = data.list;
           if (isAdminMode) {
             renderAdminAll();
+            if (!document.getElementById("adm-view-ho-so-qtv").classList.contains("hidden")) {
+              renderUserActivityCards();
+            }
           } else {
             renderUserActivityCards();
           }
@@ -1148,15 +1205,17 @@
 
     async function guiLenServerHoatDong_(payloadObj, showToast = true) {
       const u = currentSessionUser || {};
+      const defaultUnit = isAdminMode ? "Ban Quản Trị / Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
       const body = {
-        username: payloadObj.username || u.username || "",
-        tenDonVi: payloadObj.tenDonVi || u.tenDonVi || u.hoTen || DEFAULT_DON_VI,
+        namTaiChinh: workingYear,
+        username: payloadObj.username || u.username || (isAdminMode ? "admin_vphsv" : ""),
+        tenDonVi: payloadObj.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit,
         ...payloadObj
       };
       const res = await fetch(GEMINI_BACKEND_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "SAVE_HOAT_DONG_KINH_PHI", data: body })
+        body: JSON.stringify({ action: "SAVE_HOAT_DONG_KINH_PHI", year: workingYear, data: body })
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.message || "Không thể lưu dữ liệu.");
@@ -1183,9 +1242,13 @@
       container.innerHTML = danhSachHoatDongKinhPhi.map(item => {
         const dtDauNam = Number(item.duToanDauNam || 0).toLocaleString("vi-VN");
         const ttThucTe = Number(item.thanhToanThucTe || 0).toLocaleString("vi-VN");
+        const donViBadge = isAdminMode
+          ? `<span class="inline-block text-[10.5px] font-extrabold text-indigo-600 uppercase tracking-tight">${item.tenDonVi || "Ban Quản Trị"}</span>`
+          : "";
         return `
           <div onclick="moHoSoHoatDongUser('${item.maHD}')" class="p-4 rounded-xl bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3 group">
             <div class="min-w-0 space-y-1">
+              ${donViBadge}
               <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 truncate group-hover:text-sky-600">${item.tenHoatDong}</h4>
               <p class="text-[11px] text-slate-500">Thời gian: <b>${item.thoiGianToChuc || "---"}</b> • Đầu năm: <b>${dtDauNam} đ</b></p>
               <p class="text-[11px] text-emerald-700">Thực tế: <b>${ttThucTe} đ</b> ${item.bghPheDuyet ? "• <span class='text-sky-700 font-bold'>Đã duyệt BGH</span>" : ""}</p>
@@ -2858,9 +2921,43 @@
     }
 
     function docSoTienBangChu_(num) {
-      const n = Math.round(Number(num) || 0);
-      if (n === 0) return "Không đồng";
-      return `${n.toLocaleString("vi-VN")} đồng`;
+      let n = Math.round(Number(num) || 0);
+      if (n === 0) return "Không đồng.";
+      const units = ["", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"];
+      const digits = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+      const readThree = (val, showZeroHundred) => {
+        const tr = Math.floor(val / 100);
+        const ch = Math.floor((val % 100) / 10);
+        const dv = val % 10;
+        let s = "";
+        if (tr > 0 || showZeroHundred) s += digits[tr] + " trăm ";
+        if (ch > 1) {
+          s += digits[ch] + " mươi ";
+          if (dv === 1) s += "mốt";
+          else if (dv === 4) s += "tư";
+          else if (dv === 5) s += "lăm";
+          else if (dv > 0) s += digits[dv];
+        } else if (ch === 1) {
+          s += "mười ";
+          if (dv === 5) s += "lăm";
+          else if (dv > 0) s += digits[dv];
+        } else if (ch === 0 && dv > 0) {
+          if (tr > 0 || showZeroHundred) s += "lẻ ";
+          s += digits[dv];
+        }
+        return s.trim();
+      };
+      const groups = [];
+      while (n > 0) { groups.push(n % 1000); n = Math.floor(n / 1000); }
+      const parts = [];
+      for (let i = groups.length - 1; i >= 0; i--) {
+        if (groups[i] > 0) {
+          const txt = readThree(groups[i], i < groups.length - 1);
+          if (txt) parts.push(txt + (units[i] ? " " + units[i] : ""));
+        }
+      }
+      const out = parts.join(" ").replace(/\s+/g, " ").trim();
+      return out.charAt(0).toUpperCase() + out.slice(1) + " đồng chẵn.";
     }
 
     function khoiTaoKeoThaPan() {
@@ -2910,7 +3007,7 @@
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ Sheet...</span>`;
       }
       try {
-        const res = await fetch(`${GEMINI_BACKEND_URL}?action=SYNC_AND_OPEN_SHEET&t=${Date.now()}`);
+        const res = await fetch(`${GEMINI_BACKEND_URL}?action=SYNC_AND_OPEN_SHEET&year=${workingYear}&t=${Date.now()}`);
         const json = await res.json();
         window.open((json && json.sheetUrl) ? json.sheetUrl : TRACKING_SHEET_URL, "_blank", "noopener,noreferrer");
       } catch (e) {
@@ -2924,17 +3021,36 @@
     }
 
     function switchAdminSubTab(tabKey) {
-      ["theo-doi", "du-toan", "quyet-toan"].forEach(k => {
-        document.getElementById(`adm-view-${k}`).classList.add("hidden");
+      ["theo-doi", "du-toan", "quyet-toan", "ho-so-qtv"].forEach(k => {
+        const viewEl = document.getElementById(`adm-view-${k}`);
+        if (viewEl) viewEl.classList.add("hidden");
         const b = document.getElementById(`adm-sub-${k}`);
-        b.className = "w-full px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left";
+        if (b) {
+          b.className = k === "ho-so-qtv"
+            ? "w-full px-3.5 py-3 rounded-xl text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition flex items-center gap-2.5 text-left"
+            : "w-full px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left";
+        }
       });
-      document.getElementById(`adm-view-${tabKey}`).classList.remove("hidden");
-      document.getElementById(`adm-sub-${tabKey}`).className = "w-full px-3.5 py-3 rounded-xl bg-sky-600 text-white transition flex items-center gap-2.5 text-left shadow-sm";
+
+      const activeView = document.getElementById(`adm-view-${tabKey}`);
+      if (activeView) activeView.classList.remove("hidden");
+      const activeBtn = document.getElementById(`adm-sub-${tabKey}`);
+      if (activeBtn) {
+        activeBtn.className = "w-full px-3.5 py-3 rounded-xl bg-sky-600 text-white transition flex items-center gap-2.5 text-left shadow-sm";
+      }
 
       if (tabKey === "theo-doi") renderAdminTheoDoiTable();
       if (tabKey === "du-toan") renderAdminDuToanSelector();
       if (tabKey === "quyet-toan") renderAdminQuyetToanFolders();
+      if (tabKey === "ho-so-qtv") {
+        const userSec = document.getElementById("user-section");
+        const host = document.getElementById("qtv-embedded-workspace-host");
+        if (userSec && host && userSec.parentElement !== host) {
+          host.appendChild(userSec);
+        }
+        userSec.classList.remove("hidden");
+        renderUserActivityCards();
+      }
     }
 
     function renderAdminAll() {
@@ -3019,9 +3135,7 @@
         const chuaNopDuToan = (!item.chkToTrinh && dtToTrinh === 0);
         const dangTrinhKy = Boolean(item.dangTrinhKy);
 
-        let rowBgClass = chuaNopDuToan
-        ? "bg-rose-50/80 hover:bg-rose-100/60"
-        : "bg-white hover:bg-slate-50/80";
+        let rowBgClass = "bg-white hover:bg-slate-50/80";
         if (dangTrinhKy) rowBgClass = "bg-amber-50/90 hover:bg-amber-100/70";
         else if (chuaNopDuToan) rowBgClass = "bg-rose-50/80 hover:bg-rose-100/60";
 
@@ -3300,7 +3414,7 @@
       }
     }
 
-    // --- ADMIN TAB 3: QUYẾT TOÁN THEO THƯ MỤC ĐƠN VỊ ---
+    // --- ADMIN TAB 3: XEM & ĐỐI SOÁT HỒ SƠ QUYẾT TOÁN CỦA CÁC ĐƠN VỊ ---
     function chonThuMucDonViAdmin(btnEl) {
       selectedAdminUnitName = btnEl.getAttribute("data-unit") || "";
       renderAdminQuyetToanFolders();
@@ -3320,7 +3434,7 @@
 
       const units = Array.from(mapByUnit.keys());
       if (!units.length) {
-        folderBox.innerHTML = `<p class="text-slate-400 italic p-3">Chưa có hồ sơ đơn vị nào.</p>`;
+        folderBox.innerHTML = `<p class="text-slate-400 italic p-3">Chưa có hồ sơ đơn vị nào trong năm ${workingYear}.</p>`;
         panelBox.innerHTML = "";
         return;
       }
@@ -3348,40 +3462,75 @@
       const unitItems = mapByUnit.get(selectedAdminUnitName) || [];
       panelBox.innerHTML = `
         <div class="border-b border-slate-200 pb-3 flex justify-between items-center">
-          <h4 class="font-extrabold text-sm text-slate-800 uppercase">Thư mục: ${selectedAdminUnitName}</h4>
+          <h4 class="font-extrabold text-sm text-slate-800 uppercase">Đơn vị: ${selectedAdminUnitName}</h4>
           <span class="text-xs font-semibold text-slate-500">${unitItems.length} hoạt động</span>
         </div>
-        <div class="space-y-3.5">
+        <div class="space-y-4">
           ${unitItems.map(it => {
             const dt = Number(it.duToanToTrinh) || 0;
             const tt = Number(it.thanhToanThucTe) || 0;
+            const cl = dt - tt;
+            const hdList = Array.isArray(it.danhSachHoaDon) ? it.danhSachHoaDon : [];
+            const ckList = (it.quyetToan && Array.isArray(it.quyetToan.minhChungCK)) ? it.quyetToan.minhChungCK : [];
+            const vpList = (it.quyetToan && Array.isArray(it.quyetToan.hoaDonVatPham)) ? it.quyetToan.hoaDonVatPham : [];
+            const isDone = it.trangThaiBuoc === "HOAN_TAT" || Boolean(it.quyetToanDaDuyet);
+
             return `
               <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 shadow-2xs">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                  <b class="text-slate-900 text-sm">${it.tenHoatDong}</b>
+                <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-100 pb-2.5">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <b class="text-slate-900 text-sm">${it.tenHoatDong}</b>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDone ? 'bg-emerald-100 text-emerald-800' : (it.chkThanhToan ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500')}">
+                        ${isDone ? "Đã duyệt quyết toán" : (it.chkThanhToan ? "Chờ QTV kiểm tra" : "Chưa nộp QT")}
+                      </span>
+                    </div>
+                    <span class="text-[11px] text-slate-500">Thời gian tổ chức: <b>${it.thoiGianToChuc || "---"}</b></span>
+                  </div>
                   <div class="flex items-center gap-2">
-                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Mở Drive</a>` : ""}
-                    <span class="text-xs font-medium text-slate-500">${it.thoiGianToChuc || "---"}</span>
+                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Mở thư mục Drive</a>` : ""}
+                    ${!isDone && it.chkThanhToan ? `<button type="button" onclick="admDuyetQuyetToanHoatDong('${it.maHD}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-check-double mr-1"></i>Xác nhận hoàn tất QT</button>` : ""}
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                <div class="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Dự toán tờ trình (đ)</label>
-                    <input type="text" inputmode="numeric" value="${formatMoneyDisplay(dt)}"
-                      onfocus="clearZeroOnFocus(this)"
-                      onblur="restoreZeroOnBlur(this)"
-                      oninput="formatInputMoneyLive(this); admCapNhatSoQuyetToan('${it.maHD}', 'duToanToTrinh', parseMoneyVN(this.value));"
-                      class="w-full p-2.5 border rounded-xl input-field money-input font-extrabold text-sky-700 text-sm">
+                    <span class="block text-[10.5px] text-slate-500 font-semibold">Dự toán duyệt</span>
+                    <b class="text-xs sm:text-sm text-sky-700">${dt.toLocaleString("vi-VN")} đ</b>
+                  </div>
+                  <div class="border-x border-slate-200">
+                    <span class="block text-[10.5px] text-slate-500 font-semibold">Thực tế quyết toán</span>
+                    <b class="text-xs sm:text-sm text-emerald-700">${tt.toLocaleString("vi-VN")} đ</b>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">TT thực tế (đ)</label>
-                    <input type="text" inputmode="numeric" value="${formatMoneyDisplay(tt)}"
-                      onfocus="clearZeroOnFocus(this)"
-                      onblur="restoreZeroOnBlur(this)"
-                      oninput="formatInputMoneyLive(this); admCapNhatSoQuyetToan('${it.maHD}', 'thanhToanThucTe', parseMoneyVN(this.value));"
-                      class="w-full p-2.5 border rounded-xl input-field money-input font-extrabold text-emerald-700 text-sm">
+                    <span class="block text-[10.5px] text-slate-500 font-semibold">Chênh lệch</span>
+                    <b class="text-xs sm:text-sm ${cl < 0 ? 'text-rose-600' : 'text-indigo-700'}">${cl.toLocaleString("vi-VN")} đ</b>
                   </div>
                 </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-slate-700">Chứng từ hóa đơn đã nộp (${hdList.length} hóa đơn):</div>
+                  ${hdList.length ? `
+                    <div class="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+                      ${hdList.map(h => `
+                        <div class="px-3 py-2 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2 text-[11px]">
+                          <div>
+                            <b>HĐ ${h.soHD || "?"}</b> (${dinhDangNgayVN(h.ngayHD)}) — <span class="text-slate-700">${h.donViBan || "Chưa rõ NCC"}</span>
+                            ${h.driveFileUrl ? `<a href="${h.driveFileUrl}" target="_blank" class="ml-2 text-sky-600 underline font-bold">Xem file</a>` : ""}
+                          </div>
+                          <b class="text-emerald-700">${Number(h.tongTien || 0).toLocaleString("vi-VN")} đ</b>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : `<p class="text-[11px] text-slate-400 italic">Đơn vị chưa tải lên hóa đơn nào.</p>`}
+                </div>
+
+                ${(ckList.length || vpList.length) ? `
+                  <div class="flex flex-wrap gap-2 pt-1 text-[11px]">
+                    ${ckList.map(f => f.driveUrl ? `<a href="${f.driveUrl}" target="_blank" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 font-semibold"><i class="fa-solid fa-receipt mr-1"></i>${f.name}</a>` : "").join("")}
+                    ${vpList.map(f => f.driveUrl ? `<a href="${f.driveUrl}" target="_blank" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold"><i class="fa-solid fa-box-open mr-1"></i>${f.name}</a>` : "").join("")}
+                  </div>
+                ` : ""}
               </div>
             `;
           }).join("")}
@@ -3389,33 +3538,27 @@
       `;
     }
 
-    function admCapNhatSoQuyetToan(maHD, field, val) {
+    async function admDuyetQuyetToanHoatDong(maHD) {
       const it = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
-      if (it) it[field] = val;
-    }
+      if (!it) return;
 
-    async function admLuuQuyetToan() {
-      const unitItems = (danhSachHoatDongKinhPhi || []).filter(x => String(x.tenDonVi || DEFAULT_DON_VI).trim() === selectedAdminUnitName);
-      if (!unitItems.length) return;
-
-      Swal.fire({ title: "Đang lưu hồ sơ quyết toán đơn vị...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang xác nhận hoàn tất quyết toán...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        for (const it of unitItems) {
-          await guiLenServerHoatDong_({
-            maHD: it.maHD,
-            username: it.username,
-            tenDonVi: it.tenDonVi,
-            duToanToTrinh: Number(it.duToanToTrinh) || 0,
-            thanhToanThucTe: Number(it.thanhToanThucTe) || 0,
-            dangTrinhKy: false,
-            trangThaiBuoc: "HOAN_TAT"
-          }, false);
-        }
+        await guiLenServerHoatDong_({
+          maHD: it.maHD,
+          username: it.username,
+          tenDonVi: it.tenDonVi,
+          quyetToanDaDuyet: true,
+          chkThanhToan: true,
+          dangTrinhKy: false,
+          trangThaiBuoc: "HOAN_TAT"
+        }, false);
         Swal.close();
-        Swal.fire({ icon: "success", title: "Đã lưu toàn bộ quyết toán của đơn vị!", timer: 1600, showConfirmButton: false });
+        renderAdminQuyetToanFolders();
+        Swal.fire({ icon: "success", title: "Đã xác nhận hoàn tất quyết toán!", timer: 1500, showConfirmButton: false });
       } catch (e) {
         Swal.close();
-        Swal.fire("Lỗi lưu", e.message, "error");
+        Swal.fire("Lỗi xác nhận", e.message, "error");
       }
     }
   </script>
