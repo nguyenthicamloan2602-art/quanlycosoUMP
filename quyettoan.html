@@ -56,7 +56,6 @@
     .money-input {
       text-align: right;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.01em;
     }
     .auto-fill-field {
       background-color: #fefce8 !important;
@@ -670,22 +669,23 @@
               </button>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[1220px]">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[1420px]">
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
                     <th class="p-3 w-12 text-center">STT</th>
                     <th class="p-3 min-w-[160px]">Đơn vị</th>
-                    <th class="p-3 min-w-[210px]">Tên hoạt động</th>
+                    <th class="p-3 min-w-[200px]">Tên hoạt động</th>
                     <th class="p-3 min-w-[130px]">Thời gian tổ chức</th>
                     <th class="p-3 w-32 text-right">Dự toán đầu năm</th>
                     <th class="p-3 w-36 text-right">Dự toán theo tờ trình</th>
-                    <th class="p-3 w-32 text-right">TT thực tế</th>
-                    <th class="p-3 w-32 text-right">Chênh lệch</th>
+                    <th class="p-3 w-36 text-right">Số tiền TT thực tế</th>
+                    <th class="p-3 w-36 text-right">Chênh lệch DT &amp; TT</th>
                     <th class="p-3 w-16 text-center">KH TC</th>
                     <th class="p-3 w-16 text-center">Tờ trình</th>
                     <th class="p-3 w-16 text-center">TC xong</th>
                     <th class="p-3 w-16 text-center">Nộp TT</th>
-                    <th class="p-3 min-w-[220px]">Duyệt BGH / Trình ký / Ghi chú</th>
+                    <th class="p-3 min-w-[155px]">VPHSV phụ trách</th>
+                    <th class="p-3 min-w-[220px]">Ghi chú / Trình ký</th>
                   </tr>
                   <tr class="bg-white border-b border-slate-200 font-normal">
                     <th class="p-1.5"></th>
@@ -716,6 +716,7 @@
                         <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
                       </select>
                     </th>
+                    <th class="p-1.5"><input type="text" id="flt-vphsv" oninput="renderAdminTheoDoiTable()" placeholder="Lọc chuyên viên..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
                     <th class="p-1.5"><input type="text" id="flt-ghichu" oninput="renderAdminTheoDoiTable()" placeholder="Lọc ghi chú..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
                   </tr>
                 </thead>
@@ -990,6 +991,7 @@
           cacHoaDonDuocChon: []
         }],
         quyetToan: { minhChungCK: [], hoaDonVatPham: [] },
+        vphsvPhuTrach: "",
         ghiChuAdmin: ""
       };
     }
@@ -2696,6 +2698,7 @@
       const fTr = document.getElementById("flt-tr")?.value || "ALL";
       const fTc = document.getElementById("flt-tc")?.value || "ALL";
       const fNtt = document.getElementById("flt-ntt")?.value || "ALL";
+      const fVphsv = (document.getElementById("flt-vphsv")?.value || "").toLowerCase().trim();
       const fGhiChu = (document.getElementById("flt-ghichu")?.value || "").toLowerCase().trim();
 
       let filtered = (danhSachHoatDongKinhPhi || []).filter(item => {
@@ -2715,6 +2718,7 @@
         if (fTr !== "ALL" && (item.chkToTrinh ? "1" : "0") !== fTr) return false;
         if (fTc !== "ALL" && (item.chkToChucXong ? "1" : "0") !== fTc) return false;
         if (fNtt !== "ALL" && (item.chkThanhToan ? "1" : "0") !== fNtt) return false;
+        if (fVphsv && !String(item.vphsvPhuTrach || "").toLowerCase().includes(fVphsv)) return false;
         if (fGhiChu && !String(item.ghiChuAdmin || "").toLowerCase().includes(fGhiChu)) return false;
         return true;
       });
@@ -2722,7 +2726,7 @@
       filtered.sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
         tfoot.innerHTML = "";
         return;
       }
@@ -2776,6 +2780,9 @@
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToTrinh ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToTrinh', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToChucXong ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToChucXong', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
             <td class="p-2.5 text-center"><input type="checkbox" ${item.chkThanhToan ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkThanhToan', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
+            <td class="p-2">
+              <input type="text" value="${item.vphsvPhuTrach || ""}" onchange="admToggleField('${item.maHD}', 'vphsvPhuTrach', this.value)" placeholder="Tên chuyên viên..." class="w-full px-2 py-1.5 bg-white/90 border border-slate-200 rounded text-[11px] font-semibold">
+            </td>
             <td class="p-2 space-y-1">
               <div class="flex flex-wrap items-center gap-2 text-[10.5px] font-bold">
                 <label class="inline-flex items-center gap-1 text-sky-800 cursor-pointer">
@@ -2798,7 +2805,7 @@
           <td class="p-3 text-right text-sky-900">${sumDttr.toLocaleString("vi-VN")}</td>
           <td class="p-3 text-right text-emerald-900">${sumTt.toLocaleString("vi-VN")}</td>
           <td class="p-3 text-right text-indigo-900" title="Chỉ cộng các dòng đã có TT thực tế > 0">${sumClCoThucTe.toLocaleString("vi-VN")}</td>
-          <td colspan="5"></td>
+          <td colspan="6"></td>
         </tr>
       `;
     }
