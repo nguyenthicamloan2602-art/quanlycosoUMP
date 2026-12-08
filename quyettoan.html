@@ -677,62 +677,38 @@
 
           <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG -->
           <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+            <div class="flex flex-col lg:flex-row justify-between lg:items-center gap-3 border-b border-slate-100 pb-3.5">
               <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí</h3>
-              <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
-                <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật dữ liệu
-              </button>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="relative">
+                  <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="flt-search-all" oninput="renderAdminTheoDoiTable()" placeholder="Tìm hoạt động, đơn vị, chuyên viên..." class="pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white w-64">
+                </div>
+                <select id="flt-donvi-select" onchange="renderAdminTheoDoiTable()" class="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold max-w-[200px]">
+                  <option value="ALL">Tất cả đơn vị</option>
+                </select>
+                <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="CHUA_NOP">Chưa nộp tờ trình</option>
+                  <option value="TRINH_KY">Đang trình ký</option>
+                  <option value="DA_QT">Đã nộp quyết toán</option>
+                </select>
+                <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold shrink-0">
+                  <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
+                </button>
+              </div>
             </div>
+
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[1420px]">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
                     <th class="p-3 w-12 text-center">STT</th>
-                    <th class="p-3 min-w-[160px]">Đơn vị</th>
-                    <th class="p-3 min-w-[200px]">Tên hoạt động</th>
-                    <th class="p-3 min-w-[130px]">Thời gian tổ chức</th>
-                    <th class="p-3 w-32 text-right">Dự toán đầu năm</th>
-                    <th class="p-3 w-36 text-right">Dự toán theo tờ trình</th>
-                    <th class="p-3 w-36 text-right">Số tiền TT thực tế</th>
-                    <th class="p-3 w-36 text-right">Chênh lệch DT &amp; TT</th>
-                    <th class="p-3 w-16 text-center">KH TC</th>
-                    <th class="p-3 w-16 text-center">Tờ trình</th>
-                    <th class="p-3 w-16 text-center">TC xong</th>
-                    <th class="p-3 w-16 text-center">Nộp TT</th>
-                    <th class="p-3 min-w-[155px]">VPHSV phụ trách</th>
-                    <th class="p-3 min-w-[220px]">Ghi chú / Trình ký</th>
-                  </tr>
-                  <tr class="bg-white border-b border-slate-200 font-normal">
-                    <th class="p-1.5"></th>
-                    <th class="p-1.5"><input type="text" id="flt-donvi" oninput="renderAdminTheoDoiTable()" placeholder="Lọc đơn vị..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
-                    <th class="p-1.5"><input type="text" id="flt-tenhd" oninput="renderAdminTheoDoiTable()" placeholder="Lọc hoạt động..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
-                    <th class="p-1.5"><input type="text" id="flt-thoigian" oninput="renderAdminTheoDoiTable()" placeholder="Lọc thời gian..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
-                    <th class="p-1.5"><input type="text" id="flt-dtdn" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
-                    <th class="p-1.5"><input type="text" id="flt-dttr" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
-                    <th class="p-1.5"><input type="text" id="flt-tt" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
-                    <th class="p-1.5"><input type="text" id="flt-cl" oninput="renderAdminTheoDoiTable()" placeholder="Chênh lệch..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
-                    <th class="p-1.5">
-                      <select id="flt-kh" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
-                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                      </select>
-                    </th>
-                    <th class="p-1.5">
-                      <select id="flt-tr" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
-                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                      </select>
-                    </th>
-                    <th class="p-1.5">
-                      <select id="flt-tc" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
-                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                      </select>
-                    </th>
-                    <th class="p-1.5">
-                      <select id="flt-ntt" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
-                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                      </select>
-                    </th>
-                    <th class="p-1.5"><input type="text" id="flt-vphsv" oninput="renderAdminTheoDoiTable()" placeholder="Lọc chuyên viên..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
-                    <th class="p-1.5"><input type="text" id="flt-ghichu" oninput="renderAdminTheoDoiTable()" placeholder="Lọc ghi chú..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
+                    <th class="p-3 min-w-[240px]">Đơn vị / Tên hoạt động</th>
+                    <th class="p-3 w-32">Thời gian</th>
+                    <th class="p-3 min-w-[210px] text-right">Kinh phí (VNĐ)</th>
+                    <th class="p-3 min-w-[195px] text-center">Tiến độ hồ sơ</th>
+                    <th class="p-3 min-w-[210px]">Phụ trách &amp; Ghi chú</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
@@ -2988,63 +2964,52 @@
     function renderAdminTheoDoiTable() {
       const tbody = document.getElementById("tbody-admin-theodoi");
       const tfoot = document.getElementById("tfoot-admin-theodoi");
+      const allList = danhSachHoatDongKinhPhi || [];
 
-      const fDonVi = (document.getElementById("flt-donvi")?.value || "").toLowerCase().trim();
-      const fTenHD = (document.getElementById("flt-tenhd")?.value || "").toLowerCase().trim();
-      const fThoiGian = (document.getElementById("flt-thoigian")?.value || "").toLowerCase().trim();
-      const fDtdn = (document.getElementById("flt-dtdn")?.value || "").trim();
-      const fDttr = (document.getElementById("flt-dttr")?.value || "").trim();
-      const fTt = (document.getElementById("flt-tt")?.value || "").trim();
-      const fCl = (document.getElementById("flt-cl")?.value || "").trim();
-      const fKh = document.getElementById("flt-kh")?.value || "ALL";
-      const fTr = document.getElementById("flt-tr")?.value || "ALL";
-      const fTc = document.getElementById("flt-tc")?.value || "ALL";
-      const fNtt = document.getElementById("flt-ntt")?.value || "ALL";
-      const fVphsv = (document.getElementById("flt-vphsv")?.value || "").toLowerCase().trim();
-      const fGhiChu = (document.getElementById("flt-ghichu")?.value || "").toLowerCase().trim();
+      // Cập nhật dropdown đơn vị tự động
+      const selDonVi = document.getElementById("flt-donvi-select");
+      if (selDonVi) {
+        const curVal = selDonVi.value;
+        const units = Array.from(new Set(allList.map(x => String(x.tenDonVi || DEFAULT_DON_VI).trim()))).sort((a, b) => a.localeCompare(b, "vi"));
+        selDonVi.innerHTML = `<option value="ALL">Tất cả đơn vị (${units.length})</option>` +
+          units.map(u => `<option value="${u.replace(/"/g, "&quot;")}">${u}</option>`).join("");
+        if (curVal && (curVal === "ALL" || units.includes(curVal))) selDonVi.value = curVal;
+      }
 
-      let filtered = (danhSachHoatDongKinhPhi || []).filter(item => {
-        const dtDauNam = Number(item.duToanDauNam) || 0;
+      const kw = (document.getElementById("flt-search-all")?.value || "").toLowerCase().trim();
+      const fUnit = document.getElementById("flt-donvi-select")?.value || "ALL";
+      const fStatus = document.getElementById("flt-trangthai-select")?.value || "ALL";
+
+      let filtered = allList.filter(item => {
+        const unitName = String(item.tenDonVi || DEFAULT_DON_VI).trim();
         const dtToTrinh = Number(item.duToanToTrinh) || 0;
-        const ttThucTe = Number(item.thanhToanThucTe) || 0;
-        const chenhLech = dtToTrinh - ttThucTe;
-        const khChecked = Boolean(item.chkKeHoach || item.bghPheDuyet);
+        const chuaNopDuToan = (!item.chkToTrinh && dtToTrinh === 0);
+        const dangTrinhKy = Boolean(item.dangTrinhKy);
 
-        if (fDonVi && !String(item.tenDonVi || "").toLowerCase().includes(fDonVi)) return false;
-        if (fTenHD && !String(item.tenHoatDong || "").toLowerCase().includes(fTenHD)) return false;
-        if (fThoiGian && !String(item.thoiGianToChuc || "").toLowerCase().includes(fThoiGian)) return false;
-        if (fDtdn && !String(dtDauNam).includes(fDtdn)) return false;
-        if (fDttr && !String(dtToTrinh).includes(fDttr)) return false;
-        if (fTt && !String(ttThucTe).includes(fTt)) return false;
-        if (fCl && !String(chenhLech).includes(fCl)) return false;
-        if (fKh !== "ALL" && (khChecked ? "1" : "0") !== fKh) return false;
-        if (fTr !== "ALL" && (item.chkToTrinh ? "1" : "0") !== fTr) return false;
-        if (fTc !== "ALL" && (item.chkToChucXong ? "1" : "0") !== fTc) return false;
-        if (fNtt !== "ALL" && (item.chkThanhToan ? "1" : "0") !== fNtt) return false;
-        if (fVphsv && !String(item.vphsvPhuTrach || "").toLowerCase().includes(fVphsv)) return false;
-        if (fGhiChu && !String(item.ghiChuAdmin || "").toLowerCase().includes(fGhiChu)) return false;
+        if (fUnit !== "ALL" && unitName !== fUnit) return false;
+        if (fStatus === "CHUA_NOP" && !chuaNopDuToan) return false;
+        if (fStatus === "TRINH_KY" && !dangTrinhKy) return false;
+        if (fStatus === "DA_QT" && !item.chkThanhToan) return false;
+
+        if (kw) {
+          const hay = `${unitName} ${item.tenHoatDong || ""} ${item.thoiGianToChuc || ""} ${item.vphsvPhuTrach || ""} ${item.ghiChuAdmin || ""}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
         return true;
       });
 
       filtered.sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">Không có hoạt động nào phù hợp bộ lọc.</td></tr>`;
         tfoot.innerHTML = "";
         return;
       }
 
-      let unitCounter = 0;
-      let lastUnit = null;
       let sumDtdn = 0, sumDttr = 0, sumTt = 0, sumClCoThucTe = 0;
 
-      tbody.innerHTML = filtered.map(item => {
+      tbody.innerHTML = filtered.map((item, idx) => {
         const unitName = String(item.tenDonVi || DEFAULT_DON_VI).trim();
-        if (unitName !== lastUnit) {
-          unitCounter += 1;
-          lastUnit = unitName;
-        }
-
         const dtDauNam = Number(item.duToanDauNam) || 0;
         const dtToTrinh = Number(item.duToanToTrinh) || 0;
         const ttThucTe = Number(item.thanhToanThucTe) || 0;
@@ -3059,39 +3024,63 @@
         const chuaNopDuToan = (!item.chkToTrinh && dtToTrinh === 0);
         const dangTrinhKy = Boolean(item.dangTrinhKy);
 
-        let rowBgClass = "bg-white hover:bg-slate-50";
-        if (dangTrinhKy) rowBgClass = "bg-amber-100/80 hover:bg-amber-100";
-        else if (chuaNopDuToan) rowBgClass = "bg-rose-100/75 hover:bg-rose-100";
+        let rowBgClass = "bg-white hover:bg-slate-50/80";
+        if (dangTrinhKy) rowBgClass = "bg-amber-50/90 hover:bg-amber-100/70";
+        else if (chuaNopDuToan) rowBgClass = "bg-rose-50/80 hover:bg-rose-100/60";
+
+        const pillBtn = (label, active, onclickCode) => `
+          <button type="button" onclick="${onclickCode}"
+            class="px-2 py-1 rounded-lg text-[11px] font-bold border transition flex items-center justify-center gap-1 ${active ? 'bg-sky-600 text-white border-sky-600 shadow-2xs' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}">
+            <i class="fa-solid ${active ? 'fa-check' : 'fa-minus'} text-[9px]"></i>
+            <span>${label}</span>
+          </button>
+        `;
 
         return `
-          <tr class="${rowBgClass} transition">
-            <td class="p-2.5 text-center font-extrabold text-slate-700">${unitCounter}</td>
-            <td class="p-2.5 font-bold text-slate-800">${unitName}</td>
-            <td class="p-2.5 font-semibold text-slate-900">
-              <div>${item.tenHoatDong || ""}</div>
-              ${item.driveFolderUrl ? `<a href="${item.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold"><i class="fa-brands fa-google-drive text-amber-600"></i> Mở thư mục Drive</a>` : ""}
+          <tr class="${rowBgClass} transition align-top">
+            <td class="p-3 text-center font-extrabold text-slate-500">${idx + 1}</td>
+            <td class="p-3 space-y-1">
+              <div class="text-[11px] font-extrabold text-sky-700 uppercase tracking-tight">${unitName}</div>
+              <div class="font-bold text-slate-900 leading-snug">${item.tenHoatDong || ""}</div>
+              ${item.driveFolderUrl ? `<a href="${item.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 text-[10.5px] font-bold"><i class="fa-brands fa-google-drive text-amber-600"></i> Thư mục Drive</a>` : ""}
             </td>
-            <td class="p-2.5 text-slate-600">${item.thoiGianToChuc || "---"}</td>
-            <td class="p-2.5 text-right font-bold text-slate-700">${dtDauNam.toLocaleString("vi-VN")}</td>
-            <td class="p-2.5 text-right font-bold ${chuaNopDuToan ? 'text-rose-700 italic' : 'text-sky-800'}">
-              ${chuaNopDuToan ? "Chưa nộp" : dtToTrinh.toLocaleString("vi-VN")}
+            <td class="p-3 text-slate-600 font-medium whitespace-nowrap">${item.thoiGianToChuc || "---"}</td>
+            <td class="p-3 text-right space-y-1 tabular-nums">
+              <div class="flex justify-between gap-3 text-[11px]">
+                <span class="text-slate-400">Đầu năm:</span>
+                <span class="font-bold text-slate-700">${dtDauNam.toLocaleString("vi-VN")}</span>
+              </div>
+              <div class="flex justify-between gap-3 text-[11px]">
+                <span class="text-slate-400">Tờ trình:</span>
+                <span class="font-extrabold ${chuaNopDuToan ? 'text-rose-600 italic' : 'text-sky-700'}">${chuaNopDuToan ? "Chưa nộp" : dtToTrinh.toLocaleString("vi-VN")}</span>
+              </div>
+              <div class="flex justify-between gap-3 text-[11px]">
+                <span class="text-slate-400">Thực tế:</span>
+                <span class="font-extrabold text-emerald-700">${ttThucTe.toLocaleString("vi-VN")}</span>
+              </div>
+              ${ttThucTe > 0 ? `
+                <div class="flex justify-between gap-3 text-[10.5px] pt-0.5 border-t border-slate-200/70">
+                  <span class="text-slate-400">Chênh lệch:</span>
+                  <span class="font-bold ${chenhLech < 0 ? 'text-rose-600' : 'text-indigo-700'}">${chenhLech.toLocaleString("vi-VN")}</span>
+                </div>
+              ` : ""}
             </td>
-            <td class="p-2.5 text-right font-bold text-emerald-800">${ttThucTe > 0 ? ttThucTe.toLocaleString("vi-VN") : "0"}</td>
-            <td class="p-2.5 text-right font-bold ${ttThucTe > 0 ? (chenhLech < 0 ? 'text-rose-700' : 'text-slate-800') : 'text-slate-400'}">
-              ${ttThucTe > 0 ? chenhLech.toLocaleString("vi-VN") : "---"}
+            <td class="p-3">
+              <div class="grid grid-cols-2 gap-1.5">
+                ${pillBtn("KH TC", khChecked, `admToggleKHTC('${item.maHD}', ${!khChecked})`)}
+                ${pillBtn("Tờ trình", Boolean(item.chkToTrinh), `admToggleField('${item.maHD}', 'chkToTrinh', ${!item.chkToTrinh})`)}
+                ${pillBtn("TC xong", Boolean(item.chkToChucXong), `admToggleField('${item.maHD}', 'chkToChucXong', ${!item.chkToChucXong})`)}
+                ${pillBtn("Nộp TT", Boolean(item.chkThanhToan), `admToggleField('${item.maHD}', 'chkThanhToan', ${!item.chkThanhToan})`)}
+              </div>
             </td>
-            <td class="p-2.5 text-center"><input type="checkbox" ${khChecked ? "checked" : ""} onchange="admToggleKHTC('${item.maHD}', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
-            <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToTrinh ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToTrinh', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
-            <td class="p-2.5 text-center"><input type="checkbox" ${item.chkToChucXong ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkToChucXong', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
-            <td class="p-2.5 text-center"><input type="checkbox" ${item.chkThanhToan ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'chkThanhToan', this.checked)" class="w-4 h-4 rounded text-sky-600 cursor-pointer"></td>
-            <td class="p-2">
-              <input type="text" value="${item.vphsvPhuTrach || ""}" onchange="admToggleField('${item.maHD}', 'vphsvPhuTrach', this.value)" placeholder="Tên chuyên viên..." class="w-full px-2 py-1.5 bg-white/90 border border-slate-200 rounded text-[11px] font-semibold">
-            </td>
-            <td class="p-2 space-y-1">
-              <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-900 cursor-pointer">
-                <input type="checkbox" ${dangTrinhKy ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'dangTrinhKy', this.checked)"> Đang trình ký
-              </label>
-              <input type="text" value="${item.ghiChuAdmin || ""}" onchange="admToggleField('${item.maHD}', 'ghiChuAdmin', this.value)" placeholder="Ghi chú..." class="w-full px-2 py-1 bg-white/90 border border-slate-200 rounded text-[11px]">
+            <td class="p-3 space-y-1.5">
+              <input type="text" value="${(item.vphsvPhuTrach || "").replace(/"/g, "&quot;")}" onchange="admToggleField('${item.maHD}', 'vphsvPhuTrach', this.value)" placeholder="VPHSV phụ trách..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold">
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 cursor-pointer shrink-0">
+                  <input type="checkbox" ${dangTrinhKy ? "checked" : ""} onchange="admToggleField('${item.maHD}', 'dangTrinhKy', this.checked)" class="rounded text-amber-600"> Trình ký
+                </label>
+                <input type="text" value="${(item.ghiChuAdmin || "").replace(/"/g, "&quot;")}" onchange="admToggleField('${item.maHD}', 'ghiChuAdmin', this.value)" placeholder="Ghi chú..." class="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px]">
+              </div>
             </td>
           </tr>
         `;
@@ -3099,12 +3088,14 @@
 
       tfoot.innerHTML = `
         <tr>
-          <td colspan="4" class="p-3 text-right uppercase text-slate-700">Tổng cộng (${filtered.length} hoạt động):</td>
-          <td class="p-3 text-right text-slate-900">${sumDtdn.toLocaleString("vi-VN")}</td>
-          <td class="p-3 text-right text-sky-900">${sumDttr.toLocaleString("vi-VN")}</td>
-          <td class="p-3 text-right text-emerald-900">${sumTt.toLocaleString("vi-VN")}</td>
-          <td class="p-3 text-right text-indigo-900">${sumClCoThucTe.toLocaleString("vi-VN")}</td>
-          <td colspan="6"></td>
+          <td colspan="3" class="p-3 text-right uppercase text-slate-700">Tổng cộng (${filtered.length} hoạt động):</td>
+          <td class="p-3 text-right space-y-0.5 text-[11px] tabular-nums">
+            <div class="flex justify-between gap-3"><span class="text-slate-500 font-semibold">Đầu năm:</span><span>${sumDtdn.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-3 text-sky-800"><span class="font-semibold">Tờ trình:</span><span>${sumDttr.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-3 text-emerald-800"><span class="font-semibold">Thực tế:</span><span>${sumTt.toLocaleString("vi-VN")} đ</span></div>
+            <div class="flex justify-between gap-3 text-indigo-800"><span class="font-semibold">Chênh lệch:</span><span>${sumClCoThucTe.toLocaleString("vi-VN")} đ</span></div>
+          </td>
+          <td colspan="2"></td>
         </tr>
       `;
     }
