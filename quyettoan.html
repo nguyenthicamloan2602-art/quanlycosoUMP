@@ -33,29 +33,34 @@
       font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
     }
     .bg-mesh {
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
       background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
                         radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 50%);
     }
     .glass-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
     }
     .input-field {
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
       transition: all 0.2s;
     }
     .input-field:focus {
       background: #ffffff;
       border-color: #0284c7;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
       outline: none;
+    }
+    .money-input {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
     }
     .auto-fill-field {
       background-color: #fefce8 !important;
-      border-color: #fde047 !important;
+      border: 1.5px solid #fde047 !important;
       transition: all 0.2s;
     }
     .auto-fill-field:focus {
@@ -74,36 +79,36 @@
 <body class="bg-mesh text-slate-800 min-h-screen flex flex-col justify-between">
 
   <!-- HEADER -->
-  <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3">
+  <header class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 pt-5 pb-3">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div class="flex items-center gap-3">
-        <button onclick="quayLaiPortalChinh()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs shrink-0">
+      <div class="flex items-center gap-3.5">
+        <button onclick="quayLaiPortalChinh()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-2xs shrink-0">
           <i class="fa-solid fa-arrow-left text-sky-600"></i>
           <span>Quay lại cổng chính</span>
         </button>
         <div>
-          <h1 class="text-base font-extrabold text-slate-800 uppercase tracking-tight">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-800 uppercase tracking-tight">
             ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP.HCM
           </h1>
           <p class="text-xs font-semibold text-sky-600 mt-0.5">
             Quản lý hoạt động – Kế hoạch – Dự toán – Quyết toán kinh phí
-            <span id="lbl-role-badge" class="ml-2 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10.5px] font-extrabold">Đang xác thực...</span>
+            <span id="lbl-role-badge" class="ml-2 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
           </p>
         </div>
       </div>
 
-      <div id="user-workspace-bar" class="hidden flex items-center gap-2">
-        <button onclick="quayVeDanhSachHoatDongUser()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+      <div id="user-workspace-bar" class="hidden flex items-center gap-2.5">
+        <button onclick="quayVeDanhSachHoatDongUser()" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
           <i class="fa-solid fa-list text-sky-600"></i> Danh sách hoạt động
         </button>
-        <button onclick="taiDuLieuMauKiemThu()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+        <button onclick="taiDuLieuMauKiemThu()" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
           <i class="fa-solid fa-vial text-sky-600"></i> Dữ liệu mẫu
         </button>
       </div>
     </div>
   </header>
 
-  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-2 space-y-6 flex-1">
+  <main class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-3 space-y-6 flex-1">
 
     <!-- ===================================================================== -->
     <!-- KHU VỰC USER: DANH SÁCH HOẠT ĐỘNG & 4 BƯỚC XỬ LÝ                      -->
@@ -111,18 +116,18 @@
     <div id="user-section" class="hidden space-y-6">
 
       <!-- MÀN HÌNH TẠO / CHỌN HOẠT ĐỘNG -->
-      <section id="step-init-folder" class="glass-card rounded-2xl p-8 max-w-4xl mx-auto my-6 space-y-6">
+      <section id="step-init-folder" class="glass-card rounded-2xl p-8 max-w-5xl mx-auto my-6 space-y-6">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl shrink-0">
               <i class="fa-solid fa-folder-plus"></i>
             </div>
             <div>
-              <h2 class="text-base font-extrabold text-slate-800">Quản lý hoạt động &amp; kinh phí đơn vị</h2>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Quản lý hoạt động &amp; kinh phí đơn vị</h2>
               <p class="text-xs text-slate-500 mt-0.5">Luồng: Tạo hoạt động &rarr; Kế hoạch &rarr; Dự toán kinh phí &rarr; Quyết toán.</p>
             </div>
           </div>
-          <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+          <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
             <i class="fa-solid fa-arrows-rotate mr-1"></i> Làm mới
           </button>
         </div>
@@ -131,11 +136,11 @@
           <label for="hs_ten_chuong_trinh" class="block text-xs font-bold text-slate-700">
             Tên chương trình / hoạt động mới <span class="text-rose-500">*</span>
           </label>
-          <div class="flex gap-2">
+          <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text" id="hs_ten_chuong_trinh" placeholder="VD: Chương trình Xuân tình nguyện năm 2026"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); batDauTaoHoSo(); }"
-              class="flex-1 p-3 rounded-xl input-field text-sm font-bold text-slate-800">
-            <button onclick="batDauTaoHoSo()" class="px-5 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-2 shrink-0 shadow-sm">
+              class="flex-1 p-3.5 rounded-xl input-field text-sm font-bold text-slate-800">
+            <button onclick="batDauTaoHoSo()" class="px-6 py-3.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shrink-0 shadow-sm">
               <span>Tạo hoạt động</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -144,7 +149,7 @@
 
         <div class="space-y-3 pt-2">
           <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Hoạt động của đơn vị (<span id="count-saved-docs">0</span>)</h3>
-          <div id="container-danh-sach-the-ho-so" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+          <div id="container-danh-sach-the-ho-so" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-h-80 overflow-y-auto pr-1">
             <div class="col-span-full py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
               Chưa có hoạt động nào. Hãy nhập tên ở trên để tạo mới!
             </div>
@@ -153,27 +158,27 @@
       </section>
 
       <!-- KHÔNG GIAN LÀM VIỆC 4 BƯỚC CHO 1 HOẠT ĐỘNG -->
-      <div id="workspace-container" class="hidden space-y-5">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="workspace-container" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
-            <span class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Hoạt động đang thao tác</span>
-            <h2 id="lbl-ten-chuong-trinh-active" class="text-sm sm:text-base font-extrabold text-slate-800 truncate"></h2>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Hoạt động đang thao tác</span>
+            <h2 id="lbl-ten-chuong-trinh-active" class="text-base sm:text-lg font-extrabold text-slate-800 truncate"></h2>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <a id="btn-open-drive-folder-user" href="#" target="_blank" rel="noopener noreferrer"
-              class="hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold items-center gap-1.5 transition">
+              class="hidden px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold items-center gap-1.5 transition">
               <i class="fa-brands fa-google-drive text-amber-600"></i>
               <span>Thư mục Drive lưu trữ</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
             </a>
-            <div id="lbl-status-badges" class="flex flex-wrap items-center gap-2 text-[11px] font-bold"></div>
+            <div id="lbl-status-badges" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- DANH MỤC DỌC 4 BƯỚC (USER) -->
-          <aside class="lg:col-span-3 glass-card rounded-2xl p-3 space-y-1.5 text-xs font-bold lg:sticky lg:top-4">
-            <div class="px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Quy trình thực hiện</div>
+          <aside class="lg:col-span-3 xl:col-span-2 glass-card rounded-2xl p-3.5 space-y-2 text-xs font-bold lg:sticky lg:top-4">
+            <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Quy trình thực hiện</div>
             <button onclick="chuyenUserStep(1)" id="ustep-btn-1" class="w-full py-3 px-3.5 rounded-xl bg-sky-600 text-white shadow-sm transition flex items-center gap-2.5 text-left">
               <span id="ustep-badge-1" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
               <span class="truncate">Tạo hoạt động</span>
@@ -193,402 +198,402 @@
           </aside>
 
           <!-- NỘI DUNG CHI TIẾT CÁC BƯỚC (USER) -->
-          <div class="lg:col-span-9 space-y-5 min-w-0">
+          <div class="lg:col-span-9 xl:col-span-10 space-y-6 min-w-0">
 
-        <!-- KHUNG LƯU Ý LUÔN HIỂN THỊ (Ở BƯỚC 3 & 4) -->
-        <div id="box-luu-y-chung-tu" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5 shadow-2xs">
-          <div class="font-black uppercase text-[11.5px] text-amber-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Lưu ý quan trọng về chứng từ thanh toán &amp; quyết toán
-          </div>
-          <ul class="list-disc pl-5 space-y-1 leading-relaxed font-medium">
-            <li>Chứng từ cùng một công ty xuất trên 5 triệu: phải làm báo giá theo hướng dẫn.</li>
-            <li>Khuyến khích thực hiện các hóa đơn dưới 5 triệu; trên 5 triệu liên hệ thêm Chuyên viên để được hỗ trợ.</li>
-            <li>Minh chứng chuyển khoản phải khớp với chứng từ.</li>
-            <li>Hạn chế sử dụng tiền mặt; khi dùng tiền mặt buộc phải chuyển khoản về công ty nhận giúp.</li>
-          </ul>
-        </div>
-
-        <!-- BƯỚC 1: TẠO HOẠT ĐỘNG & NỘP DS BTC + NGƯỜI THAM GIA -->
-        <section id="view-ustep-1" class="glass-card rounded-2xl p-6 space-y-6">
-          <div class="border-b border-slate-100 pb-3">
-            <h3 class="font-extrabold text-sm uppercase text-slate-800">1. Tạo hoạt động</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Nhập thông tin hoạt động, nguồn kinh phí dự kiến, cấp ĐRL và chuyển danh sách BTC / Người tham gia về mục Cơ sở dữ liệu của Admin.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Tên hoạt động *</label>
-              <input type="text" id="hd_ten_hoat_dong" class="w-full p-2.5 rounded-xl input-field font-bold">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Thời gian tổ chức *</label>
-              <input type="text" id="hd_thoi_gian_to_chuc" placeholder="VD: 15-20/12/2026 hoặc Tháng 01/2027" class="w-full p-2.5 rounded-xl input-field font-semibold">
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
-            <div class="flex justify-between items-center">
-              <span class="font-extrabold text-slate-700 uppercase">Nguồn kinh phí &amp; số tiền dự kiến ban đầu</span>
-              <button type="button" onclick="themDongNguonKinhPhi()" class="px-3 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold">
-                + Thêm nguồn
-              </button>
-            </div>
-            <div id="container-nguon-kinh-phi" class="space-y-2"></div>
-            <div class="flex justify-between items-center pt-2 border-t border-slate-200">
-              <span class="font-bold text-slate-600">Tổng dự toán đầu năm:</span>
-              <span id="lbl-tong-du-toan-dau-nam" class="font-black text-sky-700 text-sm">0 đ</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <span class="font-bold text-slate-700">Hoạt động có cấp điểm rèn luyện (ĐRL) không?</span>
-            <div class="flex items-center gap-4">
-              <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-                <input type="radio" name="hd_cap_drl" id="hd_drl_yes" value="YES" onchange="toggleMucDrlInput()"> Có cấp ĐRL
-              </label>
-              <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-                <input type="radio" name="hd_cap_drl" id="hd_drl_no" value="NO" checked onchange="toggleMucDrlInput()"> Không cấp ĐRL
-              </label>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap justify-end gap-2 pt-2">
-            <button type="button" onclick="luuBuoc1(false)" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
-              Lưu
-            </button>
-            <button type="button" onclick="luuBuoc1(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
-              Lưu và tạo KH <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
-          </div>
-
-          <!-- TẢI LÊN DANH SÁCH BTC & NGƯỜI THAM GIA (ĐẨY VỀ CƠ SỞ DỮ LIỆU ADMIN) -->
-          <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-4 text-xs">
-            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-indigo-100 pb-3">
-              <div>
-                <h4 class="font-extrabold text-indigo-950 uppercase flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-excel text-emerald-600"></i> Nộp danh sách Ban Tổ Chức (BTC) &amp; Người tham gia
-                </h4>
-                <p class="text-[11px] text-slate-500 mt-0.5">File Excel gồm 5 cột: <b>STT, MSSV, Họ tên, Trường/Khoa, Lớp</b>. Gửi đi sẽ xuất hiện tại mục <b>Cơ sở dữ liệu</b> của Admin.</p>
+            <!-- KHUNG LƯU Ý LUÔN HIỂN THỊ (Ở BƯỚC 3 & 4) -->
+            <div id="box-luu-y-chung-tu" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5 shadow-2xs">
+              <div class="font-black uppercase text-xs text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Lưu ý quan trọng về chứng từ thanh toán &amp; quyết toán
               </div>
-              <button type="button" onclick="taiFileMau5Cot()" class="px-3.5 py-2 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 rounded-xl font-bold flex items-center gap-1.5 shrink-0">
-                <i class="fa-solid fa-download"></i> Tải File Mẫu (.xlsx)
-              </button>
+              <ul class="list-disc pl-5 space-y-1 leading-relaxed font-medium">
+                <li>Chứng từ cùng một công ty xuất trên 5 triệu: phải làm báo giá theo hướng dẫn.</li>
+                <li>Khuyến khích thực hiện các hóa đơn dưới 5 triệu; trên 5 triệu liên hệ thêm Chuyên viên để được hỗ trợ.</li>
+                <li>Minh chứng chuyển khoản phải khớp với chứng từ.</li>
+                <li>Hạn chế sử dụng tiền mặt; khi dùng tiền mặt buộc phải chuyển khoản về công ty nhận giúp.</li>
+              </ul>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Ngày tổ chức</label>
-                <input type="date" id="ds_ngay_to_chuc" class="w-full p-2 rounded-xl bg-white border border-slate-200 font-bold">
+            <!-- BƯỚC 1: TẠO HOẠT ĐỘNG & NỘP DS BTC + NGƯỜI THAM GIA -->
+            <section id="view-ustep-1" class="glass-card rounded-2xl p-6 sm:p-7 space-y-6">
+              <div class="border-b border-slate-100 pb-3.5">
+                <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">1. Tạo hoạt động</h3>
+                <p class="text-xs text-slate-500 mt-1">Nhập thông tin hoạt động, nguồn kinh phí dự kiến, cấp ĐRL và chuyển danh sách BTC / Người tham gia về mục Cơ sở dữ liệu của Admin.</p>
               </div>
-              <div id="wrap-ds-muc-drl" class="hidden">
-                <label class="block font-bold text-slate-700 mb-1">Mục ĐRL (chọn hoặc nhập)</label>
-                <div class="flex gap-1.5">
-                  <select onchange="if(this.value) document.getElementById('ds_muc_drl_input').value = this.value" class="p-2 rounded-xl bg-white border border-slate-200 font-bold">
-                    <option value="">-- Gợi ý --</option>
-                    <option value="1.2">1.2</option>
-                    <option value="3.1">3.1</option>
-                    <option value="4.1">4.1</option>
-                    <option value="4.2">4.2</option>
-                  </select>
-                  <input type="text" id="ds_muc_drl_input" value="3.1" oninput="this.value = this.value.replace(/,/g, '.')" placeholder="VD: 3.1" class="flex-1 p-2 rounded-xl bg-white border border-slate-200 font-bold text-sky-700">
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1.5">Tên hoạt động *</label>
+                  <input type="text" id="hd_ten_hoat_dong" class="w-full p-3 rounded-xl input-field font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1.5">Thời gian tổ chức *</label>
+                  <input type="text" id="hd_thoi_gian_to_chuc" placeholder="VD: 15-20/12/2026 hoặc Tháng 01/2027" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
                 </div>
               </div>
-            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <label class="block font-extrabold text-slate-800">Danh sách Ban Tổ Chức (BTC)</label>
-                <input type="file" id="file_ds_btc" accept=".xlsx,.xls,.csv" class="w-full text-xs">
-                <button type="button" onclick="guiDanhSachThamGiaVeAdmin('BTC', 'file_ds_btc')" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">
-                  <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS BTC sang Admin
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5 text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-slate-700 uppercase">Nguồn kinh phí &amp; số tiền dự kiến ban đầu</span>
+                  <button type="button" onclick="themDongNguonKinhPhi()" class="px-3.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl font-bold">
+                    + Thêm nguồn
+                  </button>
+                </div>
+                <div id="container-nguon-kinh-phi" class="space-y-2.5"></div>
+                <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                  <span class="font-bold text-slate-600 text-sm">Tổng dự toán đầu năm:</span>
+                  <span id="lbl-tong-du-toan-dau-nam" class="font-black text-sky-700 text-base">0 đ</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span class="font-bold text-slate-700">Hoạt động có cấp điểm rèn luyện (ĐRL) không?</span>
+                <div class="flex items-center gap-5">
+                  <label class="inline-flex items-center gap-2 font-bold cursor-pointer">
+                    <input type="radio" name="hd_cap_drl" id="hd_drl_yes" value="YES" onchange="toggleMucDrlInput()" class="w-4 h-4"> Có cấp ĐRL
+                  </label>
+                  <label class="inline-flex items-center gap-2 font-bold cursor-pointer">
+                    <input type="radio" name="hd_cap_drl" id="hd_drl_no" value="NO" checked onchange="toggleMucDrlInput()" class="w-4 h-4"> Không cấp ĐRL
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+                <button type="button" onclick="luuBuoc1(false)" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
+                  Lưu
+                </button>
+                <button type="button" onclick="luuBuoc1(true)" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
+                  Lưu và tạo KH <i class="fa-solid fa-arrow-right ml-1"></i>
                 </button>
               </div>
 
-              <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
-                <label class="block font-extrabold text-slate-800">Danh sách Người tham gia</label>
-                <input type="file" id="file_ds_thamgia" accept=".xlsx,.xls,.csv" class="w-full text-xs">
-                <button type="button" onclick="guiDanhSachThamGiaVeAdmin('NGUOI_THAM_GIA', 'file_ds_thamgia')" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold">
-                  <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS Người tham gia sang Admin
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+              <!-- TẢI LÊN DANH SÁCH BTC & NGƯỜI THAM GIA (ĐẨY VỀ CƠ SỞ DỮ LIỆU ADMIN) -->
+              <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-4 text-xs">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-indigo-100 pb-3">
+                  <div>
+                    <h4 class="font-extrabold text-indigo-950 uppercase flex items-center gap-1.5">
+                      <i class="fa-solid fa-file-excel text-emerald-600"></i> Nộp danh sách Ban Tổ Chức (BTC) &amp; Người tham gia
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">File Excel gồm 5 cột: <b>STT, MSSV, Họ tên, Trường/Khoa, Lớp</b>. Gửi đi sẽ xuất hiện tại mục <b>Cơ sở dữ liệu</b> của Admin.</p>
+                  </div>
+                  <button type="button" onclick="taiFileMau5Cot()" class="px-3.5 py-2 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 rounded-xl font-bold flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-download"></i> Tải File Mẫu (.xlsx)
+                  </button>
+                </div>
 
-        <!-- BƯỚC 2: TẠO KẾ HOẠCH (KH) -->
-        <section id="view-ustep-2" class="hidden glass-card rounded-2xl p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Tạo kế hoạch (KH)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Điền vào biểu mẫu kế hoạch có sẵn, dùng AI định dạng văn phong hoặc xuất file Word.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="aiDinhDangKeHoach()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> AI định dạng KH
-              </button>
-              <button type="button" onclick="xuatKeHoachWord()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-download"></i> Xuất KH Word
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Số ký hiệu kế hoạch</label>
-              <input type="text" id="kh_so_ky_hieu" placeholder="VD: 01/KH-ĐTN" class="w-full p-2.5 rounded-xl input-field font-semibold">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Địa điểm tổ chức</label>
-              <input type="text" id="kh_dia_diem" placeholder="VD: Giảng đường 3D / Cơ sở..." class="w-full p-2.5 rounded-xl input-field font-semibold">
-            </div>
-          </div>
-
-          <div class="space-y-3 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">I. Mục đích</label>
-              <textarea id="kh_muc_dich" rows="2" class="w-full p-2.5 rounded-xl input-field"></textarea>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">II. Yêu cầu</label>
-              <textarea id="kh_yeu_cau" rows="2" class="w-full p-2.5 rounded-xl input-field"></textarea>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">III. Nội dung chương trình</label>
-              <textarea id="kh_noi_dung" rows="3" class="w-full p-2.5 rounded-xl input-field"></textarea>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">IV. Tiến độ thực hiện</label>
-              <textarea id="kh_tien_do" rows="2" class="w-full p-2.5 rounded-xl input-field"></textarea>
-            </div>
-          </div>
-
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="luuBuoc2(false)" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
-              Lưu
-            </button>
-            <button type="button" onclick="luuBuoc2(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
-              Lưu và chuyển
-            </button>
-          </div>
-        </section>
-
-        <!-- BƯỚC 3: DỰ TOÁN KINH PHÍ (CHỈ MỞ KHI CÓ NGUỒN ĐOÀN HỘI + BGH DUYỆT) -->
-        <section id="view-ustep-3" class="hidden glass-card rounded-2xl p-6 space-y-5">
-          <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
-            <div class="font-black uppercase text-sm text-amber-900">
-              <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa lập Dự toán kinh phí
-            </div>
-            <p>Bước Dự toán chỉ mở cho các hoạt động có chọn nguồn <b>"Kinh phí hoạt động Đoàn - Hội (BGH phê duyệt)"</b> và đã được <b>Admin tích xác nhận BGH phê duyệt</b>.</p>
-          </div>
-
-          <div id="dt-form-wrap" class="space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Dự toán kinh phí</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Nhập bảng dự toán, AI gợi ý giá và công ty cung cấp, xuất tờ trình theo mẫu.</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="themDongUserDuToan()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
-                  + Thêm dòng
-                </button>
-                <button type="button" onclick="aiGoiYDuToanChoDongDau()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-robot"></i> AI gợi ý giá &amp; NCC
-                </button>
-                <button type="button" onclick="xuatToTrinhDuToanWord()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-download"></i> Xuất Tờ trình Word
-                </button>
-              </div>
-            </div>
-
-            <div id="ai-suggestion-box" class="hidden p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700 space-y-1.5"></div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[720px]">
-                <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-                  <tr>
-                    <th class="p-2.5 w-12 text-center">STT</th>
-                    <th class="p-2.5">Nội dung chi dự toán</th>
-                    <th class="p-2.5 w-24 text-center">ĐVT</th>
-                    <th class="p-2.5 w-24 text-right">SL</th>
-                    <th class="p-2.5 w-32 text-right">Đơn giá</th>
-                    <th class="p-2.5 w-32 text-right">Thành tiền</th>
-                    <th class="p-2.5 w-10 text-center"></th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-user-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
-                <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
-                  <tr>
-                    <td colspan="5" class="p-3 text-right text-slate-600">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
-                    <td class="p-3 text-right font-black text-sky-700 text-sm" id="user-dt-tong">0 đ</td>
-                    <td></td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="luuBuoc3(false)" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
-                Lưu
-              </button>
-              <button type="button" onclick="luuBuoc3(true)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
-                Lưu và chuyển
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- BƯỚC 4: QUYẾT TOÁN -->
-        <section id="view-ustep-4" class="hidden space-y-5">
-          <div id="qt-lock-banner" class="hidden glass-card rounded-2xl p-6 bg-amber-50/70 border border-amber-300 text-xs text-amber-950 space-y-1.5">
-            <div class="font-black uppercase text-sm text-amber-900">
-              <i class="fa-solid fa-hourglass-half mr-1.5"></i> Chờ Admin xem và duyệt tờ trình dự toán
-            </div>
-            <p>Bước Quyết toán sẽ mở ngay sau khi Admin hoàn tất kiểm tra/chỉnh sửa tờ trình dự toán của hoạt động này.</p>
-          </div>
-
-          <div id="qt-main-wrap" class="space-y-5">
-            <!-- KHUNG NẠP CHỨNG TỪ QUYẾT TOÁN -->
-            <section class="glass-card rounded-2xl p-6 space-y-4">
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3 flex flex-col justify-between">
-                  <div class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-extrabold text-sky-900 uppercase">
-                        <i class="fa-solid fa-receipt text-sky-600 mr-1"></i> Hóa đơn điện tử
-                      </span>
-                      <span id="badge-so-hd" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-extrabold">0 HĐ</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ngày tổ chức</label>
+                    <input type="date" id="ds_ngay_to_chuc" class="w-full p-2.5 rounded-xl bg-white border border-slate-200 font-bold">
+                  </div>
+                  <div id="wrap-ds-muc-drl" class="hidden">
+                    <label class="block font-bold text-slate-700 mb-1">Mục ĐRL (chọn hoặc nhập)</label>
+                    <div class="flex gap-2">
+                      <select onchange="if(this.value) document.getElementById('ds_muc_drl_input').value = this.value" class="p-2.5 rounded-xl bg-white border border-slate-200 font-bold">
+                        <option value="">-- Gợi ý --</option>
+                        <option value="1.2">1.2</option>
+                        <option value="3.1">3.1</option>
+                        <option value="4.1">4.1</option>
+                        <option value="4.2">4.2</option>
+                      </select>
+                      <input type="text" id="ds_muc_drl_input" value="3.1" oninput="this.value = this.value.replace(/,/g, '.')" placeholder="VD: 3.1" class="flex-1 p-2.5 rounded-xl bg-white border border-slate-200 font-bold text-sky-700">
                     </div>
-                    <input type="file" id="input-files-hd" multiple accept=".pdf,.xml,.jpg,.jpeg,.png,.webp" class="hidden" onchange="xuLyTaiFileHoaDon(event)">
-                    <button onclick="document.getElementById('input-files-hd').click()" class="w-full bg-sky-600 hover:bg-sky-700 text-white px-3 py-2 rounded-lg text-xs font-bold">
-                      <i class="fa-solid fa-plus mr-1"></i> Tải HĐ (.PDF/.XML/Ảnh)
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2.5">
+                    <label class="block font-extrabold text-slate-800">Danh sách Ban Tổ Chức (BTC)</label>
+                    <input type="file" id="file_ds_btc" accept=".xlsx,.xls,.csv" class="w-full text-xs">
+                    <button type="button" onclick="guiDanhSachThamGiaVeAdmin('BTC', 'file_ds_btc')" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">
+                      <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS BTC sang Admin
                     </button>
-                    <div id="container-ds-hoa-don" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
                   </div>
-                  <div class="flex justify-between items-center pt-2 border-t border-sky-200/60 text-xs">
-                    <span class="text-slate-600 font-medium">Tổng thực chi HĐ:</span>
-                    <span id="lbl-tong-tien-hd" class="text-sky-700 font-black text-sm">0 đ</span>
+
+                  <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2.5">
+                    <label class="block font-extrabold text-slate-800">Danh sách Người tham gia</label>
+                    <input type="file" id="file_ds_thamgia" accept=".xlsx,.xls,.csv" class="w-full text-xs">
+                    <button type="button" onclick="guiDanhSachThamGiaVeAdmin('NGUOI_THAM_GIA', 'file_ds_thamgia')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold">
+                      <i class="fa-solid fa-paper-plane mr-1"></i> Gửi DS Người tham gia sang Admin
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- BƯỚC 2: TẠO KẾ HOẠCH (KH) -->
+            <section id="view-ustep-2" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">2. Tạo kế hoạch (KH)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Điền vào biểu mẫu kế hoạch có sẵn, dùng AI định dạng văn phong hoặc xuất file Word.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="aiDinhDangKeHoach()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI định dạng KH
+                  </button>
+                  <button type="button" onclick="xuatKeHoachWord()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> Xuất KH Word
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Số ký hiệu kế hoạch</label>
+                  <input type="text" id="kh_so_ky_hieu" placeholder="VD: 01/KH-ĐTN" class="w-full p-3 rounded-xl input-field font-semibold">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Địa điểm tổ chức</label>
+                  <input type="text" id="kh_dia_diem" placeholder="VD: Giảng đường 3D / Cơ sở..." class="w-full p-3 rounded-xl input-field font-semibold">
+                </div>
+              </div>
+
+              <div class="space-y-3.5 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">I. Mục đích</label>
+                  <textarea id="kh_muc_dich" rows="2" class="w-full p-3 rounded-xl input-field"></textarea>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">II. Yêu cầu</label>
+                  <textarea id="kh_yeu_cau" rows="2" class="w-full p-3 rounded-xl input-field"></textarea>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">III. Nội dung chương trình</label>
+                  <textarea id="kh_noi_dung" rows="3" class="w-full p-3 rounded-xl input-field"></textarea>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">IV. Tiến độ thực hiện</label>
+                  <textarea id="kh_tien_do" rows="2" class="w-full p-3 rounded-xl input-field"></textarea>
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="luuBuoc2(false)" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
+                  Lưu
+                </button>
+                <button type="button" onclick="luuBuoc2(true)" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
+                  Lưu và chuyển
+                </button>
+              </div>
+            </section>
+
+            <!-- BƯỚC 3: DỰ TOÁN KINH PHÍ -->
+            <section id="view-ustep-3" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
+                <div class="font-black uppercase text-sm text-amber-900">
+                  <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa lập Dự toán kinh phí
+                </div>
+                <p>Bước Dự toán chỉ mở cho các hoạt động có chọn nguồn <b>"Kinh phí hoạt động Đoàn - Hội (BGH phê duyệt)"</b> và đã được <b>Admin tích xác nhận BGH phê duyệt</b>.</p>
+              </div>
+
+              <div id="dt-form-wrap" class="space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
+                  <div>
+                    <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Dự toán kinh phí</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Nhập bảng dự toán, AI gợi ý giá và công ty cung cấp, xuất tờ trình theo mẫu.</p>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="themDongUserDuToan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                      + Thêm dòng
+                    </button>
+                    <button type="button" onclick="aiGoiYDuToanChoDongDau()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-robot"></i> AI gợi ý giá &amp; NCC
+                    </button>
+                    <button type="button" onclick="xuatToTrinhDuToanWord()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-download"></i> Xuất Tờ trình Word
+                    </button>
                   </div>
                 </div>
 
-                <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3 flex flex-col justify-between">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-extrabold text-emerald-900 uppercase">
-                        <i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-1"></i> Dự toán đã duyệt
-                      </span>
-                      <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 mục</span>
+                <div id="ai-suggestion-box" class="hidden p-4 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700 space-y-1.5"></div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[760px]">
+                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th class="p-3 w-12 text-center">STT</th>
+                        <th class="p-3">Nội dung chi dự toán</th>
+                        <th class="p-3 w-24 text-center">ĐVT</th>
+                        <th class="p-3 w-24 text-right">SL</th>
+                        <th class="p-3 w-36 text-right">Đơn giá (đ)</th>
+                        <th class="p-3 w-36 text-right">Thành tiền</th>
+                        <th class="p-3 w-10 text-center"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-user-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
+                    <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                      <tr>
+                        <td colspan="5" class="p-3.5 text-right text-slate-600">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
+                        <td class="p-3.5 text-right font-black text-sky-700 text-base" id="user-dt-tong">0 đ</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                  <button type="button" onclick="luuBuoc3(false)" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
+                    Lưu
+                  </button>
+                  <button type="button" onclick="luuBuoc3(true)" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
+                    Lưu và chuyển
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- BƯỚC 4: QUYẾT TOÁN -->
+            <section id="view-ustep-4" class="hidden space-y-5">
+              <div id="qt-lock-banner" class="hidden glass-card rounded-2xl p-6 bg-amber-50/70 border border-amber-300 text-xs text-amber-950 space-y-1.5">
+                <div class="font-black uppercase text-sm text-amber-900">
+                  <i class="fa-solid fa-hourglass-half mr-1.5"></i> Chờ Admin xem và duyệt tờ trình dự toán
+                </div>
+                <p>Bước Quyết toán sẽ mở ngay sau khi Admin hoàn tất kiểm tra/chỉnh sửa tờ trình dự toán của hoạt động này.</p>
+              </div>
+
+              <div id="qt-main-wrap" class="space-y-5">
+                <!-- KHUNG NẠP CHỨNG TỪ QUYẾT TOÁN -->
+                <section class="glass-card rounded-2xl p-6 space-y-4">
+                  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3 flex flex-col justify-between">
+                      <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-sky-900 uppercase">
+                            <i class="fa-solid fa-receipt text-sky-600 mr-1"></i> Hóa đơn điện tử
+                          </span>
+                          <span id="badge-so-hd" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-extrabold">0 HĐ</span>
+                        </div>
+                        <input type="file" id="input-files-hd" multiple accept=".pdf,.xml,.jpg,.jpeg,.png,.webp" class="hidden" onchange="xuLyTaiFileHoaDon(event)">
+                        <button onclick="document.getElementById('input-files-hd').click()" class="w-full bg-sky-600 hover:bg-sky-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold">
+                          <i class="fa-solid fa-plus mr-1"></i> Tải HĐ (.PDF/.XML/Ảnh)
+                        </button>
+                        <div id="container-ds-hoa-don" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                      </div>
+                      <div class="flex justify-between items-center pt-2 border-t border-sky-200/60 text-xs">
+                        <span class="text-slate-600 font-medium">Tổng thực chi HĐ:</span>
+                        <span id="lbl-tong-tien-hd" class="text-sky-700 font-black text-sm">0 đ</span>
+                      </div>
                     </div>
-                    <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-44 overflow-y-auto text-xs"></div>
+
+                    <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3 flex flex-col justify-between">
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-emerald-900 uppercase">
+                            <i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-1"></i> Dự toán đã duyệt
+                          </span>
+                          <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 mục</span>
+                        </div>
+                        <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+                      </div>
+                      <div class="flex justify-between items-center pt-2 border-t border-emerald-200/60 text-xs">
+                        <span class="text-slate-600 font-medium">Tổng dự toán:</span>
+                        <span id="lbl-tong-tien-dt-header" class="text-emerald-700 font-black text-sm">0 đ</span>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100 space-y-3 text-xs">
+                      <div class="font-extrabold text-purple-900 uppercase">
+                        <i class="fa-solid fa-paperclip text-purple-600 mr-1"></i> Minh chứng CK &amp; HĐ vật phẩm
+                      </div>
+                      <div>
+                        <label class="block font-bold text-slate-700 mb-1">Minh chứng chuyển khoản (nếu có)</label>
+                        <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleExtraQtFiles('minhChungCK', event)" class="w-full text-xs">
+                        <div id="list-qt-ck" class="text-[11px] text-slate-600 mt-1 space-y-0.5"></div>
+                      </div>
+                      <div>
+                        <label class="block font-bold text-slate-700 mb-1">Hóa đơn vật phẩm (nếu có)</label>
+                        <input type="file" multiple accept=".pdf,.xml,.jpg,.jpeg,.png" onchange="handleExtraQtFiles('hoaDonVatPham', event)" class="w-full text-xs">
+                        <div id="list-qt-vp" class="text-[11px] text-slate-600 mt-1 space-y-0.5"></div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="flex justify-between items-center pt-2 border-t border-emerald-200/60 text-xs">
-                    <span class="text-slate-600 font-medium">Tổng dự toán:</span>
-                    <span id="lbl-tong-tien-dt-header" class="text-emerald-700 font-black text-sm">0 đ</span>
-                  </div>
+                </section>
+
+                <!-- THANH 4 BIỂU MẪU QUYẾT TOÁN -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 p-2 bg-white rounded-2xl border border-slate-200 text-xs font-bold">
+                  <button onclick="chuyenTab(1)" id="tab-btn-1" class="py-2.5 px-3 rounded-xl bg-sky-600 text-white">1. Biên bản tiếp nhận</button>
+                  <button onclick="chuyenTab(2)" id="tab-btn-2" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">2. Đề nghị chuyển khoản</button>
+                  <button onclick="chuyenTab(3)" id="tab-btn-3" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">3. Bảng kê thanh toán</button>
+                  <button onclick="chuyenTab(4)" id="tab-btn-4" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">4. Bảng quyết toán</button>
                 </div>
 
-                <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100 space-y-3 text-xs">
-                  <div class="font-extrabold text-purple-900 uppercase">
-                    <i class="fa-solid fa-paperclip text-purple-600 mr-1"></i> Minh chứng CK &amp; HĐ vật phẩm
+                <!-- TAB 1: BIÊN BẢN -->
+                <section id="view-step-1" class="glass-card rounded-2xl p-6 space-y-4">
+                  <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-slate-100">
+                    <h4 class="font-extrabold text-xs uppercase text-slate-800">1. Biên bản tiếp nhận hàng hóa</h4>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select id="select-hd-bien-ban" onchange="renderBienBan()" class="p-2 rounded-xl border text-xs font-bold bg-slate-50"></select>
+                      <button onclick="moXemTruoc('BIEN_BAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 text-xs font-bold rounded-xl"><i class="fa-solid fa-eye"></i> Xem trước</button>
+                      <button onclick="taiFileWord('BIEN_BAN')" class="px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-download"></i> Tải Word</button>
+                    </div>
                   </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">Minh chứng chuyển khoản (nếu có)</label>
-                    <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleExtraQtFiles('minhChungCK', event)" class="w-full text-xs">
-                    <div id="list-qt-ck" class="text-[11px] text-slate-600 mt-1 space-y-0.5"></div>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                    <div><label class="block font-bold text-slate-600 mb-1">Căn cứ HĐ số</label><input type="text" id="bb_so_hd" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg border auto-fill-field font-bold"></div>
+                    <div><label class="block font-bold text-slate-600 mb-1">Ngày hóa đơn</label><input type="text" id="bb_ngay_hd" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg border auto-fill-field"></div>
+                    <div><label class="block font-bold text-slate-600 mb-1">Đơn vị bán hàng</label><input type="text" id="bb_don_vi_ban" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg border auto-fill-field font-bold"></div>
+                    <div><label class="block font-bold text-slate-600 mb-1">Trưởng đơn vị ký nhận</label><input type="text" id="bb_truong_don_vi" value="Nguyễn Ngọc Tú" class="w-full p-2.5 rounded-lg input-field font-bold"></div>
+                    <div><label class="block font-bold text-sky-800 mb-1">Bên giao — Họ tên</label><input type="text" id="bb_nguoi_giao" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg input-field font-bold"></div>
+                    <div><label class="block font-bold text-sky-800 mb-1">Bên giao — Chức vụ</label><input type="text" id="bb_chuc_vu_giao" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg input-field"></div>
+                    <div><label class="block font-bold text-emerald-800 mb-1">Bên nhận — Họ tên</label><input type="text" id="bb_nguoi_nhan" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg input-field font-bold"></div>
+                    <div><label class="block font-bold text-emerald-800 mb-1">Bên nhận — Chức vụ</label><input type="text" id="bb_chuc_vu_nhan" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2.5 rounded-lg input-field"></div>
                   </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">Hóa đơn vật phẩm (nếu có)</label>
-                    <input type="file" multiple accept=".pdf,.xml,.jpg,.jpeg,.png" onchange="handleExtraQtFiles('hoaDonVatPham', event)" class="w-full text-xs">
-                    <div id="list-qt-vp" class="text-[11px] text-slate-600 mt-1 space-y-0.5"></div>
+                  <div class="flex justify-end">
+                    <button onclick="apDungNguoiGiaoNhanChoTatCaHD()" class="px-3.5 py-2 bg-white border rounded-xl font-bold text-xs"><i class="fa-solid fa-copy mr-1 text-sky-600"></i> Áp dụng Người giao/nhận cho tất cả HĐ</button>
                   </div>
+                  <table class="w-full text-left text-xs border rounded-xl overflow-hidden">
+                    <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-3 w-12 text-center">STT</th><th class="p-3">Tên vật tư</th><th class="p-3 w-20 text-center">ĐVT</th><th class="p-3 w-20 text-center">SL</th><th class="p-3 w-32 text-right">Đơn giá</th><th class="p-3 w-36 text-right">Thành tiền</th></tr></thead>
+                    <tbody id="tbody-bien-ban" class="divide-y divide-slate-100"></tbody>
+                    <tfoot class="bg-slate-50 font-bold border-t"><tr><td colspan="5" class="p-3 text-right">CỘNG TIỀN:</td><td class="p-3 text-right font-black text-sky-700" id="bb-tong-tien">0 đ</td></tr></tfoot>
+                  </table>
+                </section>
+
+                <!-- TAB 2: GĐN CK -->
+                <section id="view-step-2" class="hidden glass-card rounded-2xl p-6 space-y-4">
+                  <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <h4 class="font-extrabold text-xs uppercase text-slate-800">2. Giấy đề nghị chuyển khoản</h4>
+                    <button onclick="themMoiGiayDeNghiCK()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Thêm Phiếu</button>
+                  </div>
+                  <div id="container-ds-gdn" class="space-y-4"></div>
+                </section>
+
+                <!-- TAB 3: BẢNG KÊ -->
+                <section id="view-step-3" class="hidden glass-card rounded-2xl p-6 space-y-4">
+                  <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <h4 class="font-extrabold text-xs uppercase text-slate-800">3. Bảng kê đề nghị thanh toán</h4>
+                    <button onclick="themMoiBangKe()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Thêm Bảng kê</button>
+                  </div>
+                  <div id="container-ds-bang-ke" class="space-y-4"></div>
+                </section>
+
+                <!-- TAB 4: BẢNG QUYẾT TOÁN -->
+                <section id="view-step-4" class="hidden glass-card rounded-2xl p-6 space-y-4">
+                  <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-slate-100">
+                    <h4 class="font-extrabold text-xs uppercase text-slate-800">4. Bảng quyết toán kinh phí</h4>
+                    <div class="flex gap-2">
+                      <button onclick="themDongDuToanThuCong()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">+ Thêm dòng</button>
+                      <button onclick="moXemTruoc('QUYET_TOAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 text-xs font-bold rounded-xl"><i class="fa-solid fa-eye"></i> Xem trước</button>
+                      <button onclick="taiFileWord('QUYET_TOAN')" class="px-3.5 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-download"></i> Tải Word</button>
+                    </div>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border rounded-xl overflow-hidden min-w-[860px]">
+                      <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-3 w-10 text-center">STT</th><th class="p-3">Nội dung</th><th class="p-3 w-20 text-center">ĐVT</th><th class="p-3 w-16 text-center">SL</th><th class="p-3 w-32 text-right">Đơn giá</th><th class="p-3 w-32 text-right">TT Dự toán</th><th class="p-3 min-w-[190px]">HĐ đối ứng</th><th class="p-3 w-36 text-right">TT Thực tế</th><th class="p-3 w-32 text-right">Chênh lệch</th><th class="p-3 w-10"></th></tr></thead>
+                      <tbody id="tbody-quyet-toan" class="divide-y divide-slate-100"></tbody>
+                      <tfoot class="bg-slate-50 font-bold border-t"><tr><td colspan="5" class="p-3 text-right">TỔNG CỘNG:</td><td class="p-3 text-right font-black" id="qt-tong-dt">0 đ</td><td></td><td class="p-3 text-right font-black text-sky-700" id="qt-tong-tt">0 đ</td><td class="p-3 text-right font-black text-emerald-700" id="qt-tong-cl">0 đ</td><td></td></tr></tfoot>
+                    </table>
+                  </div>
+                </section>
+
+                <div class="flex justify-end gap-2.5 pt-1">
+                  <button type="button" onclick="luuBuoc4(false)" class="px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
+                    Lưu
+                  </button>
+                  <button type="button" onclick="luuBuoc4(true)" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
+                    Lưu và chuyển
+                  </button>
                 </div>
               </div>
             </section>
-
-            <!-- THANH 4 BIỂU MẪU QUYẾT TOÁN -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 text-xs font-bold">
-              <button onclick="chuyenTab(1)" id="tab-btn-1" class="py-2.5 px-3 rounded-xl bg-sky-600 text-white">1. Biên bản tiếp nhận</button>
-              <button onclick="chuyenTab(2)" id="tab-btn-2" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">2. Đề nghị chuyển khoản</button>
-              <button onclick="chuyenTab(3)" id="tab-btn-3" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">3. Bảng kê thanh toán</button>
-              <button onclick="chuyenTab(4)" id="tab-btn-4" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50">4. Bảng quyết toán</button>
-            </div>
-
-            <!-- TAB 1: BIÊN BẢN -->
-            <section id="view-step-1" class="glass-card rounded-2xl p-6 space-y-4">
-              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-slate-100">
-                <h4 class="font-extrabold text-xs uppercase text-slate-800">1. Biên bản tiếp nhận hàng hóa</h4>
-                <div class="flex flex-wrap items-center gap-2">
-                  <select id="select-hd-bien-ban" onchange="renderBienBan()" class="p-2 rounded-xl border text-xs font-bold bg-slate-50"></select>
-                  <button onclick="moXemTruoc('BIEN_BAN')" class="px-3 py-1.5 bg-sky-50 text-sky-700 text-xs font-bold rounded-xl"><i class="fa-solid fa-eye"></i> Xem trước</button>
-                  <button onclick="taiFileWord('BIEN_BAN')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-download"></i> Tải Word</button>
-                </div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-                <div><label class="block font-bold text-slate-600 mb-1">Căn cứ HĐ số</label><input type="text" id="bb_so_hd" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
-                <div><label class="block font-bold text-slate-600 mb-1">Ngày hóa đơn</label><input type="text" id="bb_ngay_hd" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg border auto-fill-field"></div>
-                <div><label class="block font-bold text-slate-600 mb-1">Đơn vị bán hàng</label><input type="text" id="bb_don_vi_ban" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
-                <div><label class="block font-bold text-slate-600 mb-1">Trưởng đơn vị ký nhận</label><input type="text" id="bb_truong_don_vi" value="Nguyễn Ngọc Tú" class="w-full p-2 rounded-lg input-field font-bold"></div>
-                <div><label class="block font-bold text-sky-800 mb-1">Bên giao — Họ tên</label><input type="text" id="bb_nguoi_giao" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg input-field font-bold"></div>
-                <div><label class="block font-bold text-sky-800 mb-1">Bên giao — Chức vụ</label><input type="text" id="bb_chuc_vu_giao" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg input-field"></div>
-                <div><label class="block font-bold text-emerald-800 mb-1">Bên nhận — Họ tên</label><input type="text" id="bb_nguoi_nhan" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg input-field font-bold"></div>
-                <div><label class="block font-bold text-emerald-800 mb-1">Bên nhận — Chức vụ</label><input type="text" id="bb_chuc_vu_nhan" oninput="capNhatThongTinBienBanHienTai()" class="w-full p-2 rounded-lg input-field"></div>
-              </div>
-              <div class="flex justify-end">
-                <button onclick="apDungNguoiGiaoNhanChoTatCaHD()" class="px-3 py-1.5 bg-white border rounded-lg font-bold text-[11px]"><i class="fa-solid fa-copy mr-1 text-sky-600"></i> Áp dụng Người giao/nhận cho tất cả HĐ</button>
-              </div>
-              <table class="w-full text-left text-xs border rounded-xl overflow-hidden">
-                <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-2.5 w-12 text-center">STT</th><th class="p-2.5">Tên vật tư</th><th class="p-2.5 w-20 text-center">ĐVT</th><th class="p-2.5 w-20 text-center">SL</th><th class="p-2.5 w-28 text-right">Đơn giá</th><th class="p-2.5 w-32 text-right">Thành tiền</th></tr></thead>
-                <tbody id="tbody-bien-ban" class="divide-y divide-slate-100"></tbody>
-                <tfoot class="bg-slate-50 font-bold border-t"><tr><td colspan="5" class="p-2.5 text-right">CỘNG TIỀN:</td><td class="p-2.5 text-right font-black text-sky-700" id="bb-tong-tien">0 đ</td></tr></tfoot>
-              </table>
-            </section>
-
-            <!-- TAB 2: GĐN CK -->
-            <section id="view-step-2" class="hidden glass-card rounded-2xl p-6 space-y-4">
-              <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h4 class="font-extrabold text-xs uppercase text-slate-800">2. Giấy đề nghị chuyển khoản</h4>
-                <button onclick="themMoiGiayDeNghiCK()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Thêm Phiếu</button>
-              </div>
-              <div id="container-ds-gdn" class="space-y-4"></div>
-            </section>
-
-            <!-- TAB 3: BẢNG KÊ -->
-            <section id="view-step-3" class="hidden glass-card rounded-2xl p-6 space-y-4">
-              <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h4 class="font-extrabold text-xs uppercase text-slate-800">3. Bảng kê đề nghị thanh toán</h4>
-                <button onclick="themMoiBangKe()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Thêm Bảng kê</button>
-              </div>
-              <div id="container-ds-bang-ke" class="space-y-4"></div>
-            </section>
-
-            <!-- TAB 4: BẢNG QUYẾT TOÁN -->
-            <section id="view-step-4" class="hidden glass-card rounded-2xl p-6 space-y-4">
-              <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-slate-100">
-                <h4 class="font-extrabold text-xs uppercase text-slate-800">4. Bảng quyết toán kinh phí</h4>
-                <div class="flex gap-2">
-                  <button onclick="themDongDuToanThuCong()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">+ Thêm dòng</button>
-                  <button onclick="moXemTruoc('QUYET_TOAN')" class="px-3 py-1.5 bg-sky-50 text-sky-700 text-xs font-bold rounded-xl"><i class="fa-solid fa-eye"></i> Xem trước</button>
-                  <button onclick="taiFileWord('QUYET_TOAN')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-download"></i> Tải Word</button>
-                </div>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border rounded-xl overflow-hidden min-w-[820px]">
-                  <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-2.5 w-10 text-center">STT</th><th class="p-2.5">Nội dung</th><th class="p-2.5 w-20 text-center">ĐVT</th><th class="p-2.5 w-16 text-center">SL</th><th class="p-2.5 w-28 text-right">Đơn giá</th><th class="p-2.5 w-28 text-right">TT Dự toán</th><th class="p-2.5 min-w-[180px]">HĐ đối ứng</th><th class="p-2.5 w-32 text-right">TT Thực tế</th><th class="p-2.5 w-28 text-right">Chênh lệch</th><th class="p-2.5 w-10"></th></tr></thead>
-                  <tbody id="tbody-quyet-toan" class="divide-y divide-slate-100"></tbody>
-                  <tfoot class="bg-slate-50 font-bold border-t"><tr><td colspan="5" class="p-2.5 text-right">TỔNG CỘNG:</td><td class="p-2.5 text-right font-black" id="qt-tong-dt">0 đ</td><td></td><td class="p-2.5 text-right font-black text-sky-700" id="qt-tong-tt">0 đ</td><td class="p-2.5 text-right font-black text-emerald-700" id="qt-tong-cl">0 đ</td><td></td></tr></tfoot>
-                </table>
-              </div>
-            </section>
-
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" onclick="luuBuoc4(false)" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-extrabold">
-                Lưu
-              </button>
-              <button type="button" onclick="luuBuoc4(true)" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-xs">
-                Lưu và chuyển
-              </button>
-            </div>
-          </div>
-        </section>
           </div>
         </div>
       </div>
@@ -600,29 +605,29 @@
     <div id="admin-section" class="hidden space-y-6">
 
       <!-- 3 Ô THỐNG KÊ -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Hoạt động đã làm / đang làm</span>
-          <div id="adm-stat-count" class="text-2xl font-black text-sky-700">0</div>
-          <p id="adm-stat-subcount" class="text-[11px] text-slate-500">0 hoàn tất TT • 0 đang làm</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6 space-y-1.5">
+          <span class="text-xs font-extrabold uppercase text-slate-400">Hoạt động đã làm / đang làm</span>
+          <div id="adm-stat-count" class="text-3xl font-black text-sky-700">0</div>
+          <p id="adm-stat-subcount" class="text-xs text-slate-500">0 hoàn tất TT • 0 đang làm</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Số tiền dự toán theo đăng ký</span>
-          <div id="adm-stat-dutoan" class="text-2xl font-black text-amber-700">0 đ</div>
-          <p class="text-[11px] text-slate-500">Tổng cột Dự toán đầu năm</p>
+        <div class="glass-card rounded-2xl p-6 space-y-1.5">
+          <span class="text-xs font-extrabold uppercase text-slate-400">Số tiền dự toán theo đăng ký</span>
+          <div id="adm-stat-dutoan" class="text-3xl font-black text-amber-700">0 đ</div>
+          <p class="text-xs text-slate-500">Tổng cột Dự toán đầu năm</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Số tiền đã thanh toán</span>
-          <div id="adm-stat-thucte" class="text-2xl font-black text-emerald-700">0 đ</div>
-          <p class="text-[11px] text-slate-500">Tổng cột TT thực tế</p>
+        <div class="glass-card rounded-2xl p-6 space-y-1.5">
+          <span class="text-xs font-extrabold uppercase text-slate-400">Số tiền đã thanh toán</span>
+          <div id="adm-stat-thucte" class="text-3xl font-black text-emerald-700">0 đ</div>
+          <p class="text-xs text-slate-500">Tổng cột TT thực tế</p>
         </div>
       </div>
 
       <!-- BỐ CỤC 2 CỘT ADMIN: DANH MỤC DỌC TRÁI + NỘI DUNG PHẢI -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <aside class="lg:col-span-3 glass-card rounded-2xl p-3 space-y-3 text-xs font-bold lg:sticky lg:top-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-3 xl:col-span-2 glass-card rounded-2xl p-3.5 space-y-3.5 text-xs font-bold lg:sticky lg:top-4">
           <div class="space-y-1.5">
-            <div class="px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Danh mục quản lý</div>
+            <div class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Danh mục quản lý</div>
             <button onclick="switchAdminSubTab('theo-doi')" id="adm-sub-theo-doi" class="w-full px-3.5 py-3 rounded-xl bg-sky-600 text-white transition flex items-center gap-2.5 text-left shadow-sm">
               <i class="fa-solid fa-table-list w-4 text-center"></i>
               <span>Danh sách theo dõi</span>
@@ -637,8 +642,8 @@
             </button>
           </div>
 
-          <div class="pt-3 border-t border-slate-100 space-y-2 px-1">
-            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Chú thích &amp; Xuất file</div>
+          <div class="pt-3 border-t border-slate-100 space-y-2.5 px-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Chú thích &amp; Theo dõi</div>
             <div class="flex flex-col gap-1.5 text-[11px]">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800">
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span> Hồng: Chưa nộp
@@ -647,126 +652,138 @@
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span> Vàng: Đang trình ký
               </span>
             </div>
-            <button onclick="xuatExcelBangTheoDoiAdmin()" class="w-full mt-1 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs">
-              <i class="fa-solid fa-file-excel"></i> Xuất Excel theo dõi
+            <button id="btn-open-tracking-sheet" onclick="dongBoVaMoGoogleSheet()" class="w-full mt-1 px-3 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-table"></i>
+              <span>Mở Google Sheet theo dõi</span>
             </button>
           </div>
         </aside>
 
-        <div class="lg:col-span-9 space-y-5 min-w-0">
+        <div class="lg:col-span-9 xl:col-span-10 space-y-6 min-w-0">
 
-      <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG DẠNG EXCEL -->
-      <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 space-y-3">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[1280px]">
-            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
-              <tr>
-                <th class="p-2.5 w-14 text-center">STT</th>
-                <th class="p-2.5 min-w-[170px]">Đơn vị</th>
-                <th class="p-2.5 min-w-[200px]">Tên hoạt động</th>
-                <th class="p-2.5 min-w-[130px]">Thời gian tổ chức</th>
-                <th class="p-2.5 w-32 text-right">Dự toán đầu năm</th>
-                <th class="p-2.5 w-36 text-right">Dự toán theo tờ trình</th>
-                <th class="p-2.5 w-32 text-right">TT thực tế</th>
-                <th class="p-2.5 w-32 text-right">Chênh lệch</th>
-                <th class="p-2.5 w-20 text-center">KH TC</th>
-                <th class="p-2.5 w-20 text-center">Tờ trình</th>
-                <th class="p-2.5 w-20 text-center">TC xong</th>
-                <th class="p-2.5 w-20 text-center">Nộp TT</th>
-                <th class="p-2.5 min-w-[210px]">Duyệt BGH / Trình ký / Ghi chú</th>
-              </tr>
-              <tr class="bg-white border-b border-slate-200 font-normal">
-                <th class="p-1.5"></th>
-                <th class="p-1.5"><input type="text" id="flt-donvi" oninput="renderAdminTheoDoiTable()" placeholder="Lọc đơn vị..." class="w-full px-2 py-1 border rounded text-[11px]"></th>
-                <th class="p-1.5"><input type="text" id="flt-tenhd" oninput="renderAdminTheoDoiTable()" placeholder="Lọc hoạt động..." class="w-full px-2 py-1 border rounded text-[11px]"></th>
-                <th class="p-1.5"><input type="text" id="flt-thoigian" oninput="renderAdminTheoDoiTable()" placeholder="Lọc thời gian..." class="w-full px-2 py-1 border rounded text-[11px]"></th>
-                <th class="p-1.5"><input type="text" id="flt-dtdn" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1 border rounded text-[11px] text-right"></th>
-                <th class="p-1.5"><input type="text" id="flt-dttr" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1 border rounded text-[11px] text-right"></th>
-                <th class="p-1.5"><input type="text" id="flt-tt" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1 border rounded text-[11px] text-right"></th>
-                <th class="p-1.5"><input type="text" id="flt-cl" oninput="renderAdminTheoDoiTable()" placeholder="Chênh lệch..." class="w-full px-2 py-1 border rounded text-[11px] text-right"></th>
-                <th class="p-1.5">
-                  <select id="flt-kh" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1 border rounded text-[10.5px]">
-                    <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                  </select>
-                </th>
-                <th class="p-1.5">
-                  <select id="flt-tr" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1 border rounded text-[10.5px]">
-                    <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                  </select>
-                </th>
-                <th class="p-1.5">
-                  <select id="flt-tc" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1 border rounded text-[10.5px]">
-                    <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                  </select>
-                </th>
-                <th class="p-1.5">
-                  <select id="flt-ntt" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1 border rounded text-[10.5px]">
-                    <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
-                  </select>
-                </th>
-                <th class="p-1.5"><input type="text" id="flt-ghichu" oninput="renderAdminTheoDoiTable()" placeholder="Lọc ghi chú..." class="w-full px-2 py-1 border rounded text-[11px]"></th>
-              </tr>
-            </thead>
-            <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
-            <tfoot id="tfoot-admin-theodoi" class="bg-slate-100 font-extrabold border-t-2 border-slate-300"></tfoot>
-          </table>
-        </div>
-      </section>
+          <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG -->
+          <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+              <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí</h3>
+              <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật dữ liệu
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[1220px]">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-3 w-12 text-center">STT</th>
+                    <th class="p-3 min-w-[160px]">Đơn vị</th>
+                    <th class="p-3 min-w-[210px]">Tên hoạt động</th>
+                    <th class="p-3 min-w-[130px]">Thời gian tổ chức</th>
+                    <th class="p-3 w-32 text-right">Dự toán đầu năm</th>
+                    <th class="p-3 w-36 text-right">Dự toán theo tờ trình</th>
+                    <th class="p-3 w-32 text-right">TT thực tế</th>
+                    <th class="p-3 w-32 text-right">Chênh lệch</th>
+                    <th class="p-3 w-16 text-center">KH TC</th>
+                    <th class="p-3 w-16 text-center">Tờ trình</th>
+                    <th class="p-3 w-16 text-center">TC xong</th>
+                    <th class="p-3 w-16 text-center">Nộp TT</th>
+                    <th class="p-3 min-w-[220px]">Duyệt BGH / Trình ký / Ghi chú</th>
+                  </tr>
+                  <tr class="bg-white border-b border-slate-200 font-normal">
+                    <th class="p-1.5"></th>
+                    <th class="p-1.5"><input type="text" id="flt-donvi" oninput="renderAdminTheoDoiTable()" placeholder="Lọc đơn vị..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
+                    <th class="p-1.5"><input type="text" id="flt-tenhd" oninput="renderAdminTheoDoiTable()" placeholder="Lọc hoạt động..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
+                    <th class="p-1.5"><input type="text" id="flt-thoigian" oninput="renderAdminTheoDoiTable()" placeholder="Lọc thời gian..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
+                    <th class="p-1.5"><input type="text" id="flt-dtdn" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
+                    <th class="p-1.5"><input type="text" id="flt-dttr" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
+                    <th class="p-1.5"><input type="text" id="flt-tt" oninput="renderAdminTheoDoiTable()" placeholder="Số tiền..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
+                    <th class="p-1.5"><input type="text" id="flt-cl" oninput="renderAdminTheoDoiTable()" placeholder="Chênh lệch..." class="w-full px-2 py-1.5 border rounded text-[11px] text-right"></th>
+                    <th class="p-1.5">
+                      <select id="flt-kh" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
+                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
+                      </select>
+                    </th>
+                    <th class="p-1.5">
+                      <select id="flt-tr" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
+                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
+                      </select>
+                    </th>
+                    <th class="p-1.5">
+                      <select id="flt-tc" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
+                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
+                      </select>
+                    </th>
+                    <th class="p-1.5">
+                      <select id="flt-ntt" onchange="renderAdminTheoDoiTable()" class="w-full px-1 py-1.5 border rounded text-[10.5px]">
+                        <option value="ALL">Tất cả</option><option value="1">✓</option><option value="0">Trống</option>
+                      </select>
+                    </th>
+                    <th class="p-1.5"><input type="text" id="flt-ghichu" oninput="renderAdminTheoDoiTable()" placeholder="Lọc ghi chú..." class="w-full px-2 py-1.5 border rounded text-[11px]"></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tfoot-admin-theodoi" class="bg-slate-100 font-extrabold border-t-2 border-slate-300"></tfoot>
+              </table>
+            </div>
+          </section>
 
-      <!-- 2. ADMIN SỬA DỰ TOÁN -->
-      <section id="adm-view-du-toan" class="hidden glass-card rounded-2xl p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3">
-          <div class="flex-1">
-            <label class="block text-xs font-bold text-slate-600 mb-1">Chọn hoạt động cần duyệt / sửa dự toán:</label>
-            <select id="adm-select-hd-dutoan" onchange="renderAdminDuToanEditor()" class="w-full max-w-xl p-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"></select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="admThemDongDuToan()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">+ Thêm dòng</button>
-            <button onclick="admLuuDuToan(false)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
-            <button onclick="admLuuDuToan(true)" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
-          </div>
-        </div>
+          <!-- 2. ADMIN SỬA DỰ TOÁN -->
+          <section id="adm-view-du-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-3 border-b border-slate-100 pb-4">
+              <div class="flex-1">
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Chọn hoạt động cần duyệt / sửa dự toán:</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="adm-select-hd-dutoan" onchange="renderAdminDuToanEditor()" class="flex-1 min-w-[260px] max-w-2xl p-3 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"></select>
+                  <a id="adm-btn-drive-dutoan" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold items-center gap-1.5">
+                    <i class="fa-brands fa-google-drive text-amber-600"></i> Mở Drive
+                  </a>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="admThemDongDuToan()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">+ Thêm dòng</button>
+                <button onclick="admLuuDuToan(false)" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
+                <button onclick="admLuuDuToan(true)" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
+              </div>
+            </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[720px]">
-            <thead class="bg-slate-50 font-bold border-b">
-              <tr>
-                <th class="p-2.5 w-12 text-center">STT</th>
-                <th class="p-2.5">Nội dung dự toán</th>
-                <th class="p-2.5 w-24 text-center">ĐVT</th>
-                <th class="p-2.5 w-24 text-right">SL</th>
-                <th class="p-2.5 w-32 text-right">Đơn giá</th>
-                <th class="p-2.5 w-32 text-right">Thành tiền</th>
-                <th class="p-2.5 w-10"></th>
-              </tr>
-            </thead>
-            <tbody id="tbody-adm-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
-            <tfoot class="bg-slate-50 font-bold border-t">
-              <tr>
-                <td colspan="5" class="p-3 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
-                <td class="p-3 text-right font-black text-sky-700 text-sm" id="adm-dt-tong">0 đ</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[760px]">
+                <thead class="bg-slate-50 font-bold border-b">
+                  <tr>
+                    <th class="p-3 w-12 text-center">STT</th>
+                    <th class="p-3">Nội dung dự toán</th>
+                    <th class="p-3 w-24 text-center">ĐVT</th>
+                    <th class="p-3 w-24 text-right">SL</th>
+                    <th class="p-3 w-36 text-right">Đơn giá (đ)</th>
+                    <th class="p-3 w-36 text-right">Thành tiền</th>
+                    <th class="p-3 w-10"></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-adm-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
+                <tfoot class="bg-slate-50 font-bold border-t">
+                  <tr>
+                    <td colspan="5" class="p-3.5 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
+                    <td class="p-3.5 text-right font-black text-sky-700 text-base" id="adm-dt-tong">0 đ</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
 
-      <!-- 3. ADMIN QUYẾT TOÁN THEO THƯ MỤC ĐƠN VỊ -->
-      <section id="adm-view-quyet-toan" class="hidden glass-card rounded-2xl p-6 space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
-          <h3 class="font-extrabold text-sm uppercase text-slate-800">Quyết toán theo thư mục đơn vị</h3>
-          <div class="flex gap-2">
-            <button onclick="admLuuQuyetToan(false)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
-            <button onclick="admLuuQuyetToan(true)" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
-          </div>
-        </div>
+          <!-- 3. ADMIN QUYẾT TOÁN THEO THƯ MỤC ĐƠN VỊ -->
+          <section id="adm-view-quyet-toan" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Quyết toán theo thư mục đơn vị</h3>
+              <div class="flex gap-2.5">
+                <button onclick="admLuuQuyetToan(false)" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">Lưu</button>
+                <button onclick="admLuuQuyetToan(true)" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold">Lưu và tải xuống</button>
+              </div>
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
-          <div id="adm-unit-folders" class="md:col-span-4 space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
-          <div id="adm-unit-detail-panel" class="md:col-span-8 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
-        </div>
-      </section>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
+              <div id="adm-unit-folders" class="md:col-span-4 space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+              <div id="adm-unit-detail-panel" class="md:col-span-8 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4"></div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -821,15 +838,15 @@
         </div>
         <div class="bg-white flex flex-col h-full overflow-hidden">
           <div class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
-            <div><label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label><input type="text" id="rv_don_vi_ban" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
-            <div><label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label><input type="text" id="rv_dia_chi" class="w-full p-2 rounded-lg border auto-fill-field"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label><input type="text" id="rv_don_vi_ban" class="w-full p-2.5 rounded-lg border auto-fill-field font-bold"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label><input type="text" id="rv_dia_chi" class="w-full p-2.5 rounded-lg border auto-fill-field"></div>
             <div class="grid grid-cols-2 gap-3">
-              <div><label class="block font-bold text-slate-700 mb-1">Số hóa đơn *</label><input type="text" id="rv_so_hd" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
-              <div><label class="block font-bold text-slate-700 mb-1">Ngày lập *</label><input type="date" id="rv_ngay_hd" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Số hóa đơn *</label><input type="text" id="rv_so_hd" class="w-full p-2.5 rounded-lg border auto-fill-field font-mono font-bold"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Ngày lập *</label><input type="date" id="rv_ngay_hd" class="w-full p-2.5 rounded-lg border auto-fill-field font-bold"></div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <div><label class="block font-bold text-slate-700 mb-1">Số tài khoản</label><input type="text" id="rv_stk" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
-              <div><label class="block font-bold text-slate-700 mb-1">Ngân hàng</label><input type="text" id="rv_ngan_hang" class="w-full p-2 rounded-lg border auto-fill-field"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Số tài khoản</label><input type="text" id="rv_stk" class="w-full p-2.5 rounded-lg border auto-fill-field font-mono font-bold"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Ngân hàng</label><input type="text" id="rv_ngan_hang" class="w-full p-2.5 rounded-lg border auto-fill-field"></div>
             </div>
             <div class="space-y-1.5">
               <div class="flex justify-between items-center">
@@ -837,18 +854,18 @@
                 <button onclick="themDongHangMoiReview()" class="px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg font-bold">+ Thêm dòng</button>
               </div>
               <table class="w-full text-left text-xs border rounded-xl overflow-hidden">
-                <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-2">Tên hàng</th><th class="p-2 w-14 text-center">ĐVT</th><th class="p-2 w-14 text-center">SL</th><th class="p-2 w-24 text-right">Đơn giá</th><th class="p-2 w-24 text-right">Thành tiền</th><th class="p-2 w-8"></th></tr></thead>
+                <thead class="bg-slate-50 font-bold border-b"><tr><th class="p-2">Tên hàng</th><th class="p-2 w-14 text-center">ĐVT</th><th class="p-2 w-14 text-center">SL</th><th class="p-2 w-28 text-right">Đơn giá</th><th class="p-2 w-28 text-right">Thành tiền</th><th class="p-2 w-8"></th></tr></thead>
                 <tbody id="rv_tbody_items" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
-            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex justify-between items-center">
+            <div class="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl flex justify-between items-center">
               <span class="font-bold text-slate-700">TỔNG CỘNG (đ):</span>
-              <input type="number" id="rv_tong_tien" class="w-36 p-1.5 rounded-lg border auto-fill-field text-right font-black text-sky-700 text-sm">
+              <input type="text" inputmode="numeric" id="rv_tong_tien" oninput="formatInputMoneyLive(this)" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" class="w-44 p-2 rounded-lg border auto-fill-field money-input font-black text-sky-700 text-base">
             </div>
           </div>
-          <div class="p-3 border-t bg-slate-50 flex justify-end gap-2">
-            <button onclick="dongModalReviewHD()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold">Hủy</button>
-            <button onclick="xacNhanLuuHoaDonTuReview()" class="px-5 py-2 bg-sky-600 text-white rounded-xl font-bold">Lưu hóa đơn</button>
+          <div class="p-3.5 border-t bg-slate-50 flex justify-end gap-2">
+            <button onclick="dongModalReviewHD()" class="px-4 py-2.5 bg-slate-200 text-slate-700 rounded-xl font-bold">Hủy</button>
+            <button onclick="xacNhanLuuHoaDonTuReview()" class="px-5 py-2.5 bg-sky-600 text-white rounded-xl font-bold">Lưu hóa đơn</button>
           </div>
         </div>
       </div>
@@ -858,6 +875,7 @@
   <script src="./config.js"></script>
   <script>
     const GEMINI_BACKEND_URL = "https://script.google.com/macros/s/AKfycbzyYiPqJr-2_-pN1LZMInJOUhqp6zIiNjl2CCe6qfAVfnyiskXwW9wMWAzEoC9bvsja/exec";
+    const TRACKING_SHEET_URL = "https://docs.google.com/spreadsheets/d/1gw9ElNR6rRSwQRdgLfYRiRkSf7stAsqcBCgHm64b5aY/edit";
     const MAIN_PORTAL_API_URL = (typeof API_URL !== "undefined") ? API_URL : "";
 
     const TEMPLATE_DRIVE_IDS = {
@@ -887,11 +905,47 @@
     let currentReviewItems = [];
     let currentPdfPage = null;
     let currentZoomScale = 1.25;
-    let currentViewMode = "select";
     let pendingReviewQueue = [];
     let editingHoaDonId = null;
     let currentReviewMeta = { fileType: "xml", rawFile: null, previewHtml: "" };
     const invoiceFileCache = {};
+
+    // =========================================================================
+    // HÀM HỖ TRỢ NHẬP SỐ TIỀN CHUẨN KẾ TOÁN (CÓ DẤU CHẤM HÀNG NGHÌN)
+    // =========================================================================
+    function formatMoneyDisplay(num) {
+      const n = Math.round(Number(num) || 0);
+      return n.toLocaleString("vi-VN");
+    }
+
+    function parseMoneyVN(val) {
+      if (typeof val === "number") return Math.round(val);
+      const digits = String(val || "").replace(/[^\d-]/g, "");
+      return Number(digits) || 0;
+    }
+
+    function formatInputMoneyLive(el) {
+      const cursorFromRight = el.value.length - (el.selectionStart || el.value.length);
+      const digits = String(el.value || "").replace(/\D/g, "");
+      const formatted = digits ? Number(digits).toLocaleString("vi-VN") : "";
+      el.value = formatted;
+      const newPos = Math.max(0, formatted.length - cursorFromRight);
+      try { el.setSelectionRange(newPos, newPos); } catch (e) {}
+    }
+
+    function clearZeroOnFocus(el) {
+      if (el.value === "0") {
+        el.value = "";
+      } else {
+        try { el.select(); } catch (e) {}
+      }
+    }
+
+    function restoreZeroOnBlur(el) {
+      if (!String(el.value || "").trim()) {
+        el.value = "0";
+      }
+    }
 
     function taoHoSoRong_(ten) {
       return {
@@ -970,19 +1024,6 @@
         if (p.length === 3) return `${p[2].padStart(2, "0")}/${p[1].padStart(2, "0")}/${p[0]}`;
       }
       return strDate;
-    }
-
-    function dinhDangNgayChuVN(strDate) {
-      if (!strDate) return "";
-      let d = "", m = "", y = "";
-      if (strDate.includes("-")) {
-        const p = strDate.split("T")[0].split("-");
-        if (p.length === 3) { y = p[0]; m = parseInt(p[1], 10); d = parseInt(p[2], 10); }
-      } else if (strDate.includes("/")) {
-        const p = strDate.split("/");
-        if (p.length === 3) { d = parseInt(p[0], 10); m = parseInt(p[1], 10); y = p[2]; }
-      }
-      return (d && m && y) ? `Ngày ${d} tháng ${m} năm ${y}` : strDate;
     }
 
     function formatChucVuGiao(cv) {
@@ -1096,7 +1137,7 @@
         return `
           <div onclick="moHoSoHoatDongUser('${item.maHD}')" class="p-4 rounded-xl bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3 group">
             <div class="min-w-0 space-y-1">
-              <h4 class="font-extrabold text-xs text-slate-800 truncate group-hover:text-sky-600">${item.tenHoatDong}</h4>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 truncate group-hover:text-sky-600">${item.tenHoatDong}</h4>
               <p class="text-[11px] text-slate-500">Thời gian: <b>${item.thoiGianToChuc || "---"}</b> • Đầu năm: <b>${dtDauNam} đ</b></p>
               <p class="text-[11px] text-emerald-700">Thực tế: <b>${ttThucTe} đ</b> ${item.bghPheDuyet ? "• <span class='text-sky-700 font-bold'>Đã duyệt BGH</span>" : ""}</p>
             </div>
@@ -1213,27 +1254,35 @@
       document.getElementById("wrap-ds-muc-drl").classList.toggle("hidden", !isYes);
     }
 
+    function capNhatTongNguonKinhPhiLabel() {
+      const total = (hoSo.nguonKinhPhi || []).reduce((s, r) => s + (Number(r.soTien) || 0), 0);
+      hoSo.duToanDauNam = total;
+      document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${total.toLocaleString("vi-VN")} đ`;
+    }
+
     function renderNguonKinhPhiRows() {
       const box = document.getElementById("container-nguon-kinh-phi");
-      let total = 0;
       box.innerHTML = (hoSo.nguonKinhPhi || []).map((row, idx) => {
-        total += Number(row.soTien) || 0;
         const opts = NGUON_KINH_PHI_OPTIONS.map(o => `<option value="${o}" ${row.loai === o ? "selected" : ""}>${o}</option>`).join("");
         return `
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
-            <select onchange="hoSo.nguonKinhPhi[${idx}].loai = this.value; renderNguonKinhPhiRows();" class="sm:col-span-5 p-2 rounded-lg input-field font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-white p-3 rounded-xl border border-slate-200">
+            <select onchange="hoSo.nguonKinhPhi[${idx}].loai = this.value; renderNguonKinhPhiRows();" class="sm:col-span-5 p-2.5 rounded-lg input-field font-bold">
               ${opts}
             </select>
-            <input type="text" value="${row.ghiChuLoai || ""}" oninput="hoSo.nguonKinhPhi[${idx}].ghiChuLoai = this.value" placeholder="${row.loai === 'Khác' ? 'Nhập tên nguồn kinh phí...' : 'Ghi chú nguồn (nếu có)'}" class="sm:col-span-4 p-2 rounded-lg input-field">
-            <input type="number" value="${row.soTien || 0}" oninput="hoSo.nguonKinhPhi[${idx}].soTien = parseFloat(this.value)||0; renderNguonKinhPhiRows();" placeholder="Số tiền dự kiến" class="sm:col-span-2 p-2 rounded-lg input-field text-right font-bold text-sky-700">
+            <input type="text" value="${row.ghiChuLoai || ""}" oninput="hoSo.nguonKinhPhi[${idx}].ghiChuLoai = this.value" placeholder="${row.loai === 'Khác' ? 'Nhập tên nguồn kinh phí...' : 'Ghi chú nguồn (nếu có)'}" class="sm:col-span-4 p-2.5 rounded-lg input-field">
+            <input type="text" inputmode="numeric" value="${formatMoneyDisplay(row.soTien)}"
+              onfocus="clearZeroOnFocus(this)"
+              onblur="restoreZeroOnBlur(this)"
+              oninput="formatInputMoneyLive(this); hoSo.nguonKinhPhi[${idx}].soTien = parseMoneyVN(this.value); capNhatTongNguonKinhPhiLabel();"
+              placeholder="Số tiền dự kiến"
+              class="sm:col-span-2 p-2.5 rounded-lg input-field money-input font-extrabold text-sky-700 text-sm">
             <div class="sm:col-span-1 text-center">
-              ${hoSo.nguonKinhPhi.length > 1 ? `<button type="button" onclick="hoSo.nguonKinhPhi.splice(${idx},1); renderNguonKinhPhiRows();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>` : ""}
+              ${hoSo.nguonKinhPhi.length > 1 ? `<button type="button" onclick="hoSo.nguonKinhPhi.splice(${idx},1); renderNguonKinhPhiRows();" class="text-slate-400 hover:text-rose-600 p-1.5"><i class="fa-solid fa-trash"></i></button>` : ""}
             </div>
           </div>
         `;
       }).join("");
-      hoSo.duToanDauNam = total;
-      document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${total.toLocaleString("vi-VN")} đ`;
+      capNhatTongNguonKinhPhiLabel();
     }
 
     function themDongNguonKinhPhi() {
@@ -1468,6 +1517,18 @@
       renderUserDuToanRows();
     }
 
+    function capNhatDongUserDuToan(idx) {
+      const it = hoSo.duToanItems[idx];
+      if (!it) return;
+      const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+      it.thanhTienDT = tt;
+      const cell = document.getElementById(`user-dt-tt-${idx}`);
+      if (cell) cell.innerText = `${tt.toLocaleString("vi-VN")} đ`;
+      const total = hoSo.duToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
+      hoSo.duToanToTrinh = total;
+      document.getElementById("user-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+    }
+
     function renderUserDuToanRows() {
       const tbody = document.getElementById("tbody-user-dutoan");
       let total = 0;
@@ -1478,12 +1539,12 @@
         return `
           <tr>
             <td class="p-2.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" placeholder="Tên hạng mục dự toán..." class="w-full p-1.5 rounded border input-field font-semibold text-xs"></td>
-            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-20 p-1.5 rounded border input-field text-center text-xs"></td>
-            <td class="p-2"><input type="number" value="${it.soLuong || 1}" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; renderUserDuToanRows();" class="w-20 p-1.5 rounded border input-field text-right text-xs"></td>
-            <td class="p-2"><input type="number" value="${it.donGia || 0}" oninput="hoSo.duToanItems[${idx}].donGia = parseFloat(this.value)||0; renderUserDuToanRows();" class="w-28 p-1.5 rounded border input-field text-right text-xs"></td>
-            <td class="p-2.5 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
-            <td class="p-2 text-center"><button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderUserDuToanRows();" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></td>
+            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" placeholder="Tên hạng mục dự toán..." class="w-full p-2 rounded-lg border input-field font-semibold text-xs"></td>
+            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-20 p-2 rounded-lg border input-field text-center text-xs"></td>
+            <td class="p-2"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongUserDuToan(${idx});" class="w-20 p-2 rounded-lg border input-field text-right font-bold text-xs"></td>
+            <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongUserDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs"></td>
+            <td id="user-dt-tt-${idx}" class="p-2.5 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
+            <td class="p-2 text-center"><button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderUserDuToanRows();" class="text-slate-400 hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button></td>
           </tr>
         `;
       }).join("");
@@ -1883,7 +1944,7 @@
       document.getElementById("rv_ngay_hd").value = (hdObj.ngayHD || getNgayLapISO()).split("T")[0];
       document.getElementById("rv_stk").value = hdObj.stk || "";
       document.getElementById("rv_ngan_hang").value = hdObj.nganHang || "";
-      document.getElementById("rv_tong_tien").value = Number(hdObj.tongTien) || 0;
+      document.getElementById("rv_tong_tien").value = formatMoneyDisplay(hdObj.tongTien || 0);
 
       currentReviewItems = Array.isArray(hdObj.items) && hdObj.items.length
         ? JSON.parse(JSON.stringify(hdObj.items))
@@ -1943,6 +2004,17 @@
       renderCurrentPdfPage_();
     }
 
+    function capNhatDongReviewItem(idx) {
+      const it = currentReviewItems[idx];
+      if (!it) return;
+      const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+      it.thanhTien = tt;
+      const cell = document.getElementById(`rv-item-tt-${idx}`);
+      if (cell) cell.innerText = tt.toLocaleString("vi-VN");
+      const sum = currentReviewItems.reduce((s, x) => s + (Number(x.thanhTien) || 0), 0);
+      if (sum > 0) document.getElementById("rv_tong_tien").value = formatMoneyDisplay(sum);
+    }
+
     function renderReviewItemsTable() {
       const tbody = document.getElementById("rv_tbody_items");
       let sum = 0;
@@ -1952,16 +2024,16 @@
         sum += tt;
         return `
           <tr>
-            <td class="p-1.5"><input type="text" value="${it.tenHang || ""}" oninput="currentReviewItems[${idx}].tenHang = this.value" class="w-full p-1 border rounded"></td>
-            <td class="p-1.5"><input type="text" value="${it.dvt || "Cái"}" oninput="currentReviewItems[${idx}].dvt = this.value" class="w-12 p-1 border rounded text-center"></td>
-            <td class="p-1.5"><input type="number" value="${it.soLuong || 1}" oninput="currentReviewItems[${idx}].soLuong = parseFloat(this.value)||0; renderReviewItemsTable();" class="w-12 p-1 border rounded text-right"></td>
-            <td class="p-1.5"><input type="number" value="${it.donGia || 0}" oninput="currentReviewItems[${idx}].donGia = parseFloat(this.value)||0; renderReviewItemsTable();" class="w-20 p-1 border rounded text-right"></td>
-            <td class="p-1.5 text-right font-bold">${tt.toLocaleString("vi-VN")}</td>
+            <td class="p-1.5"><input type="text" value="${it.tenHang || ""}" oninput="currentReviewItems[${idx}].tenHang = this.value" class="w-full p-1.5 border rounded"></td>
+            <td class="p-1.5"><input type="text" value="${it.dvt || "Cái"}" oninput="currentReviewItems[${idx}].dvt = this.value" class="w-12 p-1.5 border rounded text-center"></td>
+            <td class="p-1.5"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="currentReviewItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongReviewItem(${idx});" class="w-14 p-1.5 border rounded text-right"></td>
+            <td class="p-1.5"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); currentReviewItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongReviewItem(${idx});" class="w-24 p-1.5 border rounded money-input"></td>
+            <td id="rv-item-tt-${idx}" class="p-1.5 text-right font-bold">${tt.toLocaleString("vi-VN")}</td>
             <td class="p-1.5 text-center"><button type="button" onclick="currentReviewItems.splice(${idx},1); renderReviewItemsTable();" class="text-rose-500">&times;</button></td>
           </tr>
         `;
       }).join("");
-      if (sum > 0) document.getElementById("rv_tong_tien").value = sum;
+      if (sum > 0) document.getElementById("rv_tong_tien").value = formatMoneyDisplay(sum);
     }
 
     function themDongHangMoiReview() {
@@ -1985,7 +2057,7 @@
         stk: document.getElementById("rv_stk").value.trim(),
         nganHang: document.getElementById("rv_ngan_hang").value.trim(),
         items: currentReviewItems.filter(x => x.tenHang || x.thanhTien > 0),
-        tongTien: Number(document.getElementById("rv_tong_tien").value) || 0,
+        tongTien: parseMoneyVN(document.getElementById("rv_tong_tien").value),
         nguoiGiao: "",
         chucVuGiao: "",
         nguoiNhan: "Nguyễn Văn Thiên",
@@ -2074,12 +2146,12 @@
         sum += tt;
         return `
           <tr>
-            <td class="p-2 text-center">${i + 1}</td>
-            <td class="p-2 font-medium">${it.tenHang || ""}</td>
-            <td class="p-2 text-center">${it.dvt || ""}</td>
-            <td class="p-2 text-center">${it.soLuong || 0}</td>
-            <td class="p-2 text-right">${Number(it.donGia || 0).toLocaleString("vi-VN")}</td>
-            <td class="p-2 text-right font-bold">${tt.toLocaleString("vi-VN")}</td>
+            <td class="p-2.5 text-center">${i + 1}</td>
+            <td class="p-2.5 font-medium">${it.tenHang || ""}</td>
+            <td class="p-2.5 text-center">${it.dvt || ""}</td>
+            <td class="p-2.5 text-center">${it.soLuong || 0}</td>
+            <td class="p-2.5 text-right">${Number(it.donGia || 0).toLocaleString("vi-VN")}</td>
+            <td class="p-2.5 text-right font-bold">${tt.toLocaleString("vi-VN")}</td>
           </tr>
         `;
       }).join("");
@@ -2142,24 +2214,24 @@
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
               <b class="text-sky-800 uppercase">Giấy đề nghị chuyển khoản #${idx + 1} (${tongTien.toLocaleString("vi-VN")} đ)</b>
               <div class="flex gap-2">
-                <button type="button" onclick="moXemTruoc('GDN', ${idx})" class="px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem trước</button>
-                <button type="button" onclick="taiFileWord('GDN', ${idx})" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
+                <button type="button" onclick="moXemTruoc('GDN', ${idx})" class="px-3 py-1.5 bg-sky-50 text-sky-700 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem trước</button>
+                <button type="button" onclick="taiFileWord('GDN', ${idx})" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
                 ${hoSo.danhSachGDN.length > 1 ? `<button type="button" onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN();" class="px-2 py-1 text-rose-500 font-bold">&times;</button>` : ""}
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div><label class="block font-bold mb-1">Người đề nghị</label><input type="text" value="${gdn.nguoiDeNghi || ""}" oninput="hoSo.danhSachGDN[${idx}].nguoiDeNghi = this.value" class="w-full p-2 rounded-lg input-field"></div>
-              <div><label class="block font-bold mb-1">Đơn vị thụ hưởng</label><input type="text" value="${gdn.tenThuHuong || ""}" oninput="hoSo.danhSachGDN[${idx}].tenThuHuong = this.value" class="w-full p-2 rounded-lg input-field font-bold"></div>
-              <div><label class="block font-bold mb-1">Số tài khoản &amp; Ngân hàng</label><input type="text" value="${gdn.stk || ""}" oninput="hoSo.danhSachGDN[${idx}].stk = this.value" class="w-full p-2 rounded-lg input-field font-mono"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block font-bold mb-1">Người đề nghị</label><input type="text" value="${gdn.nguoiDeNghi || ""}" oninput="hoSo.danhSachGDN[${idx}].nguoiDeNghi = this.value" class="w-full p-2.5 rounded-lg input-field"></div>
+              <div><label class="block font-bold mb-1">Đơn vị thụ hưởng</label><input type="text" value="${gdn.tenThuHuong || ""}" oninput="hoSo.danhSachGDN[${idx}].tenThuHuong = this.value" class="w-full p-2.5 rounded-lg input-field font-bold"></div>
+              <div><label class="block font-bold mb-1">Số tài khoản &amp; Ngân hàng</label><input type="text" value="${gdn.stk || ""}" oninput="hoSo.danhSachGDN[${idx}].stk = this.value" class="w-full p-2.5 rounded-lg input-field font-mono"></div>
             </div>
-            <div><label class="block font-bold mb-1">Nội dung chuyển khoản</label><input type="text" value="${gdn.noiDungCk || ""}" oninput="hoSo.danhSachGDN[${idx}].noiDungCk = this.value" placeholder="VD: Thanh toán chi phí tổ chức chương trình..." class="w-full p-2 rounded-lg input-field"></div>
+            <div><label class="block font-bold mb-1">Nội dung chuyển khoản</label><input type="text" value="${gdn.noiDungCk || ""}" oninput="hoSo.danhSachGDN[${idx}].noiDungCk = this.value" placeholder="VD: Thanh toán chi phí tổ chức chương trình..." class="w-full p-2.5 rounded-lg input-field"></div>
             <div class="space-y-1">
               <span class="block font-bold text-slate-600">Chọn hóa đơn đính kèm phiếu này:</span>
               <div class="flex flex-wrap gap-2">
                 ${listHD.length ? listHD.map(h => {
                   const chk = (gdn.cacHoaDonDuocChon || []).includes(h.id);
                   return `
-                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border rounded-lg cursor-pointer">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border rounded-lg cursor-pointer">
                       <input type="checkbox" ${chk ? "checked" : ""} onchange="toggleChonHDChoGDN(${idx}, '${h.id}', this.checked)">
                       <span>HĐ ${h.soHD || "?"} (${Number(h.tongTien || 0).toLocaleString("vi-VN")} đ)</span>
                     </label>
@@ -2209,17 +2281,17 @@
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
               <b class="text-emerald-800 uppercase">Bảng kê thanh toán #${idx + 1} (${tongTien.toLocaleString("vi-VN")} đ)</b>
               <div class="flex gap-2">
-                <button type="button" onclick="moXemTruoc('BANG_KE', ${idx})" class="px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem trước</button>
-                <button type="button" onclick="taiFileWord('BANG_KE', ${idx})" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
+                <button type="button" onclick="moXemTruoc('BANG_KE', ${idx})" class="px-3 py-1.5 bg-sky-50 text-sky-700 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem trước</button>
+                <button type="button" onclick="taiFileWord('BANG_KE', ${idx})" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
                 ${hoSo.danhSachBangKe.length > 1 ? `<button type="button" onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-rose-500 font-bold">&times;</button>` : ""}
               </div>
             </div>
-            <div><label class="block font-bold mb-1">Người đề nghị thanh toán</label><input type="text" value="${bk.nguoiDeNghi || ""}" oninput="hoSo.danhSachBangKe[${idx}].nguoiDeNghi = this.value" class="w-full max-w-md p-2 rounded-lg input-field"></div>
+            <div><label class="block font-bold mb-1">Người đề nghị thanh toán</label><input type="text" value="${bk.nguoiDeNghi || ""}" oninput="hoSo.danhSachBangKe[${idx}].nguoiDeNghi = this.value" class="w-full max-w-md p-2.5 rounded-lg input-field"></div>
             <div class="flex flex-wrap gap-2">
               ${listHD.length ? listHD.map(h => {
                 const chk = (bk.cacHoaDonDuocChon || []).includes(h.id);
                 return `
-                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border rounded-lg cursor-pointer">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border rounded-lg cursor-pointer">
                     <input type="checkbox" ${chk ? "checked" : ""} onchange="toggleChonHDChoBangKe(${idx}, '${h.id}', this.checked)">
                     <span>HĐ ${h.soHD || "?"} - ${h.donViBan || "NCC"} (${Number(h.tongTien || 0).toLocaleString("vi-VN")} đ)</span>
                   </label>
@@ -2247,6 +2319,31 @@
       renderBangQuyetToan();
     }
 
+    function capNhatDongBangQuyetToan(idx) {
+      const it = hoSo.duToanItems[idx];
+      if (!it) return;
+      const ttDT = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+      it.thanhTienDT = ttDT;
+      const ttTT = Number(it.thanhTienTT) || 0;
+      const cl = ttDT - ttTT;
+
+      const dtCell = document.getElementById(`qt-row-dt-${idx}`);
+      const clCell = document.getElementById(`qt-row-cl-${idx}`);
+      if (dtCell) dtCell.innerText = ttDT.toLocaleString("vi-VN");
+      if (clCell) {
+        clCell.innerText = cl.toLocaleString("vi-VN");
+        clCell.className = `p-2.5 text-right font-bold ${cl < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+      }
+
+      const sumDT = hoSo.duToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
+      const sumTT = hoSo.duToanItems.reduce((s, x) => s + (Number(x.thanhTienTT) || 0), 0);
+      hoSo.duToanToTrinh = sumDT;
+      if (sumTT > 0) hoSo.thanhToanThucTe = sumTT;
+      document.getElementById("qt-tong-dt").innerText = `${sumDT.toLocaleString("vi-VN")} đ`;
+      document.getElementById("qt-tong-tt").innerText = `${sumTT.toLocaleString("vi-VN")} đ`;
+      document.getElementById("qt-tong-cl").innerText = `${(sumDT - sumTT).toLocaleString("vi-VN")} đ`;
+    }
+
     function renderBangQuyetToan() {
       const tbody = document.getElementById("tbody-quyet-toan");
       const listHD = hoSo.danhSachHoaDon || [];
@@ -2271,14 +2368,14 @@
         return `
           <tr>
             <td class="p-2 text-center font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" class="w-full p-1 border rounded"></td>
-            <td class="p-2"><input type="text" value="${it.dvt || ""}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-16 p-1 border rounded text-center"></td>
-            <td class="p-2"><input type="number" value="${it.soLuong || 0}" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; renderBangQuyetToan();" class="w-14 p-1 border rounded text-right"></td>
-            <td class="p-2"><input type="number" value="${it.donGia || 0}" oninput="hoSo.duToanItems[${idx}].donGia = parseFloat(this.value)||0; renderBangQuyetToan();" class="w-24 p-1 border rounded text-right"></td>
-            <td class="p-2 text-right font-bold">${ttDT.toLocaleString("vi-VN")}</td>
-            <td class="p-2"><select onchange="hoSo.duToanItems[${idx}].hoaDonId = this.value; hoSo.duToanItems[${idx}].thanhTienTTManual = false; renderBangQuyetToan();" class="w-full p-1 border rounded bg-white">${hdOpts}</select></td>
-            <td class="p-2"><input type="number" value="${ttTT}" oninput="hoSo.duToanItems[${idx}].thanhTienTT = parseFloat(this.value)||0; hoSo.duToanItems[${idx}].thanhTienTTManual = true; renderBangQuyetToan();" class="w-28 p-1 border rounded text-right font-bold text-sky-700"></td>
-            <td class="p-2 text-right font-bold ${cl < 0 ? 'text-rose-600' : 'text-emerald-700'}">${cl.toLocaleString("vi-VN")}</td>
+            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" class="w-full p-1.5 border rounded"></td>
+            <td class="p-2"><input type="text" value="${it.dvt || ""}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-16 p-1.5 border rounded text-center"></td>
+            <td class="p-2"><input type="number" step="any" value="${it.soLuong || 0}" onfocus="this.select()" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongBangQuyetToan(${idx});" class="w-16 p-1.5 border rounded text-right"></td>
+            <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongBangQuyetToan(${idx});" class="w-28 p-1.5 border rounded money-input"></td>
+            <td id="qt-row-dt-${idx}" class="p-2.5 text-right font-bold">${ttDT.toLocaleString("vi-VN")}</td>
+            <td class="p-2"><select onchange="hoSo.duToanItems[${idx}].hoaDonId = this.value; hoSo.duToanItems[${idx}].thanhTienTTManual = false; renderBangQuyetToan();" class="w-full p-1.5 border rounded bg-white">${hdOpts}</select></td>
+            <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(ttTT)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].thanhTienTT = parseMoneyVN(this.value); hoSo.duToanItems[${idx}].thanhTienTTManual = true; capNhatDongBangQuyetToan(${idx});" class="w-32 p-1.5 border rounded money-input font-bold text-sky-700"></td>
+            <td id="qt-row-cl-${idx}" class="p-2.5 text-right font-bold ${cl < 0 ? 'text-rose-600' : 'text-emerald-700'}">${cl.toLocaleString("vi-VN")}</td>
             <td class="p-2 text-center"><button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderBangQuyetToan();" class="text-rose-500">&times;</button></td>
           </tr>
         `;
@@ -2527,8 +2624,29 @@
     }
 
     // =========================================================================
-    // KHU VỰC ADMIN: THỐNG KÊ, BẢNG THEO DÕI, DỰ TOÁN & QUYẾT TOÁN
+    // KHU VỰC ADMIN: ĐỒNG BỘ GOOGLE SHEET, THỐNG KÊ, BẢNG, DỰ TOÁN & QUYẾT TOÁN
     // =========================================================================
+    async function dongBoVaMoGoogleSheet() {
+      const btn = document.getElementById("btn-open-tracking-sheet");
+      const oldHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ Sheet...</span>`;
+      }
+      try {
+        const res = await fetch(`${GEMINI_BACKEND_URL}?action=SYNC_AND_OPEN_SHEET&t=${Date.now()}`);
+        const json = await res.json();
+        window.open((json && json.sheetUrl) ? json.sheetUrl : TRACKING_SHEET_URL, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        window.open(TRACKING_SHEET_URL, "_blank", "noopener,noreferrer");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+      }
+    }
+
     function switchAdminSubTab(tabKey) {
       ["theo-doi", "du-toan", "quyet-toan"].forEach(k => {
         document.getElementById(`adm-view-${k}`).classList.add("hidden");
@@ -2601,7 +2719,6 @@
         return true;
       });
 
-      // Gom theo đơn vị để STT dùng chung cho các hoạt động cùng 1 đơn vị
       filtered.sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
 
       if (!filtered.length) {
@@ -2634,7 +2751,6 @@
         const chuaNopDuToan = (!item.chkToTrinh && dtToTrinh === 0);
         const dangTrinhKy = Boolean(item.dangTrinhKy);
 
-        // Quy tắc tô màu đã chốt: vàng = đang trình ký chưa trả lại; hồng = chưa nộp
         let rowBgClass = "bg-white hover:bg-slate-50";
         if (dangTrinhKy) rowBgClass = "bg-amber-100/80 hover:bg-amber-100";
         else if (chuaNopDuToan) rowBgClass = "bg-rose-100/75 hover:bg-rose-100";
@@ -2705,32 +2821,6 @@
       }
     }
 
-    function xuatExcelBangTheoDoiAdmin() {
-      const rows = (danhSachHoatDongKinhPhi || []).map((it, idx) => {
-        const dt = Number(it.duToanToTrinh) || 0;
-        const tt = Number(it.thanhToanThucTe) || 0;
-        return {
-          "STT": idx + 1,
-          "Đơn vị": it.tenDonVi || "",
-          "Tên hoạt động": it.tenHoatDong || "",
-          "Thời gian tổ chức": it.thoiGianToChuc || "",
-          "Dự toán đầu năm": Number(it.duToanDauNam) || 0,
-          "Dự toán theo tờ trình": dt,
-          "TT thực tế": tt,
-          "Chênh lệch": tt > 0 ? (dt - tt) : 0,
-          "KH TC": it.chkKeHoach ? "x" : "",
-          "Tờ trình": it.chkToTrinh ? "x" : "",
-          "TC xong": it.chkToChucXong ? "x" : "",
-          "Nộp TT": it.chkThanhToan ? "x" : "",
-          "Trạng thái / Ghi chú": `${it.dangTrinhKy ? "[Đang trình ký] " : ""}${it.ghiChuAdmin || ""}`
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "TheoDoiHoatDong");
-      XLSX.writeFile(wb, "Bang_Theo_Doi_Hoat_Dong_Kinh_Phi.xlsx");
-    }
-
     // --- ADMIN TAB 2: SỬA & DUYỆT DỰ TOÁN ---
     function renderAdminDuToanSelector() {
       const sel = document.getElementById("adm-select-hd-dutoan");
@@ -2751,12 +2841,37 @@
       return (danhSachHoatDongKinhPhi || []).find(h => h.maHD === maHD) || null;
     }
 
+    function capNhatDongAdminDuToan(idx) {
+      const hd = getAdminActiveDuToanHD_();
+      if (!hd || !hd.duToanItems[idx]) return;
+      const it = hd.duToanItems[idx];
+      const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+      it.thanhTienDT = tt;
+      const cell = document.getElementById(`adm-dt-tt-${idx}`);
+      if (cell) cell.innerText = `${tt.toLocaleString("vi-VN")} đ`;
+      const total = hd.duToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
+      hd.duToanToTrinh = total;
+      document.getElementById("adm-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+    }
+
     function renderAdminDuToanEditor() {
       const hd = getAdminActiveDuToanHD_();
       const tbody = document.getElementById("tbody-adm-dutoan");
+      const driveBtn = document.getElementById("adm-btn-drive-dutoan");
       if (!hd) {
         tbody.innerHTML = "";
+        if (driveBtn) driveBtn.classList.add("hidden");
         return;
+      }
+      if (driveBtn) {
+        if (hd.driveFolderUrl) {
+          driveBtn.href = hd.driveFolderUrl;
+          driveBtn.classList.remove("hidden");
+          driveBtn.classList.add("inline-flex");
+        } else {
+          driveBtn.classList.add("hidden");
+          driveBtn.classList.remove("inline-flex");
+        }
       }
       if (!Array.isArray(hd.duToanItems)) hd.duToanItems = [];
       let total = 0;
@@ -2768,12 +2883,12 @@
         return `
           <tr>
             <td class="p-2 text-center font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].noiDung = this.value" class="w-full p-1.5 border rounded input-field font-semibold"></td>
-            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].dvt = this.value" class="w-20 p-1.5 border rounded input-field text-center"></td>
-            <td class="p-2"><input type="number" value="${it.soLuong || 1}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].soLuong = parseFloat(this.value)||0; renderAdminDuToanEditor();" class="w-20 p-1.5 border rounded input-field text-right"></td>
-            <td class="p-2"><input type="number" value="${it.donGia || 0}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].donGia = parseFloat(this.value)||0; renderAdminDuToanEditor();" class="w-28 p-1.5 border rounded input-field text-right"></td>
-            <td class="p-2 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
-            <td class="p-2 text-center"><button type="button" onclick="getAdminActiveDuToanHD_().duToanItems.splice(${idx},1); renderAdminDuToanEditor();" class="text-rose-500">&times;</button></td>
+            <td class="p-2"><input type="text" value="${it.noiDung || ""}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].noiDung = this.value" class="w-full p-2 border rounded-lg input-field font-semibold"></td>
+            <td class="p-2"><input type="text" value="${it.dvt || "Cái"}" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].dvt = this.value" class="w-20 p-2 border rounded-lg input-field text-center"></td>
+            <td class="p-2"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="getAdminActiveDuToanHD_().duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongAdminDuToan(${idx});" class="w-20 p-2 border rounded-lg input-field text-right font-bold"></td>
+            <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); getAdminActiveDuToanHD_().duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongAdminDuToan(${idx});" class="w-32 p-2 border rounded-lg input-field money-input font-bold"></td>
+            <td id="adm-dt-tt-${idx}" class="p-2 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
+            <td class="p-2 text-center"><button type="button" onclick="getAdminActiveDuToanHD_().duToanItems.splice(${idx},1); renderAdminDuToanEditor();" class="text-rose-500 p-1">&times;</button></td>
           </tr>
         `;
       }).join("");
@@ -2825,6 +2940,11 @@
     }
 
     // --- ADMIN TAB 3: QUYẾT TOÁN THEO THƯ MỤC ĐƠN VỊ ---
+    function chonThuMucDonViAdmin(btnEl) {
+      selectedAdminUnitName = btnEl.getAttribute("data-unit") || "";
+      renderAdminQuyetToanFolders();
+    }
+
     function renderAdminQuyetToanFolders() {
       const folderBox = document.getElementById("adm-unit-folders");
       const panelBox = document.getElementById("adm-unit-detail-panel");
@@ -2851,51 +2971,60 @@
       folderBox.innerHTML = units.map(u => {
         const active = u === selectedAdminUnitName;
         const count = mapByUnit.get(u).length;
+        const safeAttr = u.replace(/"/g, "&quot;");
         return `
-          <button type="button" onclick="selectedAdminUnitName = '${u.replace(/'/g, "\'")}'; renderAdminQuyetToanFolders();"
-            class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${active ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+          <button type="button" data-unit="${safeAttr}" onclick="chonThuMucDonViAdmin(this)"
+            class="w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${active ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
             <span class="font-bold truncate flex items-center gap-2">
               <i class="fa-solid fa-folder${active ? '-open' : ''} ${active ? 'text-white' : 'text-amber-500'}"></i>
               <span class="truncate">${u}</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
           </button>
         `;
       }).join("");
 
       const unitItems = mapByUnit.get(selectedAdminUnitName) || [];
       panelBox.innerHTML = `
-        <div class="border-b border-slate-200 pb-2 flex justify-between items-center">
-          <h4 class="font-extrabold text-slate-800 uppercase">Thư mục: ${selectedAdminUnitName}</h4>
-          <span class="text-[11px] text-slate-500">${unitItems.length} hoạt động</span>
+        <div class="border-b border-slate-200 pb-3 flex justify-between items-center">
+          <h4 class="font-extrabold text-sm text-slate-800 uppercase">Thư mục: ${selectedAdminUnitName}</h4>
+          <span class="text-xs font-semibold text-slate-500">${unitItems.length} hoạt động</span>
         </div>
-        <div class="space-y-3">
+        <div class="space-y-3.5">
           ${unitItems.map(it => {
             const dt = Number(it.duToanToTrinh) || 0;
             const tt = Number(it.thanhToanThucTe) || 0;
             return `
-              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
+              <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 shadow-2xs">
                 <div class="flex flex-wrap justify-between items-center gap-2">
-                  <b class="text-slate-900">${it.tenHoatDong}</b>
+                  <b class="text-slate-900 text-sm">${it.tenHoatDong}</b>
                   <div class="flex items-center gap-2">
-                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10.5px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Drive</a>` : ""}
-                    <span class="text-[11px] text-slate-500">${it.thoiGianToChuc || "---"}</span>
+                    ${it.driveFolderUrl ? `<a href="${it.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i>Drive</a>` : ""}
+                    <span class="text-xs font-medium text-slate-500">${it.thoiGianToChuc || "---"}</span>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label class="block text-[10.5px] font-bold text-slate-500 mb-0.5">Dự toán tờ trình (đ)</label>
-                    <input type="number" value="${dt}" onchange="admCapNhatSoQuyetToan('${it.maHD}', 'duToanToTrinh', parseFloat(this.value)||0)" class="w-full p-1.5 border rounded font-bold text-sky-700">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Dự toán tờ trình (đ)</label>
+                    <input type="text" inputmode="numeric" value="${formatMoneyDisplay(dt)}"
+                      onfocus="clearZeroOnFocus(this)"
+                      onblur="restoreZeroOnBlur(this)"
+                      oninput="formatInputMoneyLive(this); admCapNhatSoQuyetToan('${it.maHD}', 'duToanToTrinh', parseMoneyVN(this.value));"
+                      class="w-full p-2.5 border rounded-xl input-field money-input font-extrabold text-sky-700 text-sm">
                   </div>
                   <div>
-                    <label class="block text-[10.5px] font-bold text-slate-500 mb-0.5">TT thực tế (đ)</label>
-                    <input type="number" value="${tt}" onchange="admCapNhatSoQuyetToan('${it.maHD}', 'thanhToanThucTe', parseFloat(this.value)||0)" class="w-full p-1.5 border rounded font-bold text-emerald-700">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">TT thực tế (đ)</label>
+                    <input type="text" inputmode="numeric" value="${formatMoneyDisplay(tt)}"
+                      onfocus="clearZeroOnFocus(this)"
+                      onblur="restoreZeroOnBlur(this)"
+                      oninput="formatInputMoneyLive(this); admCapNhatSoQuyetToan('${it.maHD}', 'thanhToanThucTe', parseMoneyVN(this.value));"
+                      class="w-full p-2.5 border rounded-xl input-field money-input font-extrabold text-emerald-700 text-sm">
                   </div>
-                  <div class="flex items-end gap-1.5">
-                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'DU_TOAN')" class="flex-1 py-1.5 px-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded font-bold text-[11px]">
+                  <div class="flex items-end gap-2">
+                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'DU_TOAN')" class="flex-1 py-2.5 px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl font-bold text-xs">
                       <i class="fa-solid fa-download mr-1"></i> Dự toán
                     </button>
-                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'QUYET_TOAN')" class="flex-1 py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded font-bold text-[11px]">
+                    <button type="button" onclick="admTaiHoSoQuyetToan('${it.maHD}', 'QUYET_TOAN')" class="flex-1 py-2.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-bold text-xs">
                       <i class="fa-solid fa-download mr-1"></i> Quyết toán
                     </button>
                   </div>
