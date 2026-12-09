@@ -104,6 +104,16 @@
 
 <body class="bg-mesh text-slate-800 min-h-screen flex flex-col justify-between">
 
+    <!-- Lớp chọn Năm làm việc rõ ràng trước khi vào hệ thống -->
+  <div id="yearLayerOverlay" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#fff;border-radius:20px;max-width:520px;width:100%;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,0.18);text-align:center;">
+      <div style="font-size:13px;font-weight:700;color:#0284c7;text-transform:uppercase;letter-spacing:0.5px;">Bước 1 • Chọn năm làm việc</div>
+      <h3 style="margin:6px 0 8px;font-size:20px;color:#0f172a;">Bạn muốn thao tác hồ sơ của năm nào?</h3>
+      <p style="margin:0 0 20px;font-size:13.5px;color:#64748b;">Dữ liệu Sheet, thư mục Drive và hồ sơ quyết toán được phân tách riêng theo từng năm.</p>
+      <div id="yearLayerCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;"></div>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 pt-5 pb-3">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -119,11 +129,14 @@
           <p class="text-xs font-semibold text-sky-600 mt-0.5 flex flex-wrap items-center gap-2">
             <span>Hệ thống quản lý hoạt động – Kế hoạch – Dự toán – Quyết toán kinh phí</span>
             <span id="lbl-role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
-            <select id="select-working-year" onchange="doiNamLamViec(this.value)" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-extrabold cursor-pointer">
+            <select id="select-working-year" onchange="doiNamLamViec(this.value)" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs cursor-pointer">
               <option value="2026">Năm 2026</option>
               <option value="2027">Năm 2027</option>
               <option value="2028">Năm 2028</option>
             </select>
+            <button type="button" onclick="openYearLayer()" class="px-2.5 py-0.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer transition">
+              <i class="fa-solid fa-folder-open mr-1"></i>Đổi năm
+            </button>
           </p>
         </div>
       </div>
@@ -3896,6 +3909,44 @@
         panel.scrollTop = scrollTop - (e.pageY - panel.offsetTop - startY);
       });
     }
+
+    function openYearLayer() {
+      const overlay = document.getElementById("yearLayerOverlay");
+      const container = document.getElementById("yearLayerCards");
+      if (!overlay || !container) return;
+
+      const yearSelect = document.getElementById("select-working-year");
+      const years = yearSelect ? Array.from(yearSelect.options).map(o => o.value) : ["2026", "2027", "2028"];
+
+      container.innerHTML = years.map(y => `
+        <button type="button" onclick="confirmWorkingYear('${y}')"
+          style="padding:18px 14px;border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;"
+          onmouseover="this.style.borderColor='#0284c7';this.style.background='#f0f9ff'"
+          onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+          <span style="font-size:24px;">📁</span>
+          <span style="font-size:16px;font-weight:800;color:#0f172a;">Năm ${y}</span>
+          <span style="font-size:12px;color:#64748b;">Mở dữ liệu ${y}</span>
+        </button>
+      `).join("");
+
+      overlay.style.display = "flex";
+    }
+
+    function confirmWorkingYear(year) {
+      const yearSelect = document.getElementById("select-working-year");
+      if (yearSelect) {
+        yearSelect.value = year;
+      }
+      const overlay = document.getElementById("yearLayerOverlay");
+      if (overlay) overlay.style.display = "none";
+      if (typeof doiNamLamViec === "function") {
+        doiNamLamViec(year);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      openYearLayer();
+    });
   </script>
 </body>
 </html>
