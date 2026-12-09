@@ -114,6 +114,29 @@
     </div>
   </div>
 
+  <!-- Modal QTV Quản lý Mở / Khóa Năm -->
+  <div id="adminYearModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:18px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:18px;font-weight:700;color:#0f172a;">Quản lý Năm làm việc (QTV)</h3>
+        <button type="button" onclick="document.getElementById('adminYearModal').style.display='none'"
+          style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;color:#475569;">&times;</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:13px;color:#64748b;">
+        Chỉ những năm ở trạng thái <strong>Mở (OPEN)</strong> mới hiển thị để Đơn vị trực thuộc chọn và nhập liệu. QTV vẫn truy cập được tất cả các năm.
+      </p>
+      <div id="adminYearList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:240px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="newYearInput" type="number" min="2024" max="2100" placeholder="Nhập năm mới (VD: 2029)"
+          style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;outline:none;">
+        <button type="button" onclick="addNewYearConfig()"
+          style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">
+          + Thêm năm
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 pt-5 pb-3">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -134,8 +157,11 @@
               <option value="2027">Năm 2027</option>
               <option value="2028">Năm 2028</option>
             </select>
-            <button type="button" onclick="openYearLayer()" class="px-2.5 py-0.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer transition">
+            <button type="button" onclick="openYearLayer()" class="px-2.5 py-0.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-semibold transition">
               <i class="fa-solid fa-folder-open mr-1"></i>Đổi năm
+            </button>
+            <button id="btn-admin-year-cfg" type="button" onclick="openAdminYearManager()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
+              <i class="fa-solid fa-sliders mr-1"></i>Mở/Khóa năm
             </button>
           </p>
         </div>
@@ -1253,6 +1279,8 @@
         document.getElementById("admin-section").classList.remove("hidden");
         document.getElementById("user-section").classList.add("hidden");
         document.getElementById("user-workspace-bar").classList.add("hidden");
+        const btnYearCfg = document.getElementById("btn-admin-year-cfg");
+        if (btnYearCfg) btnYearCfg.classList.remove("hidden");
       } else {
         document.getElementById("lbl-role-badge").innerText = "Vai trò: Đơn vị trực thuộc";
         document.getElementById("admin-section").classList.add("hidden");
@@ -1288,8 +1316,9 @@
           const cachedData = JSON.parse(cachedRaw);
           if (cachedData && Array.isArray(cachedData.list)) {
             danhSachHoatDongKinhPhi = cachedData.list;
-            if (cachedData.sheetUrl) currentYearsSheetUrl = cachedData.sheetUrl;
+            if (cachedData.sheetUrl) currentYearSheetUrl = cachedData.sheetUrl;
             if (cachedData.duTruSheetUrl) currentDuTruSheetUrl = cachedData.duTruSheetUrl;
+            if (Array.isArray(cachedData.yearConfigs)) syncYearDropdownAndLayer(cachedData.yearConfigs);
             if (isAdminMode) {
               renderAdminAll();
               if (!document.getElementById("adm-view-ho-so-qtv").classList.contains("hidden")) {
@@ -1315,15 +1344,17 @@
         const data = await res.json();
         if (data && data.success && Array.isArray(data.list)) {
           danhSachHoatDongKinhPhi = data.list;
-          if (data.sheetUrl) currentYearsSheetUrl = data.sheetUrl;
+          if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
           if (data.duTruSheetUrl) currentDuTruSheetUrl = data.duTruSheetUrl;
+          if (Array.isArray(data.yearConfigs)) syncYearDropdownAndLayer(data.yearConfigs);
 
           // Cất bản mới nhất vào ngăn nhớ tạm cho lần mở sau
           try {
             sessionStorage.setItem(cacheKey, JSON.stringify({
               list: data.list,
               sheetUrl: data.sheetUrl || "",
-              duTruSheetUrl: data.duTruSheetUrl || ""
+              duTruSheetUrl: data.duTruSheetUrl || "",
+              yearConfigs: data.yearConfigs || systemYearConfigs
             }));
           } catch (e) {}
 
@@ -3947,24 +3978,64 @@
       });
     }
 
+    let systemYearConfigs = JSON.parse(localStorage.getItem("UMP_YEAR_CONFIGS") || '[{"year":"2026","status":"OPEN"},{"year":"2027","status":"OPEN"},{"year":"2028","status":"OPEN"}]');
+
+    function getVisibleYearConfigs_() {
+      return isAdminMode
+        ? systemYearConfigs
+        : systemYearConfigs.filter(c => String(c.status).toUpperCase() === "OPEN");
+    }
+
+    function syncYearDropdownAndLayer(configs) {
+      if (Array.isArray(configs) && configs.length) {
+        systemYearConfigs = configs;
+        localStorage.setItem("UMP_YEAR_CONFIGS", JSON.stringify(configs));
+      }
+
+      const visible = getVisibleYearConfigs_();
+      const yearSelect = document.getElementById("select-working-year");
+      if (yearSelect && visible.length) {
+        yearSelect.innerHTML = visible.map(c => {
+          const isLocked = String(c.status).toUpperCase() !== "OPEN";
+          return `<option value="${c.year}">Năm ${c.year}${isLocked ? " (Đã khóa)" : ""}</option>`;
+        }).join("");
+
+        if (!visible.some(c => String(c.year) === String(workingYear))) {
+          workingYear = Number(visible[0].year);
+        }
+        yearSelect.value = String(workingYear);
+      }
+
+      const overlay = document.getElementById("yearLayerOverlay");
+      if (overlay && overlay.style.display === "flex") {
+        openYearLayer();
+      }
+    }
+
     function openYearLayer() {
       const overlay = document.getElementById("yearLayerOverlay");
       const container = document.getElementById("yearLayerCards");
       if (!overlay || !container) return;
 
-      const yearSelect = document.getElementById("select-working-year");
-      const years = yearSelect ? Array.from(yearSelect.options).map(o => o.value) : ["2026", "2027", "2028"];
+      const visible = getVisibleYearConfigs_();
+      container.innerHTML = visible.map(c => {
+        const y = String(c.year);
+        const isLocked = String(c.status).toUpperCase() !== "OPEN";
+        const badgeHtml = isLocked
+          ? `<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:#fee2e2;color:#b91c1c;font-weight:700;">Đã khóa (Chỉ QTV)</span>`
+          : `<span style="font-size:12px;color:#64748b;">Mở dữ liệu ${y}</span>`;
 
-      container.innerHTML = years.map(y => `
-        <button type="button" onclick="confirmWorkingYear('${y}')"
-          style="padding:18px 14px;border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;"
-          onmouseover="this.style.borderColor='#0284c7';this.style.background='#f0f9ff'"
-          onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
-          <span style="font-size:24px;">📁</span>
-          <span style="font-size:16px;font-weight:800;color:#0f172a;">Năm ${y}</span>
-          <span style="font-size:12px;color:#64748b;">Mở dữ liệu ${y}</span>
-        </button>
-      `).join("");
+        return `
+          <button type="button" onclick="confirmWorkingYear('${y}')"
+            style="padding:18px 14px;border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;"
+            onmouseover="this.style.borderColor='#0284c7';this.style.background='#f0f9ff'"
+            onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+            <span style="font-size:24px;">📁</span>
+            <span style="font-size:16px;font-weight:800;color:#0f172a;">Năm ${y}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }).join("");
 
       overlay.style.display = "flex";
     }
@@ -3974,21 +4045,97 @@
       workingYear = Number(chosenYear);
 
       const yearSelect = document.getElementById("select-working-year");
-      if (yearSelect) {
-        yearSelect.value = chosenYear;
-      }
+      if (yearSelect) yearSelect.value = chosenYear;
+
+      const lblYear = document.getElementById("lbl-table-year");
+      if (lblYear) lblYear.innerText = chosenYear;
 
       const overlay = document.getElementById("yearLayerOverlay");
       if (overlay) overlay.style.display = "none";
 
       if (window.__preloadedYear === chosenYear && window.__preloadPromise) {
+        window.__preloadedYear = null;
         return;
       }
+      doiNamLamViec(chosenYear);
+    }
 
-      if (typeof doiNamLamViec === "function") {
-        doiNamLamViec(chosenYear);
-      } else {
-        taiDuLieuHoatDongKinhPhi();
+    function openAdminYearManager() {
+      renderAdminYearList();
+      document.getElementById("adminYearModal").style.display = "flex";
+    }
+
+    function renderAdminYearList() {
+      const container = document.getElementById("adminYearList");
+      if (!container) return;
+
+      container.innerHTML = systemYearConfigs.map((item, idx) => {
+        const isOpen = String(item.status).toUpperCase() === "OPEN";
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">
+            <div>
+              <span style="font-weight:700;color:#0f172a;font-size:14px;">Năm ${item.year}</span>
+              <span style="margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;background:${isOpen ? '#dcfce7' : '#fee2e2'};color:${isOpen ? '#166534' : '#991b1b'};">
+                ${isOpen ? 'Đang mở' : 'Đã khóa'}
+              </span>
+            </div>
+            <button type="button" onclick="toggleYearStatus(${idx})"
+              style="padding:5px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;background:${isOpen ? '#f43f5e' : '#10b981'};color:#fff;">
+              ${isOpen ? 'Khóa năm' : 'Mở khóa'}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleYearStatus(index) {
+      const updated = systemYearConfigs.map((c, i) => {
+        if (i !== index) return c;
+        return {
+          year: String(c.year),
+          status: String(c.status).toUpperCase() === "OPEN" ? "LOCKED" : "OPEN"
+        };
+      });
+      await saveYearConfigsToBackend(updated);
+    }
+
+    async function addNewYearConfig() {
+      const input = document.getElementById("newYearInput");
+      const y = String(input.value || "").trim();
+      if (!y || Number(y) < 2024 || Number(y) > 2100) {
+        return Swal.fire("Năm không hợp lệ", "Vui lòng nhập năm từ 2024 đến 2100.", "warning");
+      }
+      if (systemYearConfigs.some(c => String(c.year) === y)) {
+        return Swal.fire("Đã tồn tại", `Năm ${y} đã có trong danh sách.`, "info");
+      }
+      const updated = [...systemYearConfigs, { year: y, status: "OPEN" }]
+        .sort((a, b) => Number(a.year) - Number(b.year));
+      input.value = "";
+      await saveYearConfigsToBackend(updated);
+    }
+
+    async function saveYearConfigsToBackend(configs) {
+      syncYearDropdownAndLayer(configs);
+      renderAdminYearList();
+
+      try {
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SAVE_YEAR_CONFIGS",
+            configs: configs
+          })
+        });
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.yearConfigs)) {
+          syncYearDropdownAndLayer(data.yearConfigs);
+          renderAdminYearList();
+          Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã đồng bộ cấu hình năm!", showConfirmButton: false, timer: 1500 });
+        }
+      } catch (err) {
+        console.error("Lỗi lưu cấu hình năm:", err);
+        Swal.fire("Lỗi đồng bộ", "Chưa lưu được cấu hình năm lên máy chủ: " + err.message, "error");
       }
     }
   </script>
