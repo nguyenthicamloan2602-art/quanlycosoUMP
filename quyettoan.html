@@ -1277,8 +1277,33 @@
 
     async function taiDuLieuHoatDongKinhPhi() {
       if (!GEMINI_BACKEND_URL || GEMINI_BACKEND_URL.includes("DAN_LINK_")) return;
+      const u = currentSessionUser || {};
+      const roleKey = isAdminMode ? "ADMIN" : ("USER_" + (u.username || u.tenDonVi || u.hoTen || "GUEST"));
+      const cacheKey = "UMP_ACT_CACHE_" + String(workingYear) + "_" + roleKey;
+
+      // 1. Lấy dữ liệu từ ngăn nhớ tạm trình duyệt để hiển thị ngay lập tức
+      const cachedRaw = sessionStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        try {
+          const cachedData = JSON.parse(cachedRaw);
+          if (cachedData && Array.isArray(cachedData.list)) {
+            danhSachHoatDongKinhPhi = cachedData.list;
+            if (cachedData.sheetUrl) currentYearsSheetUrl = cachedData.sheetUrl;
+            if (cachedData.duTruSheetUrl) currentDuTruSheetUrl = cachedData.duTruSheetUrl;
+            if (isAdminMode) {
+              renderAdminAll();
+              if (!document.getElementById("adm-view-ho-so-qtv").classList.contains("hidden")) {
+                renderUserActivityCards();
+              }
+            } else {
+              renderUserActivityCards();
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Gọi server lấy dữ liệu mới nhất cập nhật ngầm đè lên
       try {
-        const u = currentSessionUser || {};
         const qs = new URLSearchParams({
           action: "GET_ALL_HOAT_DONG_KINH_PHI",
           year: workingYear,
@@ -1290,8 +1315,18 @@
         const data = await res.json();
         if (data && data.success && Array.isArray(data.list)) {
           danhSachHoatDongKinhPhi = data.list;
-          if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
+          if (data.sheetUrl) currentYearsSheetUrl = data.sheetUrl;
           if (data.duTruSheetUrl) currentDuTruSheetUrl = data.duTruSheetUrl;
+
+          // Cất bản mới nhất vào ngăn nhớ tạm cho lần mở sau
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({
+              list: data.list,
+              sheetUrl: data.sheetUrl || "",
+              duTruSheetUrl: data.duTruSheetUrl || ""
+            }));
+          } catch (e) {}
+
           if (isAdminMode) {
             renderAdminAll();
             if (!document.getElementById("adm-view-ho-so-qtv").classList.contains("hidden")) {
