@@ -2163,7 +2163,15 @@
       document.getElementById("btn-xem-truoc-dt").classList.toggle("hidden", locked);
 
       if (!Array.isArray(hoSo.duToanItems) || !hoSo.duToanItems.length) {
-        hoSo.duToanItems = [{ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 }];
+        const tongTuSheet = Number(hoSo.duToanToTrinh || 0);
+        hoSo.duToanItems = [{
+          noiDung: tongTuSheet > 0 ? "Kinh phí tổ chức theo tờ trình" : "",
+          nhaCungCap: "",
+          dvt: "Gói",
+          soLuong: 1,
+          donGia: tongTuSheet,
+          thanhTienDT: tongTuSheet
+        }];
       }
       renderUserDuToanRows();
     }
@@ -2789,7 +2797,15 @@
       }
       admEditingDuToanItems = JSON.parse(JSON.stringify(item.duToanItems || []));
       if (!admEditingDuToanItems.length) {
-        admEditingDuToanItems.push({ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: Number(item.duToanToTrinh || 0), thanhTienDT: Number(item.duToanToTrinh || 0) });
+        const tongTuSheet = Number(item.duToanToTrinh || 0);
+        admEditingDuToanItems.push({
+          noiDung: tongTuSheet > 0 ? "Kinh phí tổ chức theo tờ trình" : "",
+          nhaCungCap: "",
+          dvt: "Gói",
+          soLuong: 1,
+          donGia: tongTuSheet,
+          thanhTienDT: tongTuSheet
+        });
       }
       renderAdmDuToanRows();
     }
