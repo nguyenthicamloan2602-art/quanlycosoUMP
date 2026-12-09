@@ -1260,18 +1260,18 @@
       }
 
       const selYear = document.getElementById("select-working-year");
-      if (selYear) {
-        if (!Array.from(selYear.options).some(o => Number(o.value) === workingYear)) {
-          const opt = document.createElement("option");
-          opt.value = workingYear;
-          opt.textContent = `Năm ${workingYear}`;
-          selYear.prepend(opt);
+        if (selYear) {
+          if (!Array.from(selYear.options).some(o => Number(o.value) === workingYear)) {
+            const opt = document.createElement("option");
+            opt.value = workingYear;
+            opt.textContent = `Năm ${workingYear}`;
+            selYear.prepend(opt);
+          }
+          selYear.value = String(workingYear);
         }
-        selYear.value = String(workingYear);
-      }
 
-      taiDuLieuHoatDongKinhPhi();
-    });
+        openYearLayer();
+      });
 
     async function taiDuLieuHoatDongKinhPhi() {
       if (!GEMINI_BACKEND_URL || GEMINI_BACKEND_URL.includes("DAN_LINK_")) return;
@@ -3933,14 +3933,18 @@
     }
 
     function confirmWorkingYear(year) {
+      workingYear = Number(year);
       const yearSelect = document.getElementById("select-working-year");
       if (yearSelect) {
-        yearSelect.value = year;
+        yearSelect.value = String(year);
       }
       const overlay = document.getElementById("yearLayerOverlay");
       if (overlay) overlay.style.display = "none";
+
       if (typeof doiNamLamViec === "function") {
-        doiNamLamViec(year);
+        doiNamLamViec(String(year));
+      } else {
+        taiDuLieuHoatDongKinhPhi();
       }
     }
 
