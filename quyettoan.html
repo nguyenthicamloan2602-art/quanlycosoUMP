@@ -1271,6 +1271,8 @@
         }
 
         openYearLayer();
+        window.__preloadedYear = String(workingYear);
+        window.__preloadPromise = taiDuLieuHoatDongKinhPhi();
       });
 
     async function taiDuLieuHoatDongKinhPhi() {
@@ -3933,24 +3935,27 @@
     }
 
     function confirmWorkingYear(year) {
-      workingYear = Number(year);
+      const chosenYear = String(year);
+      workingYear = Number(chosenYear);
+
       const yearSelect = document.getElementById("select-working-year");
       if (yearSelect) {
-        yearSelect.value = String(year);
+        yearSelect.value = chosenYear;
       }
+
       const overlay = document.getElementById("yearLayerOverlay");
       if (overlay) overlay.style.display = "none";
 
+      if (window.__preloadedYear === chosenYear && window.__preloadPromise) {
+        return;
+      }
+
       if (typeof doiNamLamViec === "function") {
-        doiNamLamViec(String(year));
+        doiNamLamViec(chosenYear);
       } else {
         taiDuLieuHoatDongKinhPhi();
       }
     }
-
-    window.addEventListener("DOMContentLoaded", function() {
-      openYearLayer();
-    });
   </script>
 </body>
 </html>
