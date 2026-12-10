@@ -1532,12 +1532,13 @@
       btn.disabled = true;
       btn.innerText = "Đang ghi nhận...";
 
+      const u = currentUser || JSON.parse(sessionStorage.getItem("ump_user") || "{}");
       const payload = {
         action: "DANG_KY_VAT_PHAM",
         data: {
-          tenDonVi: currentUser.tenDonVi || currentUser.hoTen || "",
-          username: currentUser.username || "",
-          email: currentUser.email || "",
+          tenDonVi: u.tenDonVi || u.hoTen || "",
+          username: u.username || "",
+          email: u.email || "",
           tenChuongTrinh: document.getElementById("vp_chuongtrinh").value.trim(),
           nguoiDaiDien: document.getElementById("vp_nguoi_dai_dien").value.trim(),
           lop: document.getElementById("vp_lop").value.trim(),
@@ -1547,6 +1548,7 @@
           danhSachVatPham: selectedItems
         }
       };
+
 
 
       await sendRequest(payload, () => {
