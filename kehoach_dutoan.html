@@ -1636,13 +1636,17 @@
         Swal.close();
         if (!json.success) throw new Error(json.message || "Không thể tải tệp lên.");
 
+        if (json.record) {
+          Object.assign(hoSo, json.record);
+        }
         hoSo.uploadedKeHoachFileName = file.name;
         hoSo.chkKeHoach = true;
         hoSo.keHoachLocked = true;
         hoSo.dangTrinhKy = true;
-        await taiDuLieuHoatDongKinhPhi();
+
         renderStep2Form();
         renderStatusBadgesUser();
+        taiDuLieuHoatDongKinhPhi();
         Swal.fire("Hoàn tất", "Đã lưu tệp Kế hoạch vào hồ sơ chương trình!", "success");
       } catch (e) {
         Swal.close();
