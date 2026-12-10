@@ -152,7 +152,7 @@
               <p class="text-xs text-slate-500 mt-0.5">Quy trình: Thông tin chung &rarr; Kế hoạch tổ chức &rarr; Tờ trình Dự toán &rarr; Danh sách tham gia.</p>
             </div>
           </div>
-          <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+          <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
             <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật danh sách
           </button>
         </div>
@@ -259,7 +259,7 @@
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Đối tượng tham gia</label>
-                    <input type="text" id="hd_doi_tuong_tham_gia" placeholder="VD: Sinh viên UMP" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
+                    <input type="text" id="hd_doi_tuong_tham_gia" placeholder="VD: Sinh viên Đại học Y Dược TPHCM" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
                   </div>
                   <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Số lượng dự kiến</label>
@@ -566,7 +566,7 @@
                   <option value="CHUA_NOP">Chưa nộp tờ trình</option>
                   <option value="DA_QT">Đã nộp quyết toán</option>
                 </select>
-                <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap">
+                <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
                   <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
                 </button>
               </div>
@@ -666,7 +666,7 @@
                 <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Kiểm tra &amp; Đối soát hồ sơ Quyết toán của đơn vị</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Mở trực tiếp hồ sơ trên phân hệ Quyết toán để xem chứng từ gốc hoặc xác nhận hoàn tất.</p>
               </div>
-              <button onclick="taiDuLieuHoatDongKinhPhi()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+              <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật dữ liệu
               </button>
             </div>
@@ -961,8 +961,18 @@
       taiDuLieuHoatDongKinhPhi();
     });
 
-    async function taiDuLieuHoatDongKinhPhi() {
+    async function taiDuLieuHoatDongKinhPhi(btnEl = null) {
       if (!GEMINI_BACKEND_URL || GEMINI_BACKEND_URL.includes("DAN_LINK_")) return;
+
+      const isManualClick = Boolean(btnEl);
+      let oldBtnHtml = "";
+      if (btnEl) {
+        oldBtnHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.classList.add("opacity-75", "cursor-wait");
+        btnEl.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin mr-1"></i> Đang cập nhật...`;
+      }
+
       const u = currentSessionUser || {};
       const roleKey = isAdminMode ? "ADMIN" : ("USER_" + (u.username || u.tenDonVi || u.hoTen || "GUEST"));
       const cacheKey = "UMP_ACT_CACHE_" + String(workingYear) + "_" + roleKey;
@@ -1017,9 +1027,29 @@
           } else {
             renderUserActivityCards();
           }
+
+          if (isManualClick) {
+            Swal.fire({
+              toast: true,
+              position: "top-end",
+              icon: "success",
+              title: `Đã cập nhật (${data.list.length} hoạt động)`,
+              showConfirmButton: false,
+              timer: 1500
+            });
+          }
         }
       } catch (err) {
         console.warn("Lỗi tải danh sách hoạt động kinh phí:", err);
+        if (isManualClick) {
+          Swal.fire({ toast: true, position: "top-end", icon: "error", title: "Không thể kết nối máy chủ!", showConfirmButton: false, timer: 2000 });
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove("opacity-75", "cursor-wait");
+          btnEl.innerHTML = oldBtnHtml;
+        }
       }
     }
 
