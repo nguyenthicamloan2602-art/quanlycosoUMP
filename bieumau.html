@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>HỆ THỐNG QUẢN LÝ HOẠT ĐỘNG CLB - ĐỘI - NHÓM - TRUNG TÂM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif !important; }
+    body { background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 45%, #eef2ff 100%); }
+    .tab-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+  <div class="flex-grow flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md py-3.5 px-6 flex justify-between items-center shrink-0">
+      <div>
+        <h1 class="font-extrabold text-sm md:text-base leading-tight uppercase">HỆ THỐNG QUẢN LÝ HOẠT ĐỘNG CLB - ĐỘI - NHÓM - TRUNG TÂM</h1>
+        <p class="text-xs text-sky-100 uppercase font-medium">ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH</p>
+      </div>
+      <div id="userInfoHeader" class="flex items-center space-x-3">
+        <span id="userFullName" class="font-semibold text-white bg-sky-700/60 px-3 py-1.5 rounded-xl border border-sky-400 text-xs shadow-sm">👋 Sinh viên Y Dược</span>
+        <button onclick="goBackToPortal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-sm">&larr; Quay lại Trang chủ</button>
+      </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-6 flex items-center justify-center">
+      <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-xl p-6 md:p-8 space-y-6 border border-sky-100">
+        
+        <!-- CARD THÔNG TIN SINH VIÊN -->
+        <div class="bg-sky-50/80 rounded-2xl p-5 border border-sky-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h3 id="svName" class="text-xl font-extrabold text-sky-900">Đang tải tên...</h3>
+            <p id="svMeta" class="text-sm text-sky-700 mt-0.5 font-medium">MSSV: -- • Lớp: -- • Trường/Khoa: --</p>
+          </div>
+        </div>
+
+        <!-- BỘ CHUYỂN TAB ĐỘC LẬP -->
+        <div class="grid grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl border border-slate-200">
+          <button id="tabMemBtn" onclick="selectTab('thanhvien')" class="tab-btn active py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2">
+            <span>📜</span> 1. XÁC NHẬN THÀNH VIÊN
+          </button>
+          <button id="tabActBtn" onclick="selectTab('hoatdong')" class="tab-btn py-3 px-4 rounded-xl font-bold text-xs md:text-sm bg-white text-slate-600 border border-slate-200 hover:bg-sky-50 transition flex items-center justify-center gap-2">
+            <span>📋</span> 2. XÁC NHẬN HOẠT ĐỘNG
+          </button>
+        </div>
+
+        <!-- KHUNG 1: XÁC NHẬN THÀNH VIÊN -->
+        <div id="sectionMember" class="space-y-4">
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase">Chọn đơn vị & giai đoạn công tác:</label>
+              <p class="text-[11px] text-slate-500">Dữ liệu được trích xuất theo hồ sơ thành viên của bạn</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">1. Đơn vị/CLB:</label>
+                <select id="memClubSelect" onchange="onClubChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-sky-900 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">-- Chọn đơn vị --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">2. Năm học:</label>
+                <select id="memYearSelect" onchange="onYearChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-sky-900 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">-- Chọn năm học --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">3. Học kỳ:</label>
+                <select id="memSemesterSelect" onchange="renderMemberDetail()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-sky-900 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">-- Chọn học kỳ --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="memDetailCard" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3" style="display: none;">
+            <div class="font-extrabold text-xs uppercase text-slate-500 tracking-wider">Thông tin xác nhận thành viên</div>
+            <div id="memDetailContent" class="text-xs"></div>
+            <button id="btnMemSubmit" onclick="generateCertificate('thanhvien')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+              🖼️ TẢI ẢNH GIẤY XÁC NHẬN THÀNH VIÊN
+            </button>
+          </div>
+        </div>
+
+        <!-- KHUNG 2: XÁC NHẬN HOẠT ĐỘNG (CHỌN HỌC KỲ & GOM NHÓM ĐƠN VỊ) -->
+        <div id="sectionActivity" class="space-y-6" style="display: none;">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            
+            <!-- CỘT TRÁI -->
+            <div class="md:col-span-7 space-y-4">
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                <label class="block text-xs font-bold text-slate-700 uppercase">Chọn Học kỳ cần xác nhận hoạt động CLB:</label>
+                <select id="actSemesterSelect" onchange="loadActivitiesBySemester()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-sky-900 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="">⏳ Đang nạp danh sách học kỳ...</option>
+                </select>
+              </div>
+
+              <div id="pendingBanner" class="hidden bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-amber-900 text-xs font-medium">
+                ⏳ Bạn đang có <b>1 hồ sơ xác nhận hoạt động CLB</b> chờ Ban Thư ký duyệt. Hệ thống tạm khóa gửi đơn mới cho đến khi đơn hiện tại được xử lý xong.
+              </div>
+
+              <div id="groupedActivitiesContainer" class="space-y-4 max-h-[420px] overflow-y-auto pr-1"></div>
+
+              <div id="submitBarCard" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3" style="display: none;">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-600 font-medium">Đã chọn: <b id="selectedSummaryText" class="text-sky-700">0 hoạt động (0 đơn vị)</b></span>
+                  <button type="button" onclick="toggleAllAvailableActivities()" class="text-[11px] font-bold text-sky-700 hover:underline">
+                    ☑️ Chọn / Bỏ chọn tất cả
+                  </button>
+                </div>
+                <button id="btnActSubmit" onclick="generateCertificate('hoatdong')" class="w-full bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+                  📤 GỬI YÊU CẦU XÁC NHẬN TỔNG HỢP
+                </button>
+              </div>
+            </div>
+
+            <!-- CỘT PHẢI: LỊCH SỬ CẤP GIẤY -->
+            <div class="md:col-span-5 space-y-3 border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-6 border-slate-200">
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-slate-800 text-sm uppercase tracking-wide">Lịch sử cấp giấy</h4>
+                <button onclick="loadHistory()" class="text-[11px] text-sky-600 hover:underline font-bold">🔄 Làm mới</button>
+              </div>
+              <div id="historyContainer" class="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+                <p class="text-xs text-slate-400 italic text-center py-4">Chưa có yêu cầu nào.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="statusToast" class="text-xs font-semibold text-center min-h-[18px]"></div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="portalFooter" class="w-full max-w-6xl mx-auto px-6 py-6 text-slate-500 text-[11.5px] mt-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left border-b border-sky-200/60 pb-3 mb-3">
+      <div>
+        <div class="text-[11px] font-extrabold uppercase text-sky-700 mb-1">HỆ THỐNG QUẢN LÝ HOẠT ĐỘNG</div>
+        <div class="text-slate-600 font-medium leading-relaxed">ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TPHCM</div>
+      </div>
+      <div>
+        <div class="text-[11px] font-extrabold uppercase text-sky-700 mb-1">📍 ĐỊA CHỈ</div>
+        <div class="text-slate-600 font-medium leading-relaxed space-y-0.5">
+          <div>• 540 Ngô Gia Tự, Phường An Đông, TP. HCM</div>
+          <div>• 217 Hồng Bàng, Phường Chợ Lớn, TP. HCM</div>
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] font-extrabold uppercase text-sky-700 mb-1">📧 LIÊN HỆ</div>
+        <div class="text-slate-600 font-medium leading-relaxed space-y-0.5">
+          <div>• Đoàn - Hội: <a href="mailto:vpdhump@gmail.com" class="text-sky-600 font-bold hover:underline">vpdhump@gmail.com</a></div>
+          <div>• Fanpage: <a href="https://www.facebook.com/tuoitreyduochcm" target="_blank" class="text-sky-600 font-bold hover:underline">Tuổi trẻ Y Dược</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center space-y-1">
+      <div class="font-bold text-slate-700 text-xs">© 2026 VĂN PHÒNG ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH</div>
+      <div class="italic text-[10.5px] text-slate-400">The website was developed by NTCL team</div>
+    </div>
+  </footer>
+
+  <script>
+    const CLB_API_URL = "https://script.google.com/macros/s/AKfycbyKmQtgAZqLeMjnPwVhwrwA1llukHzEydenmcllEHmjcaAWT3VrG6omEiyxxpPauGEC/exec";
+    var currentUser = null;
+    var myMembershipList = [];
+    var flatAvailableActivities = [];
+    var hasPendingClubRequest = false;
+    var currentTab = 'thanhvien';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('token');
+      
+      let mssv = token ? atob(token) : urlParams.get('mssv');
+      let name = urlParams.get('name') || urlParams.get('hoTen');
+      let lop = urlParams.get('lop');
+      let khoa = urlParams.get('khoa') || urlParams.get('truongKhoa') || urlParams.get('tuongKhoa');
+
+      const savedStudent = sessionStorage.getItem('loggedStudent');
+      if (savedStudent) {
+        try {
+          const parsed = JSON.parse(savedStudent);
+          if (!mssv) mssv = parsed.mssv || parsed.MSSV;
+          if (!name) name = parsed.hoTen || parsed.ten;
+          if (!lop) lop = parsed.lop;
+          if (!khoa || khoa === "undefined" || khoa.trim() === "") {
+            khoa = parsed.truongKhoa || parsed.khoa || parsed.tuongKhoa;
+          }
+        } catch(e) {}
+      }
+
+      if (mssv) {
+        currentUser = {
+          mssv: mssv.toString().trim(),
+          hoTen: name ? decodeURIComponent(name).trim() : "Sinh viên Y Dược",
+          lop: lop ? decodeURIComponent(lop).trim() : "--",
+          tuongKhoa: (khoa && khoa !== "undefined" && khoa.trim() !== "") ? decodeURIComponent(khoa).trim() : "Đại học Y Dược TP.HCM"
+        };
+
+        document.getElementById('svName').textContent = currentUser.hoTen;
+        document.getElementById('svMeta').textContent = "MSSV: " + currentUser.mssv + " • Lớp: " + currentUser.lop + " • Trường/Khoa: " + currentUser.tuongKhoa;
+        document.getElementById('userFullName').textContent = "👋 " + currentUser.hoTen;
+
+        initData();
+      } else {
+        alert("Không tìm thấy thông tin đăng nhập!");
+        goBackToPortal();
+      }
+    });
+
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById('statusToast');
+      if (toast) {
+        toast.textContent = msg;
+        if (type === "error") toast.className = "text-xs font-semibold text-center text-rose-600 mt-2";
+        else if (type === "success") toast.className = "text-xs font-semibold text-center text-emerald-600 mt-2";
+        else toast.className = "text-xs font-semibold text-center text-sky-600 mt-2";
+      }
+    }
+
+    async function initData() {
+      const memSelect = document.getElementById('memClubSelect');
+      if (memSelect) memSelect.innerHTML = '<option value="">⏳ Đang nạp dữ liệu...</option>';
+
+      try {
+        const resMy = await fetch(CLB_API_URL, { 
+          method: "POST", 
+          body: JSON.stringify({ action: "getMyClubs", mssv: currentUser.mssv }) 
+        }).then(r => r.json());
+
+        if (resMy && resMy.success) {
+          myMembershipList = resMy.myClubs || [];
+        }
+      } catch (err) {
+        console.error("Lỗi kết nối getMyClubs:", err);
+      }
+      populateMemberClubs();
+
+      // Nạp danh sách các tab Học kỳ
+      try {
+        const resSem = await fetch(CLB_API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getClbSemesters" })
+        }).then(r => r.json());
+
+        const semSelect = document.getElementById('actSemesterSelect');
+        if (resSem && resSem.success && resSem.semesters && resSem.semesters.length > 0) {
+          semSelect.innerHTML = '<option value="">-- Chọn học kỳ cần tra cứu --</option>';
+          resSem.semesters.forEach(hk => {
+            semSelect.innerHTML += `<option value="${hk}">Học kỳ ${hk}</option>`;
+          });
+          // Tự động chọn học kỳ mới nhất đầu tiên và tải dữ liệu
+          semSelect.selectedIndex = 1;
+          loadActivitiesBySemester();
+        } else {
+          semSelect.innerHTML = '<option value="">(Chưa có dữ liệu học kỳ nào)</option>';
+        }
+      } catch (err) {
+        document.getElementById('actSemesterSelect').innerHTML = '<option value="">❌ Lỗi tải danh sách học kỳ</option>';
+      }
+    }
+
+    function selectTab(tabName) {
+      currentTab = tabName;
+      const memBtn = document.getElementById('tabMemBtn');
+      const actBtn = document.getElementById('tabActBtn');
+      const secMem = document.getElementById('sectionMember');
+      const secAct = document.getElementById('sectionActivity');
+
+      if (tabName === 'thanhvien') {
+        memBtn.className = "tab-btn active py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2";
+        actBtn.className = "tab-btn py-3 px-4 rounded-xl font-bold text-xs md:text-sm bg-white text-slate-600 border border-slate-200 hover:bg-sky-50 transition flex items-center justify-center gap-2";
+        secMem.style.display = "block";
+        secAct.style.display = "none";
+      } else {
+        actBtn.className = "tab-btn active py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2";
+        memBtn.className = "tab-btn py-3 px-4 rounded-xl font-bold text-xs md:text-sm bg-white text-slate-600 border border-slate-200 hover:bg-sky-50 transition flex items-center justify-center gap-2";
+        secMem.style.display = "none";
+        secAct.style.display = "block";
+        loadHistory();
+      }
+      showToast("");
+    }
+
+    function populateMemberClubs() {
+      const clubSelect = document.getElementById('memClubSelect');
+      const yearSelect = document.getElementById('memYearSelect');
+      const semSelect = document.getElementById('memSemesterSelect');
+      const card = document.getElementById('memDetailCard');
+
+      if (!clubSelect) return;
+      clubSelect.innerHTML = '<option value="">-- Chọn đơn vị --</option>';
+      yearSelect.innerHTML = '<option value="">-- Chọn năm học --</option>';
+      semSelect.innerHTML = '<option value="">-- Chọn học kỳ --</option>';
+      if (card) card.style.display = 'none';
+
+      if (myMembershipList && myMembershipList.length > 0) {
+        const uniqueClubs = [...new Set(myMembershipList.map(m => m.tenClb))];
+        uniqueClubs.forEach(club => {
+          clubSelect.innerHTML += `<option value="${club}">${club}</option>`;
+        });
+        clubSelect.selectedIndex = 1;
+        onClubChange();
+      } else {
+        clubSelect.innerHTML = '<option value="">(Không có dữ liệu thành viên)</option>';
+        yearSelect.innerHTML = '<option value="">-- Trống --</option>';
+        semSelect.innerHTML = '<option value="">-- Trống --</option>';
+      }
+    }
+
+    function onClubChange() {
+      const club = document.getElementById('memClubSelect').value;
+      const yearSelect = document.getElementById('memYearSelect');
+      const semSelect = document.getElementById('memSemesterSelect');
+      const card = document.getElementById('memDetailCard');
+
+      yearSelect.innerHTML = '<option value="">-- Chọn năm học --</option>';
+      semSelect.innerHTML = '<option value="">-- Chọn học kỳ --</option>';
+      if (card) card.style.display = 'none';
+      if (!club) return;
+
+      const uniqueYears = [...new Set(myMembershipList.filter(m => m.tenClb === club && m.namHoc).map(m => m.namHoc))];
+      uniqueYears.forEach(year => {
+        yearSelect.innerHTML += `<option value="${year}">Năm học ${year}</option>`;
+      });
+
+      if (uniqueYears.length > 0) {
+        yearSelect.selectedIndex = 1;
+        onYearChange();
+      }
+    }
+
+    function onYearChange() {
+      const club = document.getElementById('memClubSelect').value;
+      const year = document.getElementById('memYearSelect').value;
+      const semSelect = document.getElementById('memSemesterSelect');
+      const card = document.getElementById('memDetailCard');
+
+      semSelect.innerHTML = '<option value="">-- Chọn học kỳ --</option>';
+      if (card) card.style.display = 'none';
+      if (!club || !year) return;
+
+      const uniqueSems = [...new Set(myMembershipList.filter(m => m.tenClb === club && m.namHoc === year && m.hocKi).map(m => m.hocKi))];
+      uniqueSems.forEach(sem => {
+        semSelect.innerHTML += `<option value="${sem}">Học kỳ ${sem}</option>`;
+      });
+
+      if (uniqueSems.length > 0) {
+        semSelect.selectedIndex = 1;
+        renderMemberDetail();
+      }
+    }
+
+    function renderMemberDetail() {
+      const club = document.getElementById('memClubSelect').value;
+      const year = document.getElementById('memYearSelect').value;
+      const sem = document.getElementById('memSemesterSelect').value;
+      const card = document.getElementById('memDetailCard');
+      const content = document.getElementById('memDetailContent');
+
+      if (!club || !year || !sem) {
+        if (card) card.style.display = 'none';
+        return;
+      }
+
+      const mem = myMembershipList.find(m => m.tenClb === club && m.namHoc === year && String(m.hocKi) === String(sem));
+      if (mem && card && content) {
+        content.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-900 space-y-1">
+            <div class="font-extrabold text-sm flex items-center gap-1.5">✅ ĐÃ XÁC MINH DỮ LIỆU THÀNH VIÊN</div>
+            <div class="text-[12px] pt-1">• Đơn vị công tác: <b>${mem.tenClb}</b></div>
+            <div class="text-[12px]">• Chức vụ / Vai trò: <b>${mem.chucVu}</b></div>
+            <div class="text-[12px]">• Thời gian: <b>Học kỳ ${mem.hocKi}</b> — <b>Năm học ${mem.namHoc}</b></div>
+            <div class="text-[12px]">• Mức độ hoàn thành: ${mem.xepLoai || 'Hoàn thành tốt nhiệm vụ'}</b></div>
+            </div>
+        `;
+        card.style.display = 'block';
+      }
+    }
+
+    // Tải hoạt động CLB theo Học kỳ & gom nhóm theo cột Donvi
+    function loadActivitiesBySemester() {
+      const hk = document.getElementById('actSemesterSelect').value;
+      const container = document.getElementById('groupedActivitiesContainer');
+      const submitCard = document.getElementById('submitBarCard');
+      const pendingBanner = document.getElementById('pendingBanner');
+
+      if (!hk) {
+        container.innerHTML = '';
+        submitCard.style.display = 'none';
+        return;
+      }
+
+      container.innerHTML = `<p class="text-sky-600 font-medium py-8 text-center text-xs">⏳ Đang tải hoạt động CLB học kỳ ${hk}...</p>`;
+      submitCard.style.display = 'none';
+
+      fetch(CLB_API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getClbActivitiesBySemester", mssv: currentUser.mssv, hocKy: hk })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success && res.units && res.units.length > 0) {
+          hasPendingClubRequest = !!res.hasPendingRequest;
+          flatAvailableActivities = [];
+
+          if (hasPendingClubRequest) pendingBanner.classList.remove('hidden');
+          else pendingBanner.classList.add('hidden');
+
+          let html = '';
+          res.units.forEach((unit, uIdx) => {
+            const unlockedCount = unit.activities.filter(a => !a.locked).length;
+            html += `
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                <div class="bg-slate-100/90 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center gap-2">
+                  <div class="font-extrabold text-xs text-sky-900 flex items-center gap-1.5">
+                    <span>🏛️</span> <span>${unit.tenClb}</span>
+                    <span class="text-[10px] font-semibold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">${unit.activities.length} HĐ</span>
+                  </div>
+                  ${(!hasPendingClubRequest && unlockedCount > 0) ? `
+                    <button type="button" onclick="toggleUnitActivities(${uIdx})" class="text-[11px] font-bold text-sky-700 hover:underline">
+                      Chọn tất cả đơn vị này
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="p-3 space-y-2">
+            `;
+
+            unit.activities.forEach(a => {
+              const globalIdx = flatAvailableActivities.length;
+              flatAvailableActivities.push(a);
+              const isDisabled = a.locked || hasPendingClubRequest;
+
+              html += `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition ${isDisabled ? 'bg-slate-50/80 border-slate-200 opacity-75 cursor-not-allowed' : 'bg-slate-50 border-slate-200 cursor-pointer hover:bg-sky-50'}">
+                  <input type="checkbox" value="${globalIdx}" data-unit="${uIdx}" onchange="updateSelectedCounter()" ${isDisabled ? 'disabled' : ''} class="clb-act-check mt-0.5 rounded text-sky-600 focus:ring-sky-500">
+                  <div class="text-xs flex-grow">
+                    <div class="font-bold text-slate-800">${a.ten}</div>
+                    <div class="text-slate-500 text-[11px] mt-0.5">Ngày: ${a.ngay} • Vai trò: ${a.vaiTro} • ĐRL: ${a.drl}</div>
+                    ${a.locked ? `<div class="text-[10.5px] font-bold text-amber-700 mt-1">🔒 ${a.lockReason}</div>` : ''}
+                  </div>
+                </label>
+              `;
+            });
+
+            html += `</div></div>`;
+          });
+
+          container.innerHTML = html;
+          submitCard.style.display = 'block';
+          updateSelectedCounter();
+        } else {
+          flatAvailableActivities = [];
+          container.innerHTML = `<div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-slate-600 font-medium text-xs text-center">📭 Bạn chưa có dữ liệu tham gia hoạt động CLB trong học kỳ <b>${hk}</b>.</div>`;
+        }
+      })
+      .catch(err => {
+        container.innerHTML = `<div class="bg-rose-50 border border-rose-200 p-4 rounded-2xl text-rose-800 font-medium text-xs text-center">❌ Lỗi tải dữ liệu hoạt động CLB!</div>`;
+      });
+    }
+
+    function toggleUnitActivities(uIdx) {
+      if (hasPendingClubRequest) return;
+      const checks = Array.from(document.querySelectorAll(`.clb-act-check[data-unit="${uIdx}"]:not(:disabled)`));
+      if (checks.length === 0) return;
+      const allChecked = checks.every(c => c.checked);
+      checks.forEach(c => { c.checked = !allChecked; });
+      updateSelectedCounter();
+    }
+
+    function toggleAllAvailableActivities() {
+      if (hasPendingClubRequest) return;
+      const checks = Array.from(document.querySelectorAll('.clb-act-check:not(:disabled)'));
+      if (checks.length === 0) return;
+      const allChecked = checks.every(c => c.checked);
+      checks.forEach(c => { c.checked = !allChecked; });
+      updateSelectedCounter();
+    }
+
+    function updateSelectedCounter() {
+      const checkedBoxes = Array.from(document.querySelectorAll('.clb-act-check:checked'));
+      const chosenActs = checkedBoxes.map(c => flatAvailableActivities[parseInt(c.value, 10)]);
+      const uniqueUnits = [...new Set(chosenActs.map(a => a.tenClb))];
+
+      const summaryEl = document.getElementById('selectedSummaryText');
+      const btnSubmit = document.getElementById('btnActSubmit');
+
+      if (summaryEl) {
+        summaryEl.textContent = `${chosenActs.length} hoạt động (${uniqueUnits.length} đơn vị)`;
+      }
+      if (btnSubmit) {
+        btnSubmit.disabled = (chosenActs.length === 0 || hasPendingClubRequest);
+      }
+    }
+
+    function generateCertificate(type) {
+      let payload = {
+        action: "submitClubRequest",
+        mssv: currentUser.mssv,
+        hoTen: currentUser.hoTen,
+        lop: currentUser.lop,
+        tuongKhoa: currentUser.tuongKhoa,
+        loaiBieuMau: type
+      };
+
+      const btn = type === 'thanhvien' ? document.getElementById('btnMemSubmit') : document.getElementById('btnActSubmit');
+
+      if (type === 'thanhvien') {
+        const clb = document.getElementById('memClubSelect').value;
+        const year = document.getElementById('memYearSelect').value;
+        const sem = document.getElementById('memSemesterSelect').value;
+
+        const mem = myMembershipList.find(m => m.tenClb === clb && m.namHoc === year && String(m.hocKi) === String(sem));
+        if (!mem) { 
+          showToast("❌ Vui lòng chọn đầy đủ Đơn vị, Năm học và Học kỳ!", "error"); 
+          return; 
+        }
+        payload.tenClb = mem.tenClb;
+        payload.chucVu = mem.chucVu;
+        payload.hocKi = mem.hocKi;
+        payload.namHoc = mem.namHoc;
+        payload.xepLoai = mem.xepLoai || "tốt nhiệm vụ";
+      } else {
+        if (hasPendingClubRequest) {
+          showToast("⚠️ Bạn đang có 1 hồ sơ chờ duyệt, vui lòng đợi hoàn tất!", "error");
+          return;
+        }
+        const checked = Array.from(document.querySelectorAll('.clb-act-check:checked')).map(c => flatAvailableActivities[parseInt(c.value, 10)]);
+        if (checked.length === 0) {
+          showToast("⚠️ Vui lòng chọn ít nhất 1 hoạt động!", "error");
+          return;
+        }
+        payload.selectedActs = checked;
+      }
+
+      if (btn) btn.disabled = true;
+      showToast("⏳ Hệ thống đang xử lý, vui lòng chờ...", "info");
+
+      fetch(CLB_API_URL, { method: "POST", body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(res => {
+        if (btn) btn.disabled = false;
+        
+        if (res.success) {
+          if (res.downloadUrl) {
+            showToast("🎉 Đã tạo giấy xác nhận thành công!", "success");
+            window.open(res.downloadUrl, '_blank');
+          } else {
+            showToast("🎉 " + (res.message || "Đã gửi yêu cầu đến Ban Thư ký thành công!"), "success");
+            loadActivitiesBySemester();
+            loadHistory();
+          }
+        } else {
+          showToast("❌ " + (res.error || "Có lỗi xảy ra trong quá trình xử lý!"), "error");
+        }
+      })
+      .catch(err => {
+        if (btn) btn.disabled = false;
+        showToast("❌ Lỗi kết nối máy chủ!", "error");
+      });
+    }
+
+    function parseVnDateClient(str) {
+      if (!str) return null;
+      const parts = str.trim().split(" ");
+      let dPart = "", tPart = "00:00:00";
+      for (let p of parts) {
+        if (p.includes("/")) dPart = p;
+        if (p.includes(":")) tPart = p;
+      }
+      if (!dPart) return null;
+      const d = dPart.split("/");
+      if (d.length !== 3) return null;
+      const t = tPart.split(":");
+      return new Date(parseInt(d[2], 10), parseInt(d[1], 10) - 1, parseInt(d[0], 10), parseInt(t[0] || 0, 10), parseInt(t[1] || 0, 10), parseInt(t[2] || 0, 10));
+    }
+
+    function loadHistory() {
+      const container = document.getElementById('historyContainer');
+      if (!container) return;
+
+      container.innerHTML = '<p class="text-xs text-sky-600 font-medium py-4 text-center">⏳ Đang tải lịch sử...</p>';
+
+      fetch(CLB_API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getHistory", mssv: currentUser.mssv })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success && res.history && res.history.length > 0) {
+          const actHistory = res.history.filter(item => item.loaiBieuMau === 'hoatdong');
+
+          if (actHistory.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Chưa có yêu cầu hoạt động nào.</p>';
+            return;
+          }
+
+          const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+          const nowMs = Date.now();
+          container.innerHTML = '';
+
+          actHistory.forEach(item => {
+            const isDone = item.trangThai.includes("Hoàn thành") || item.trangThai.includes("Đã duyệt");
+            const isReject = item.trangThai.includes("Từ chối");
+
+            let isExpired = false;
+            let expiryText = "";
+            if (isDone) {
+              const dt = parseVnDateClient(item.thoiGian);
+              if (dt) {
+                const expDate = new Date(dt.getTime() + SIXTY_DAYS_MS);
+                const expStr = expDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                if (nowMs >= expDate.getTime()) {
+                  isExpired = true;
+                  expiryText = `Hết hiệu lực từ ${expStr}`;
+                } else {
+                  expiryText = `Có hiệu lực đến ${expStr} (60 ngày)`;
+                }
+              }
+            }
+            
+            let badge = "bg-amber-100 text-amber-800 border-amber-200";
+            let statusLabel = item.trangThai;
+            if (isExpired) {
+              badge = "bg-slate-200 text-slate-600 border-slate-300";
+              statusLabel = "Hết hiệu lực";
+            } else if (isDone) {
+              badge = "bg-emerald-100 text-emerald-800 border-emerald-200";
+            } else if (isReject) {
+              badge = "bg-rose-100 text-rose-800 border-rose-200";
+            }
+
+            container.innerHTML += `
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-xs space-y-2 shadow-sm ${isExpired ? 'opacity-75' : ''}">
+                <div class="flex justify-between items-start gap-2">
+                  <span class="font-extrabold text-sky-900 leading-snug">${item.tenClb}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${badge}">${statusLabel}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">🕒 ${item.thoiGian}</div>
+                ${expiryText ? `<div class="text-[11px] font-semibold ${isExpired ? 'text-slate-500' : 'text-emerald-700'}">⏳ ${expiryText}</div>` : ''}
+                ${(isReject && item.lyDoTuChoi) ? `<div class="text-rose-600 bg-rose-50 p-2 rounded-lg text-[11px]">❌ ${item.lyDoTuChoi}</div>` : ''}
+                ${(isDone && !isExpired && item.downloadUrl) ? `
+                  <div class="pt-1 text-right">
+                    <a href="${item.downloadUrl}" target="_blank" class="inline-block bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shadow-sm hover:bg-emerald-700">
+                      📄 Tải Giấy xác nhận (PDF)
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          });
+        } else {
+          container.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Chưa có yêu cầu hoạt động nào.</p>';
+        }
+      })
+      .catch(err => {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Chưa có yêu cầu hoạt động nào.</p>';
+      });
+    }
+
+    function goBackToPortal() {
+      window.location.href = "/";
+    }
+  </script>
+</body>
+</html>
