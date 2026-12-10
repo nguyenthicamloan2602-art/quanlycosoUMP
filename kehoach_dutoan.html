@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -136,7 +137,7 @@
   <main class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-3 space-y-6 flex-1">
 
     <!-- ===================================================================== -->
-    <!-- KHU VỰC ĐƠN VỊ (USER): DANH SÁCH HOẠT ĐỘNG & 5 DANH MỤC XỬ LÝ         -->
+    <!-- KHU VỰC ĐƠN VỊ (USER): DANH SÁCH HOẠT ĐỘNG & 4 DANH MỤC XỬ LÝ         -->
     <!-- ===================================================================== -->
     <div id="user-section" class="hidden space-y-6">
 
@@ -182,7 +183,7 @@
         </div>
       </section>
 
-      <!-- KHÔNG GIAN LÀM VIỆC 5 DANH MỤC CHO 1 HOẠT ĐỘNG -->
+      <!-- KHÔNG GIAN LÀM VIỆC 4 DANH MỤC CHO 1 HOẠT ĐỘNG -->
       <div id="workspace-container" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
@@ -195,7 +196,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- DANH MỤC DỌC 5 BƯỚC (ĐƠN VỊ) -->
+          <!-- DANH MỤC DỌC 4 BƯỚC (ĐƠN VỊ) -->
           <aside class="lg:col-span-3 xl:col-span-3 glass-card rounded-2xl p-3.5 space-y-2 text-xs font-bold lg:sticky lg:top-4">
             <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Danh mục hồ sơ</div>
             <button onclick="chuyenUserStep(1)" id="ustep-btn-1" class="w-full py-3 px-3.5 rounded-xl bg-sky-600 text-white shadow-sm transition flex items-center gap-2.5 text-left">
@@ -214,13 +215,12 @@
               <span id="ustep-badge-5" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">4</span>
               <span class="leading-snug">Danh sách tham gia</span>
             </button>
-
           </aside>
 
           <!-- NỘI DUNG CHI TIẾT CÁC DANH MỤC (ĐƠN VỊ) -->
           <div class="lg:col-span-9 xl:col-span-9 space-y-6 min-w-0">
 
-            <!-- KHUNG LƯU Ý CHỨNG TỪ (HIỂN THỊ Ở MỤC 3 & 4) -->
+            <!-- KHUNG LƯU Ý CHỨNG TỪ (HIỂN THỊ Ở MỤC 3) -->
             <div id="box-luu-y-chung-tu" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5 shadow-2xs">
               <div class="font-black uppercase text-xs text-amber-900 flex items-center gap-1.5">
                 <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Quy định về chứng từ thanh toán &amp; quyết toán tài chính
@@ -383,7 +383,7 @@
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
                   <div>
                     <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Tờ trình &amp; Bảng dự toán kinh phí</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Kê khai các hạng mục chi tiết và kiểm tra bản Tờ trình hoàn chỉnh trước khi lưu.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Kê khai các hạng mục chi tiết hoặc nạp từ tệp Word/Excel và kiểm tra bản Tờ trình trước khi lưu.</p>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span id="badge-step3-locked" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
@@ -397,6 +397,24 @@
                     </button>
                     <button type="button" id="btn-xem-truoc-dt" onclick="moXemTruocDuToanUser()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <i class="fa-solid fa-file-word"></i> Xem trước Tờ trình &amp; Lưu
+                    </button>
+                  </div>
+                </div>
+
+                <!-- KHUNG NẠP NHANH TỪ FILE WORD (.docx) HOẶC EXCEL (.xlsx/.xls) -->
+                <div id="box-upload-dt-file" class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div class="space-y-0.5">
+                    <div class="font-extrabold text-sky-950">
+                      <i class="fa-solid fa-file-import text-sky-600 mr-1"></i> Nhập nhanh bảng dự toán từ tệp Word hoặc Excel có sẵn
+                    </div>
+                    <div class="text-slate-600">
+                      Chọn tệp <b>.docx, .xlsx, .xls</b> chứa bảng dự toán (các cột: <i>STT, Nội dung chi, ĐVT, Số lượng, Đơn giá, Thành tiền</i>). Hệ thống sẽ tự động đọc dữ liệu lên bảng bên dưới để kiểm tra và lưu.
+                    </div>
+                  </div>
+                  <div class="shrink-0">
+                    <input type="file" id="input-import-dt-file" accept=".docx,.xlsx,.xls" class="hidden" onchange="xuLyNhapDuToanTuWordExcel(event)">
+                    <button type="button" id="btn-import-dt-file" onclick="document.getElementById('input-import-dt-file').click()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-2xs">
+                      <i class="fa-solid fa-file-arrow-up"></i> Nạp từ Word / Excel
                     </button>
                   </div>
                 </div>
@@ -581,7 +599,7 @@
                     <th class="px-2.5 py-2.5 w-24">Thời gian</th>
                     <th class="px-2.5 py-2.5 w-44 text-right">Kinh phí (VNĐ)</th>
                     <th class="px-2.5 py-2.5 w-28 text-right whitespace-nowrap">Chênh lệch</th>
-                    <th class="px-2.5 py-2.5 w-40 text-center">Tiến độ hồ sơ</th>
+                    <th class="px-2.5 py-2.5 w-52 text-center">Tiến độ hồ sơ</th>
                     <th class="px-2.5 py-2.5 w-48">Phụ trách &amp; Ghi chú</th>
                   </tr>
                 </thead>
@@ -664,7 +682,7 @@
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Kiểm tra &amp; Đối soát hồ sơ Quyết toán của đơn vị</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Mở trực tiếp hồ sơ trên phân hệ Quyết toán để xem chứng từ gốc hoặc xác nhận hoàn tất.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Mở trực tiếp hồ sơ trên phân hệ Quyết toán để xem chứng từ gốc hoặc truy cập thư mục Drive lưu trữ.</p>
               </div>
               <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật dữ liệu
@@ -683,7 +701,7 @@
                 <h3 class="font-extrabold text-sm uppercase text-indigo-950 flex items-center gap-2">
                   <i class="fa-solid fa-briefcase text-indigo-600"></i> Hồ sơ hoạt động do Văn phòng Đoàn – Hội trực tiếp tổ chức
                 </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Khởi tạo hoạt động, lập kế hoạch, dự toán và chuyển sang phân hệ Quyết toán cho các chương trình cấp Trường.</p>
+                <p class="text-xs text-slate-600 mt-0.5">Khởi tạo hoạt động, lập kế hoạch, dự toán và quản lý danh sách tham gia cho các chương trình cấp Trường.</p>
               </div>
               <button onclick="quayVeDanhSachHoatDongUser()" class="px-4 py-2 bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 rounded-xl text-xs font-bold shrink-0">
                 <i class="fa-solid fa-list mr-1"></i> Danh sách hoạt động của Văn phòng
@@ -698,19 +716,19 @@
     </div>
   </main>
 
-  <!-- MODAL XEM TRƯỚC & CHỈNH SỬA KẾ HOẠCH (GIAO DIỆN TRANG WORD A4 + NÚT LƯU KHÓA) -->
+  <!-- MODAL XEM TRƯỚC KẾ HOẠCH (RENDER TỪ MẪU GOOGLE DOCS CHUẨN) -->
   <div id="modal-preview-kh-word" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
         <div>
           <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-file-word text-sky-600"></i> Xem trước &amp; Hiệu chỉnh văn bản Kế hoạch (Mẫu A4)
+            <i class="fa-solid fa-file-word text-sky-600"></i> Xem trước văn bản Kế hoạch (Mẫu Google Docs chuẩn)
           </h4>
-          <p class="text-[11px] text-slate-500">Bấm trực tiếp vào nội dung trên trang giấy để hiệu chỉnh lần cuối trước khi lưu.</p>
+          <p class="text-[11px] text-slate-500">Kiểm tra nội dung và thể thức văn bản trước khi xác nhận lưu khóa.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="dongModalPreviewKHWord()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold">Quay lại</button>
-          <button type="button" onclick="luuBuoc2TuPreview()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5">
+          <button type="button" onclick="dongModalPreviewKHWord()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold">Đóng / Quay lại</button>
+          <button type="button" id="btn-confirm-save-kh-modal" onclick="luuBuoc2TuPreview()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5">
             <i class="fa-solid fa-lock"></i> Lưu kế hoạch &amp; Gửi trình duyệt
           </button>
         </div>
@@ -721,19 +739,19 @@
     </div>
   </div>
 
-  <!-- MODAL XEM TRƯỚC TỜ TRÌNH DỰ TOÁN (GIAO DIỆN TRANG WORD A4 + NÚT LƯU KHÓA) -->
+  <!-- MODAL XEM TRƯỚC TỜ TRÌNH DỰ TOÁN (RENDER TỪ MẪU GOOGLE DOCS CHUẨN) -->
   <div id="modal-preview-dt-word" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
         <div>
           <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-file-word text-sky-600"></i> Xem trước Tờ trình &amp; Bảng dự toán kinh phí (Mẫu A4)
+            <i class="fa-solid fa-file-word text-sky-600"></i> Xem trước Tờ trình &amp; Bảng dự toán kinh phí (Mẫu Google Docs chuẩn)
           </h4>
           <p class="text-[11px] text-slate-500">Kiểm tra kỹ lời văn Tờ trình và số liệu dự toán trước khi lưu.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="dongModalPreviewDTWord()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold">Quay lại sửa</button>
-          <button type="button" onclick="luuBuoc3TuPreview()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5">
+          <button type="button" onclick="dongModalPreviewDTWord()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold">Đóng / Quay lại</button>
+          <button type="button" id="btn-confirm-save-dt-modal" onclick="luuBuoc3TuPreview()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5">
             <i class="fa-solid fa-lock"></i> Lưu Tờ trình dự toán
           </button>
         </div>
@@ -1056,7 +1074,6 @@
     async function guiLenServerHoatDong_(payloadObj, showToast = true) {
       const u = currentSessionUser || {};
       const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
-      // Giữ nguyên tenDonVi đã có của hoạt động, tránh ghi đè tên người duyệt/chỉnh sửa sau này
       const unitToSave = payloadObj.tenDonVi || hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit;
       const userToSave = payloadObj.username || hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : "");
 
@@ -1231,10 +1248,7 @@
         const dtInp = document.getElementById("drlNgayToChuc");
         if (dtInp && !dtInp.value) dtInp.value = getNgayLapISO();
       }
-
     }
-
-
 
     // =========================================================================
     // DANH MỤC 1: THÔNG TIN CHUNG & KINH PHÍ DỰ TRÙ ĐẦU NĂM
@@ -1440,14 +1454,13 @@
           showConfirmButton: false
         });
         chuyenUserStep(2);
-            } catch (e) {
+      } catch (e) {
         hoSo.step1Locked = false;
         Swal.close();
         Swal.fire("Lỗi lưu dữ liệu", e.message, "error");
       } finally {
         isSavingStep1 = false;
       }
-
     }
 
     // =========================================================================
@@ -1699,7 +1712,7 @@
     }
 
     // =========================================================================
-    // DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ (TỰ ĐỘNG ĐỔ TỪ BƯỚC 1)
+    // DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ (TỰ ĐỘNG ĐỔ TỪ BƯỚC 1 + WORD/EXCEL)
     // =========================================================================
     function isDuToanUnlocked_() {
       const hasDoanHoi = (hoSo.nguonKinhPhi || []).some(n => n.selected && String(n.loai || "").includes("Đoàn - Hội"));
@@ -1720,6 +1733,9 @@
       document.getElementById("badge-step3-locked").classList.toggle("hidden", !locked);
       document.getElementById("btn-them-dong-dt").classList.toggle("hidden", locked);
       document.getElementById("btn-tra-cuu-dt").classList.toggle("hidden", locked);
+      const boxImportDt = document.getElementById("box-upload-dt-file");
+      if (boxImportDt) boxImportDt.classList.toggle("hidden", locked);
+
       const btnDt = document.getElementById("btn-xem-truoc-dt");
       if (btnDt) {
         btnDt.classList.remove("hidden");
@@ -1806,6 +1822,142 @@
       if (isStep3Locked_()) return;
       hoSo.duToanItems.push({ noiDung: "", nhaCungCap: "", dvt: "Cái", soLuong: 1, donGia: 0, thanhTienDT: 0 });
       renderUserDuToanRows();
+    }
+
+    async function xuLyNhapDuToanTuWordExcel(event) {
+      if (isStep3Locked_()) return;
+      const file = (event.target.files || [])[0];
+      event.target.value = "";
+      if (!file) return;
+
+      const fileNameLower = file.name.toLowerCase();
+      Swal.fire({ title: `Đang đọc bảng dự toán từ "${file.name}"...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        let rawRows = [];
+
+        if (fileNameLower.endsWith(".xlsx") || fileNameLower.endsWith(".xls")) {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          rawRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        } else if (fileNameLower.endsWith(".docx")) {
+          if (typeof mammoth === "undefined") {
+            throw new Error("Thư viện đọc Word chưa sẵn sàng. Vui lòng tải lại trang.");
+          }
+          const buf = await file.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer: buf });
+          const parser = new DOMParser();
+          const docHtml = parser.parseFromString(result.value, "text/html");
+          const tables = Array.from(docHtml.querySelectorAll("table"));
+          if (!tables.length) throw new Error("Không tìm thấy bảng biểu nào trong tệp Word.");
+
+          const mainTable = tables.sort((a, b) => b.querySelectorAll("tr").length - a.querySelectorAll("tr").length)[0];
+          rawRows = Array.from(mainTable.querySelectorAll("tr")).map(tr =>
+            Array.from(tr.querySelectorAll("td, th")).map(cell => cell.innerText.replace(/\s+/g, " ").trim())
+          );
+        } else {
+          throw new Error("Định dạng không hỗ trợ. Vui lòng chọn tệp .docx, .xlsx hoặc .xls.");
+        }
+
+        const parsedItems = parseRawBudgetTableRows_(rawRows);
+        Swal.close();
+
+        if (!parsedItems.length) {
+          return Swal.fire("Không trích xuất được dữ liệu", "Không nhận diện được các dòng nội dung và đơn giá trong bảng. Vui lòng kiểm tra lại cấu trúc cột của tệp.", "warning");
+        }
+
+        hoSo.duToanItems = parsedItems;
+        renderUserDuToanRows();
+
+        // Lưu kèm bản gốc vào thư mục 2. Dự toán trên Drive (nếu đã có folderId)
+        if (hoSo.driveFolderId) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              const b64 = String(reader.result).split(",")[1];
+              await fetch(GEMINI_BACKEND_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  action: "UPLOAD_FILE_TO_ACTIVITY_FOLDER",
+                  data: {
+                    folderId: hoSo.driveFolderId,
+                    subFolderName: "2. Dự toán",
+                    fileName: "Ban_nhap_" + file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    base64Data: b64
+                  }
+                })
+              });
+            } catch (e) {}
+          };
+          reader.readAsDataURL(file);
+        }
+
+        Swal.fire({
+          icon: "success",
+          title: `Đã nạp ${parsedItems.length} hạng mục dự toán!`,
+          text: "Vui lòng kiểm tra lại số liệu trên bảng và bấm 'Xem trước Tờ trình & Lưu' để hoàn tất.",
+          confirmButtonColor: "#0284c7"
+        });
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi đọc tệp", err.message, "error");
+      }
+    }
+
+    function parseRawBudgetTableRows_(rows) {
+      let colMap = { noiDung: 1, ncc: -1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
+      let startRow = 0;
+
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const rowLower = rows[r].map(c => String(c || "").toLowerCase().trim());
+        const idxNd = rowLower.findIndex(c => c.includes("nội dung") || c.includes("hạng mục") || c.includes("tên hàng"));
+        const idxDg = rowLower.findIndex(c => c.includes("đơn giá") || c.includes("số tiền"));
+        if (idxNd !== -1 && idxDg !== -1) {
+          colMap.noiDung = idxNd;
+          colMap.donGia = idxDg;
+          colMap.ncc = rowLower.findIndex(c => c.includes("cung ứng") || c.includes("ncc") || c.includes("nhà cung"));
+          colMap.dvt = rowLower.findIndex(c => c.includes("đvt") || c.includes("đơn vị tính"));
+          colMap.sl = rowLower.findIndex(c => c === "sl" || c.includes("số lượng"));
+          colMap.thanhTien = rowLower.findIndex((c, idx) => idx > idxDg && (c.includes("thành tiền") || c.includes("tổng")));
+          startRow = r + 1;
+          break;
+        }
+      }
+
+      const results = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length < 3) continue;
+
+        const noiDung = String(row[colMap.noiDung] || "").trim();
+        const ndLower = noiDung.toLowerCase();
+        if (!noiDung || ndLower.includes("tổng cộng") || ndLower.includes("cộng:") || ndLower.includes("bằng chữ") || ndLower === "nội dung") continue;
+
+        const dvt = colMap.dvt !== -1 ? String(row[colMap.dvt] || "Cái").trim() : "Cái";
+        const ncc = colMap.ncc !== -1 ? String(row[colMap.ncc] || "").trim() : "";
+        const slRaw = colMap.sl !== -1 ? String(row[colMap.sl] || "1").replace(",", ".") : "1";
+        const sl = parseFloat(slRaw.replace(/[^\d.]/g, "")) || 1;
+        const donGia = parseMoneyVN(row[colMap.donGia]);
+        const thanhTienCol = colMap.thanhTien !== -1 ? parseMoneyVN(row[colMap.thanhTien]) : 0;
+
+        if (donGia === 0 && thanhTienCol === 0) continue;
+
+        const finalDonGia = donGia > 0 ? donGia : Math.round(thanhTienCol / sl);
+        const finalThanhTien = Math.round(sl * finalDonGia);
+
+        results.push({
+          noiDung,
+          nhaCungCap: ncc,
+          dvt: dvt || "Cái",
+          soLuong: sl,
+          donGia: finalDonGia,
+          thanhTienDT: finalThanhTien
+        });
+      }
+      return results;
     }
 
     async function aiGoiYDuToanChoDong(targetIdx) {
@@ -1921,7 +2073,6 @@
       const saveBtn = document.getElementById(saveBtnId);
       if (saveBtn) saveBtn.classList.toggle("hidden", locked);
 
-      // Nếu đã khóa và đã có link Google Docs thật trên Drive, mở luôn trong iframe hoặc tab mới
       const existingDocUrl = (docType === "KE_HOACH") ? (hoSo.keHoachDocUrl || hoSo.uploadedKeHoachFileUrl) : hoSo.duToanDocUrl;
       const container = document.getElementById(containerId);
 
@@ -1943,7 +2094,6 @@
         Swal.close();
         if (!json.success || !json.pdfBase64) throw new Error(json.message || "Không tạo được bản xem trước.");
 
-        // Chuyển PDF Base64 thành Blob URL để hiển thị nét căng như bản in/chụp màn hình
         const byteChars = atob(json.pdfBase64);
         const byteNumbers = new Array(byteChars.length);
         for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
@@ -1965,17 +2115,11 @@
 
     async function moXemTruocKeHoachUser() {
       if (!isStep2Locked_()) docKeHoachTuForm_();
-      const modal = document.getElementById("modal-preview-kh-word");
-      const saveBtn = modal.querySelector("button[onclick='luuBuoc2TuPreview()']");
-      if (saveBtn) saveBtn.id = "btn-confirm-save-kh-modal";
       await hienThiPdfPreviewTuTemplate_("KE_HOACH", TEMPLATE_DRIVE_IDS.KE_HOACH, "kh-word-paper-container", "modal-preview-kh-word", "btn-confirm-save-kh-modal");
     }
 
     async function moXemTruocDuToanUser() {
       if (!isStep3Locked_()) renderUserDuToanRows();
-      const modal = document.getElementById("modal-preview-dt-word");
-      const saveBtn = modal.querySelector("button[onclick='luuBuoc3TuPreview()']");
-      if (saveBtn) saveBtn.id = "btn-confirm-save-dt-modal";
       await hienThiPdfPreviewTuTemplate_("DU_TOAN", TEMPLATE_DRIVE_IDS.DU_TOAN, "dt-word-paper-container", "modal-preview-dt-word", "btn-confirm-save-dt-modal");
     }
 
@@ -2231,11 +2375,19 @@
         const chuaNop = (!item.chkToTrinh && dtToTrinh === 0);
         const rowBg = item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50");
 
-        const mkStepPill = (checked, label, field) => `
-          <button type="button" onclick="admUpdateRowField('${item.maHD}', '${field}', ${!checked})"
-            class="px-2 py-1 rounded-md text-[10.5px] font-bold border transition flex items-center justify-center gap-1 ${checked ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-500 border-slate-300 hover:border-sky-400"}">
-            <span>${checked ? "✓" : "–"}</span><span>${label}</span>
-          </button>`;
+        const st1 = Boolean(item.chkKeHoach || item.bghPheDuyet);
+        const st2 = Boolean(item.chkToTrinh || item.duToanDaDuyet);
+        const st3 = Boolean(item.chkToChucXong);
+        const st4 = Boolean(item.chkThanhToan);
+        const doneCount = [st1, st2, st3, st4].filter(Boolean).length;
+
+        let currentStageLabel = "Mới đăng ký";
+        if (st4) currentStageLabel = "Đã nộp quyết toán";
+        else if (st3) currentStageLabel = "Đã tổ chức – Chờ QT";
+        else if (st2) currentStageLabel = "Đã có Tờ trình DT";
+        else if (st1) currentStageLabel = "Đã lập Kế hoạch";
+
+        const dot = (ok, title) => `<span title="${title}" class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 ${ok ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-500"}">${ok ? "✓" : "•"}</span>`;
 
         const driveLinkHtml = item.driveFolderUrl
           ? `<a href="${item.driveFolderUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-100/80 hover:bg-amber-200 text-amber-900 text-[10.5px] font-bold"><i class="fa-brands fa-google-drive text-amber-600"></i> Thư mục Drive</a>`
@@ -2260,11 +2412,23 @@
               <div class="text-[10px] text-slate-400">${chenhLech < 0 ? "Vượt DT" : (chenhLech > 0 ? "Còn dư DT" : "Khớp")}</div>
             </td>
             <td class="px-2.5 py-2.5">
-              <div class="grid grid-cols-2 gap-1">
-                ${mkStepPill(Boolean(item.chkKeHoach || item.bghPheDuyet), "KH TC", "chkKeHoach")}
-                ${mkStepPill(Boolean(item.chkToTrinh), "Tờ trình", "chkToTrinh")}
-                ${mkStepPill(Boolean(item.chkToChucXong), "TC xong", "chkToChucXong")}
-                ${mkStepPill(Boolean(item.chkThanhToan), "Nộp TT", "chkThanhToan")}
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  ${dot(st1, "1. Kế hoạch tổ chức")}
+                  <span class="h-0.5 flex-1 ${st2 ? "bg-sky-500" : "bg-slate-200"}"></span>
+                  ${dot(st2, "2. Tờ trình dự toán")}
+                  <span class="h-0.5 flex-1 ${st3 ? "bg-sky-500" : "bg-slate-200"}"></span>
+                  ${dot(st3, "3. Tổ chức xong")}
+                  <span class="h-0.5 flex-1 ${st4 ? "bg-sky-500" : "bg-slate-200"}"></span>
+                  ${dot(st4, "4. Nộp quyết toán")}
+                </div>
+                <div class="flex items-center justify-between gap-1 text-[10.5px]">
+                  <span class="font-bold text-slate-700 truncate">${doneCount}/4 • ${currentStageLabel}</span>
+                  <button type="button" onclick="admUpdateRowField('${item.maHD}', 'chkToChucXong', ${!st3})"
+                    class="px-2 py-0.5 rounded border font-bold shrink-0 transition ${st3 ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-300 hover:border-emerald-500"}">
+                    ${st3 ? "✓ Đã TC" : "Xác nhận TC"}
+                  </button>
+                </div>
               </div>
             </td>
             <td class="px-2.5 py-2.5 space-y-1">
@@ -2535,7 +2699,7 @@
       }
     }
 
-    // --- ADMIN KIỂM TRA QUYẾT TOÁN ĐƠN VỊ ---
+    // --- ADMIN KIỂM TRA QUYẾT TOÁN ĐƠN VỊ (CHỈ GIỮ MỞ HỒ SƠ QT & MỞ DRIVE) ---
     function renderAdminQuyetToanView() {
       const folderBox = document.getElementById("adm-unit-folders");
       const detailBox = document.getElementById("adm-unit-detail-panel");
@@ -2584,14 +2748,10 @@
                     <div class="text-[11px] text-slate-500">Dự toán tờ trình: <b>${Number(a.duToanToTrinh || 0).toLocaleString("vi-VN")} đ</b> • Thực tế: <b class="text-emerald-700">${Number(a.thanhToanThucTe || 0).toLocaleString("vi-VN")} đ</b></div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <button onclick="moTrangQuyetToanChungTu('${a.maHD}')" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg text-[11px] font-bold">
+                    <button onclick="moTrangQuyetToanChungTu('${a.maHD}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold shadow-2xs">
                       <i class="fa-solid fa-file-invoice mr-1"></i> Mở hồ sơ QT
                     </button>
-                    ${a.driveFolderUrl ? `<a href="${a.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i> Mở Drive</a>` : ""}
-                    <button onclick="admUpdateRowField('${a.maHD}', 'chkThanhToan', ${!a.chkThanhToan})"
-                      class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${a.chkThanhToan ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-emerald-50"}">
-                      ${a.chkThanhToan ? "✓ Đã duyệt quyết toán" : "Xác nhận hoàn tất QT"}
-                    </button>
+                    ${a.driveFolderUrl ? `<a href="${a.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-[11px] font-bold"><i class="fa-brands fa-google-drive text-amber-600 mr-1"></i> Mở Drive</a>` : ""}
                   </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-[11px]">
