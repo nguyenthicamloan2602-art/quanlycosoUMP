@@ -892,7 +892,7 @@
         username: "",
         tenChuongTrinh: ten || "",
         thoiGianToChuc: "",
-        doiTuongThamGia: "Sinh viên UMP",
+        doiTuongThamGia: "Sinh viên Đại học Y Dược TPHCM",
         soLuongThamGia: 0,
         nguonKinhPhi: taoDanhSachNguonMacDinh_(),
         duToanDauNam: 0,
@@ -1261,7 +1261,7 @@
       const locked = isStep1Locked_();
       document.getElementById("hd_ten_hoat_dong").value = hoSo.tenChuongTrinh || "";
       document.getElementById("hd_thoi_gian_to_chuc").value = hoSo.thoiGianToChuc || "";
-      document.getElementById("hd_doi_tuong_tham_gia").value = hoSo.doiTuongThamGia || "Sinh viên UMP";
+      document.getElementById("hd_doi_tuong_tham_gia").value = hoSo.doiTuongThamGia || "Sinh viên Đại học Y Dược TPHCM";
       document.getElementById("hd_so_luong_tham_gia").value = hoSo.soLuongThamGia || "";
 
       ["hd_ten_hoat_dong", "hd_thoi_gian_to_chuc", "hd_doi_tuong_tham_gia", "hd_so_luong_tham_gia"].forEach(id => {
@@ -1397,7 +1397,7 @@
       if (isStep1Locked_() || isSavingStep1) return;
       const tenHD = document.getElementById("hd_ten_hoat_dong").value.trim();
       const thoiGian = document.getElementById("hd_thoi_gian_to_chuc").value.trim();
-      const doiTuong = document.getElementById("hd_doi_tuong_tham_gia").value.trim() || "Sinh viên UMP";
+      const doiTuong = document.getElementById("hd_doi_tuong_tham_gia").value.trim() || "Sinh viên Đại học Y Dược TPHCM";
       const soLuong = Number(document.getElementById("hd_so_luong_tham_gia").value) || 0;
 
       if (!tenHD || !thoiGian) {
