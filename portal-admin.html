@@ -131,10 +131,18 @@
           </span>
         </button>
 
-        <a href="quyettoan.html?from=admin" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition font-bold text-xs">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-receipt text-sm w-4 text-emerald-600"></i> Hồ Sơ Thanh Toán
-          </div>
+        <!-- 10. Kế hoạch & Dự toán -->
+        <a href="kehoach_dutoan.html?from=admin" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-bold text-xs transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-file-signature text-sm w-4 text-sky-600"></i> Kế hoạch &amp; Dự toán
+          </span>
+        </a>
+
+        <!-- 11. Hồ sơ Quyết toán -->
+        <a href="quyettoan_chungtu.html?from=admin" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-bold text-xs transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-file-invoice-dollar text-sm w-4 text-emerald-600"></i> Hồ sơ Quyết toán
+          </span>
         </a>
 
         <div class="pt-3 pb-1 px-2 text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">
@@ -419,7 +427,7 @@
               <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-inbox text-sky-600"></i> CƠ SỞ DỮ LIỆU
               </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Tải file danh sách do CTV đính kèm về kiểm tra trước khi import vào hệ thống</p>
+              <p class="text-xs text-slate-400 mt-0.5">Tải file danh sách do CTV và các Đơn vị đính kèm về kiểm tra trước khi import vào hệ thống</p>
             </div>
             <button onclick="loadCtvSubmittedFilesAdmin()" class="px-3.5 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrows-rotate"></i> Làm mới
@@ -431,7 +439,7 @@
               <thead class="bg-slate-50 font-bold text-slate-700 border-b border-slate-200">
                 <tr>
                   <th class="p-3">Thời gian</th>
-                  <th class="p-3">CTV gửi</th>
+                  <th class="p-3">Người / Đơn vị gửi</th>
                   <th class="p-3">Chương trình / Hoạt động</th>
                   <th class="p-3 text-center">Mục ĐRL</th>
                   <th class="p-3 text-center">Trạng thái</th>
@@ -2514,12 +2522,17 @@
             let cleanNgay = cleanUpTextFormat(f.ngayToChuc);
             let cleanDrl = cleanUpTextFormat(f.mucDRL);
 
+            const isDonVi = String(f.ghiChu || "").includes("Đơn vị");
+            const badgeNguon = isDonVi 
+              ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[10px]">${f.ghiChu}</span>` 
+              : `<div class="text-slate-400 text-[10.5px]">MSSV: ${f.mssv}</div>`;
+
             return `
               <tr class="hover:bg-slate-50 transition">
                 <td class="p-3 text-slate-500 font-mono text-[11px]">${cleanUpTextFormat(f.thoiGianGui)}</td>
                 <td class="p-3">
-                  <b class="text-slate-800">${f.hoTen}</b>
-                  <div class="text-slate-400 text-[10.5px]">MSSV: ${f.mssv}</div>
+                  <b class="text-slate-800 block">${f.hoTen}</b>
+                  ${badgeNguon}
                 </td>
                 <td class="p-3">
                   <b class="text-slate-900 block">${f.tenChuongTrinh}</b>
@@ -2539,11 +2552,7 @@
                   <a href="${f.linkFile}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[11px] inline-flex items-center gap-1 shadow-xs transition">
                     <i class="fa-solid fa-download"></i> Tải File
                   </a>
-                  ${f.trangThai !== 'Đã duyệt' ? `
-                    <button onclick="capNhatTrangThaiFileAdmin('${f.maYC}', 'Đã duyệt')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-[11px] transition">
-                      Duyệt
-                    </button>
-                  ` : ''}
+                  ${f.trangThai !== 'Đã duyệt' ? `<button onclick="capNhatTrangThaiFileAdmin('${f.maYC}', 'Đã duyệt')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-[11px] transition">Duyệt</button>` : ''}
                 </td>
               </tr>
             `;
@@ -2554,6 +2563,16 @@
       } catch (e) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-rose-500 font-bold">Lỗi tải danh sách file!</td></tr>`;
       }
+    }
+
+    async function capNhatTrangThaiFileAdmin(maYC, trangThai) {
+      await sendPost({
+        action: "QTV_UPDATE_FILE_STATUS",
+        data: { maYC: maYC, trangThai: trangThai }
+      }, () => {
+        Swal.fire({ icon: "success", title: "Đã duyệt!", timer: 1200, showConfirmButton: false });
+        loadCtvSubmittedFilesAdmin();
+      });
     }
 
     // =========================================================================
