@@ -1535,6 +1535,9 @@
       const payload = {
         action: "DANG_KY_VAT_PHAM",
         data: {
+          tenDonVi: currentUser.tenDonVi || currentUser.hoTen || "",
+          username: currentUser.username || "",
+          email: currentUser.email || "",
           tenChuongTrinh: document.getElementById("vp_chuongtrinh").value.trim(),
           nguoiDaiDien: document.getElementById("vp_nguoi_dai_dien").value.trim(),
           lop: document.getElementById("vp_lop").value.trim(),
@@ -1544,6 +1547,7 @@
           danhSachVatPham: selectedItems
         }
       };
+
 
       await sendRequest(payload, () => {
         e.target.reset();
