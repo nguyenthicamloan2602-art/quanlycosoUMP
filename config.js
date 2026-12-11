@@ -1,27 +1,27 @@
 // Đường dẫn Web App Google Apps Script
-const API_URL = "https://script.google.com/macros/s/AKfycbxhboku5fK4jc7tGhqSkAJ48o09pOHsv6gyxN9ZgMlk-R2OScU76wK69Pje5TchSY7e7Q/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbxhboku5fK4jc7tGhqSkAJ48o09pOHsv6gyxN9ZgMlk-R2OScU76wK69Pje5TchSY7e7Q/exec";
 
 // CẤU HÌNH MÙA SỰ KIỆN ('none' | 'noel' | 'tet' | 'xtn')
-const ACTIVE_EVENT = 'noel';
+var ACTIVE_EVENT = 'noel';
 
 /* ==========================================================================
    1. BẢO VỆ & CHẶN TẢI / SAO CHÉP GIAO DIỆN
    ========================================================================== */
 (function initAntiCopyAndSave() {
-  const isLocal = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
-  if (isLocal) return; // Cho phép F12 & thao tác bình thường khi test trên máy cá nhân
+  if (window.__ANTI_COPY_LOADED__) return;
+  window.__ANTI_COPY_LOADED__ = true;
 
-  // Chặn chuột phải
+  const isLocal = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+  if (isLocal) return;
+
   document.addEventListener("contextmenu", function (e) {
     e.preventDefault();
   });
 
-  // Chặn kéo thả hình ảnh, logo, thẻ link ra ngoài để tải
   document.addEventListener("dragstart", function (e) {
     e.preventDefault();
   });
 
-  // Chặn sao chép (Copy / Cut)
   document.addEventListener("copy", function (e) {
     if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
       e.preventDefault();
@@ -33,7 +33,6 @@ const ACTIVE_EVENT = 'noel';
     }
   });
 
-  // Chặn bôi đen nội dung giao diện (trừ ô nhập liệu input/textarea)
   const protectStyle = document.createElement("style");
   protectStyle.textContent = `
     body, img, svg {
@@ -50,12 +49,11 @@ const ACTIVE_EVENT = 'noel';
       user-select: text !important;
     }
     @media print {
-      body { display: none !important; } /* Ẩn toàn bộ nội dung nếu cố tình in/Save as PDF */
+      body { display: none !important; }
     }
   `;
   document.head.appendChild(protectStyle);
 
-  // Chặn các tổ hợp phím tắt DevTools, Lưu trang, Xem nguồn, Chọn tất cả
   document.addEventListener("keydown", function (e) {
     const key = e.key.toUpperCase();
     const isInput = ["INPUT", "TEXTAREA"].includes(e.target.tagName);
@@ -64,22 +62,18 @@ const ACTIVE_EVENT = 'noel';
       e.preventDefault();
       return false;
     }
-    // Chặn Ctrl + U (Xem source), Ctrl + S (Lưu web), Ctrl + P (In/Lưu PDF)
     if (e.ctrlKey && !e.shiftKey && (key === "U" || key === "S" || key === "P")) {
       e.preventDefault();
       return false;
     }
-    // Chặn Ctrl + A (Chọn tất cả) & Ctrl + C (Copy) ngoài ô nhập liệu
     if (e.ctrlKey && !e.shiftKey && !isInput && (key === "A" || key === "C")) {
       e.preventDefault();
       return false;
     }
-    // Chặn Ctrl + Shift + I / J / C (Mở DevTools)
     if (e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C")) {
       e.preventDefault();
       return false;
     }
-    // Chặn phím tắt trên macOS (Cmd + U / S / Option + I / J / C)
     if (e.metaKey && (key === "U" || key === "S" || key === "P" || (e.altKey && (key === "I" || key === "J" || key === "C")))) {
       e.preventDefault();
       return false;
@@ -91,6 +85,9 @@ const ACTIVE_EVENT = 'noel';
    2. CẤU HÌNH HIỆU ỨNG SỰ KIỆN ĐA MÙA (TỰ ĐỘNG CHẠY TRÊN MỌI TRANG CÓ CONFIG)
    ========================================================================== */
 (function initGlobalEventTheme() {
+  if (window.__EVENT_THEME_LOADED__) return;
+  window.__EVENT_THEME_LOADED__ = true;
+
   if (!ACTIVE_EVENT || ACTIVE_EVENT === 'none') return;
 
   const EVENT_PRESETS = {
@@ -217,12 +214,17 @@ const ACTIVE_EVENT = 'noel';
     corner.textContent = cfg.cornerDeco;
     document.body.appendChild(corner);
 
-    const brandBox = document.querySelector('.brand-top-section');
+    // Tự động gắn badge lời chúc cho cả 2 hệ thống web
+    const brandBox = document.querySelector('.brand-top-section') || document.querySelector('.hero-glow-card h2');
     if (brandBox && cfg.badgeText) {
       const badge = document.createElement('div');
       badge.className = 'global-event-badge';
       badge.textContent = cfg.badgeText;
-      brandBox.appendChild(badge);
+      if (brandBox.tagName === 'H2') {
+        brandBox.insertAdjacentElement('afterend', badge);
+      } else {
+        brandBox.appendChild(badge);
+      }
     }
 
     let isRunning = true;
@@ -275,4 +277,36 @@ const ACTIVE_EVENT = 'noel';
           ctx.beginPath();
           ctx.arc(0, 0, p.r * 0.75, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.shadowColor = 'rgba(2, 132, 199, 0.3
+          ctx.shadowColor = 'rgba(2, 132, 199, 0.35)';
+          ctx.shadowBlur = 4;
+          ctx.fill();
+        } else if (cfg.particleType === 'blossom') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 1.1, p.r * 0.65, 0, 0, Math.PI * 2);
+          ctx.fillStyle = p.yellow ? 'rgba(250, 204, 21, 0.85)' : 'rgba(244, 114, 182, 0.85)';
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 6;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', () => { resize(); spawn(); });
+    resize();
+    spawn();
+    loop();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderEventUI);
+  } else {
+    renderEventUI();
+  }
+})();
