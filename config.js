@@ -166,20 +166,22 @@ var ACTIVE_EVENT = 'noel';
       }
       .global-event-reindeer {
         position: fixed;
-        bottom: 8px;
-        left: -40px;
-        font-size: 30px;
+        bottom: 14px;
+        right: 24px;
+        width: 58px;
+        height: 68px;
         pointer-events: none;
         z-index: 9998;
         user-select: none;
-        animation: reindeerWalk 18s linear infinite;
+        filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
       }
-      @keyframes reindeerWalk {
-        0%   { left: -40px; transform: scaleX(-1) translateY(0); }
-        48%  { left: 100vw; transform: scaleX(-1) translateY(-4px); }
-        50%  { left: 100vw; transform: scaleX(1) translateY(0); }
-        98%  { left: -40px; transform: scaleX(1) translateY(-4px); }
-        100% { left: -40px; transform: scaleX(-1) translateY(0); }
+      .reindeer-head-group {
+        transform-origin: 32px 36px;
+        animation: reindeerHeadTilt 2.8s ease-in-out infinite;
+      }
+      @keyframes reindeerHeadTilt {
+        0%, 100% { transform: rotate(-6deg); }
+        50% { transform: rotate(7deg); }
       }
     `;
     document.head.appendChild(style);
@@ -212,7 +214,35 @@ var ACTIVE_EVENT = 'noel';
     if (ACTIVE_EVENT === 'noel') {
       const reindeer = document.createElement('div');
       reindeer.className = 'global-event-reindeer';
-      reindeer.textContent = '🦌';
+      reindeer.innerHTML = `
+        <svg viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Thân & chân -->
+          <rect x="23" y="54" width="5" height="14" rx="2.5" fill="#92400E"/>
+          <rect x="36" y="54" width="5" height="14" rx="2.5" fill="#92400E"/>
+          <ellipse cx="32" cy="48" rx="12" ry="13" fill="#B45309"/>
+          <ellipse cx="32" cy="49" rx="7" ry="9" fill="#FDE68A"/>
+          <!-- Khăn choàng đỏ -->
+          <path d="M21 37C26 40 38 40 43 37" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+          <path d="M37 38L41 47" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Phần đầu lắc lư nhẹ -->
+          <g class="reindeer-head-group">
+            <!-- Sừng -->
+            <path d="M25 18L20 7M22 12L17 11M23 10L26 6" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M39 18L44 7M42 12L47 11M41 10L38 6" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Tai -->
+            <ellipse cx="18" cy="22" rx="4.5" ry="2.5" transform="rotate(-25 18 22)" fill="#B45309"/>
+            <ellipse cx="46" cy="22" rx="4.5" ry="2.5" transform="rotate(25 46 22)" fill="#B45309"/>
+            <!-- Đầu & Mõm -->
+            <circle cx="32" cy="25" r="12" fill="#B45309"/>
+            <ellipse cx="32" cy="29" rx="7.5" ry="5.5" fill="#FCD34D"/>
+            <!-- Mắt & Mũi đỏ -->
+            <circle cx="27.5" cy="22.5" r="1.7" fill="#1E293B"/>
+            <circle cx="36.5" cy="22.5" r="1.7" fill="#1E293B"/>
+            <circle cx="32" cy="27.5" r="3" fill="#EF4444"/>
+            <circle cx="31" cy="26.5" r="1" fill="#FCA5A5"/>
+          </g>
+        </svg>
+      `;
       document.body.appendChild(reindeer);
     }
 
