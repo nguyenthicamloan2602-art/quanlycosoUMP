@@ -2621,29 +2621,49 @@
       const item = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
       if (!item) return;
 
-      const confirm = await Swal.fire({
+      const { value: scope } = await Swal.fire({
         icon: "question",
-        title: "Mở khóa chỉnh sửa cho đơn vị?",
-        text: `Đơn vị "${item.tenDonVi}" sẽ có thể chỉnh sửa lại Kế hoạch và Tờ trình dự toán của hoạt động này.`,
+        title: "Chọn nội dung cần mở khóa sửa",
+        text: `Đơn vị: ${item.tenDonVi}`,
+        input: "radio",
+        inputOptions: {
+          KH: "Chỉ mở khóa Kế hoạch tổ chức (để tải lại tệp KH)",
+          DT: "Chỉ mở khóa Tờ trình & Dự toán",
+          ALL: "Mở khóa cả Kế hoạch và Dự toán"
+        },
+        inputValue: "KH",
         showCancelButton: true,
         confirmButtonText: "Mở khóa ngay",
-        cancelButtonText: "Hủy"
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#d97706"
       });
-      if (!confirm.isConfirmed) return;
+      if (!scope) return;
+
+      const payload = {
+        maHD,
+        tenDonVi: item.tenDonVi,
+        username: item.username,
+        dangTrinhKy: false
+      };
+
+      if (scope === "KH" || scope === "ALL") {
+        payload.chkKeHoach = false;
+        payload.keHoachLocked = false;
+        payload.bghPheDuyet = false;
+        payload.uploadedKeHoachFileId = "";
+        payload.uploadedKeHoachFileUrl = "";
+        payload.uploadedKeHoachFileName = "";
+      }
+      if (scope === "DT" || scope === "ALL") {
+        payload.duToanLocked = false;
+        payload.chkToTrinh = false;
+      }
 
       Swal.fire({ title: "Đang mở khóa...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        await guiLenServerHoatDong_({
-          maHD,
-          tenDonVi: item.tenDonVi,
-          username: item.username,
-          keHoachLocked: false,
-          duToanLocked: false,
-          chkToTrinh: false,
-          dangTrinhKy: false
-        }, false);
+        await guiLenServerHoatDong_(payload, false);
         Swal.close();
-        Swal.fire("Đã mở khóa", "Đơn vị đã có thể vào chỉnh sửa và nộp lại hồ sơ.", "success");
+        Swal.fire("Đã mở khóa", "Đơn vị đã có thể vào cập nhật lại phần hồ sơ được mở khóa.", "success");
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi", e.message, "error");
