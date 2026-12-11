@@ -166,14 +166,14 @@ var ACTIVE_EVENT = 'noel';
       }
       .global-event-reindeer {
         position: fixed;
-        bottom: 14px;
-        right: 24px;
-        width: 58px;
-        height: 68px;
+        bottom: 18px;
+        right: 32px;
+        width: 85px;
+        height: 100px;
         pointer-events: none;
         z-index: 9998;
         user-select: none;
-        filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
+        filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.16));
       }
       .reindeer-head-group {
         transform-origin: 32px 36px;
