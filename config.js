@@ -92,9 +92,6 @@ var ACTIVE_EVENT = 'noel';
 
   const EVENT_PRESETS = {
     noel: {
-      btnIcon: '❄️',
-      btnTextOff: 'Tắt hiệu ứng Noel',
-      btnTextOn: 'Bật hiệu ứng Noel',
       btnColor: '#be123c',
       btnBorder: '#fecdd3',
       particleType: 'snow',
@@ -105,9 +102,6 @@ var ACTIVE_EVENT = 'noel';
       cornerDeco: '🎄🎁'
     },
     tet: {
-      btnIcon: '🌸',
-      btnTextOff: 'Tắt hoa Tết',
-      btnTextOn: 'Bật hoa Tết',
       btnColor: '#b91c1c',
       btnBorder: '#fde047',
       particleType: 'blossom',
@@ -118,9 +112,6 @@ var ACTIVE_EVENT = 'noel';
       cornerDeco: '🏮🧧'
     },
     xtn: {
-      btnIcon: '✨',
-      btnTextOff: 'Tắt hiệu ứng',
-      btnTextOn: 'Bật hiệu ứng',
       btnColor: '#0369a1',
       btnBorder: '#bae6fd',
       particleType: 'sparkle',
@@ -142,19 +133,8 @@ var ACTIVE_EVENT = 'noel';
     style.textContent = `
       #globalEventCanvas {
         position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-        pointer-events: none; z-index: 9999; transition: opacity 0.35s ease;
+        pointer-events: none; z-index: 9999;
       }
-      .global-event-btn {
-        position: fixed; bottom: 18px; right: 18px; z-index: 10000;
-        background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
-        border: 1.5px solid ${cfg.btnBorder}; color: ${cfg.btnColor};
-        font-family: inherit; font-size: 12px; font-weight: 700;
-        padding: 8px 14px; border-radius: 99px; cursor: pointer;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-        display: flex; align-items: center; gap: 6px;
-        transition: transform 0.2s ease;
-      }
-      .global-event-btn:hover { transform: translateY(-2px); }
       .global-event-lights {
         position: fixed; top: -6px; left: 0; width: 100%; height: 34px;
         pointer-events: none; z-index: 9998;
@@ -184,6 +164,23 @@ var ACTIVE_EVENT = 'noel';
         font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       }
+      .global-event-reindeer {
+        position: fixed;
+        bottom: 8px;
+        left: -40px;
+        font-size: 30px;
+        pointer-events: none;
+        z-index: 9998;
+        user-select: none;
+        animation: reindeerWalk 18s linear infinite;
+      }
+      @keyframes reindeerWalk {
+        0%   { left: -40px; transform: scaleX(-1) translateY(0); }
+        48%  { left: 100vw; transform: scaleX(-1) translateY(-4px); }
+        50%  { left: 100vw; transform: scaleX(1) translateY(0); }
+        98%  { left: -40px; transform: scaleX(1) translateY(-4px); }
+        100% { left: -40px; transform: scaleX(-1) translateY(0); }
+      }
     `;
     document.head.appendChild(style);
 
@@ -192,9 +189,8 @@ var ACTIVE_EVENT = 'noel';
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
 
-    let lightsBar = null;
     if (cfg.showTopLights && cfg.lightColors.length > 0) {
-      lightsBar = document.createElement('div');
+      const lightsBar = document.createElement('div');
       lightsBar.className = 'global-event-lights';
       const count = Math.floor(window.innerWidth / 65);
       for (let i = 0; i < count; i++) {
@@ -213,8 +209,13 @@ var ACTIVE_EVENT = 'noel';
     corner.className = 'global-event-corner';
     corner.textContent = cfg.cornerDeco;
     document.body.appendChild(corner);
+    if (ACTIVE_EVENT === 'noel') {
+      const reindeer = document.createElement('div');
+      reindeer.className = 'global-event-reindeer';
+      reindeer.textContent = '🦌';
+      document.body.appendChild(reindeer);
+    }
 
-    // Tự động gắn badge lời chúc cho cả 2 hệ thống web
     const brandBox = document.querySelector('.brand-top-section') || document.querySelector('.hero-glow-card h2');
     if (brandBox && cfg.badgeText) {
       const badge = document.createElement('div');
@@ -226,20 +227,6 @@ var ACTIVE_EVENT = 'noel';
         brandBox.appendChild(badge);
       }
     }
-
-    let isRunning = true;
-    const btn = document.createElement('button');
-    btn.className = 'global-event-btn';
-    btn.innerHTML = `<span>${cfg.btnIcon}</span><span id="globalEventBtnText">${cfg.btnTextOff}</span>`;
-    btn.onclick = function () {
-      isRunning = !isRunning;
-      canvas.style.opacity = isRunning ? '1' : '0';
-      corner.style.display = isRunning ? 'block' : 'none';
-      if (lightsBar) lightsBar.style.display = isRunning ? 'flex' : 'none';
-      document.getElementById('globalEventBtnText').textContent = isRunning ? cfg.btnTextOff : cfg.btnTextOn;
-      if (isRunning) loop();
-    };
-    document.body.appendChild(btn);
 
     let items = [];
     function resize() {
@@ -260,7 +247,6 @@ var ACTIVE_EVENT = 'noel';
       }));
     }
     function loop() {
-      if (!isRunning) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const p of items) {
         p.a += p.va;
