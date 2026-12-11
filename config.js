@@ -246,18 +246,6 @@ var ACTIVE_EVENT = 'noel';
       document.body.appendChild(reindeer);
     }
 
-    const brandBox = document.querySelector('.brand-top-section') || document.querySelector('.hero-glow-card h2');
-    if (brandBox && cfg.badgeText) {
-      const badge = document.createElement('div');
-      badge.className = 'global-event-badge';
-      badge.textContent = cfg.badgeText;
-      if (brandBox.tagName === 'H2') {
-        brandBox.insertAdjacentElement('afterend', badge);
-      } else {
-        brandBox.appendChild(badge);
-      }
-    }
-
     let items = [];
     function resize() {
       canvas.width = window.innerWidth;
