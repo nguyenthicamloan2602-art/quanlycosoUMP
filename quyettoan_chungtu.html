@@ -287,8 +287,8 @@
           <button onclick="moXemTruoc('BIEN_BAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
             <i class="fa-solid fa-eye"></i> Xem trước
           </button>
-          <button onclick="taiFileWord('BIEN_BAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs">
-            <i class="fa-solid fa-download"></i> Tải Word
+          <button onclick="taiFileWord('BIEN_BAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
+            <i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive
           </button>
         </div>
       </div>
@@ -410,8 +410,8 @@
           <button onclick="moXemTruoc('QUYET_TOAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
             <i class="fa-solid fa-eye"></i> Xem trước
           </button>
-          <button onclick="taiFileWord('QUYET_TOAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs">
-            <i class="fa-solid fa-download"></i> Tải Word
+          <button onclick="taiFileWord('QUYET_TOAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
+            <i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive
           </button>
         </div>
       </div>
@@ -456,7 +456,7 @@
         <h4 id="preview-title" class="font-bold text-sm text-slate-800">Xem trước văn bản</h4>
         <div class="flex items-center gap-2">
           <button id="btn-download-from-preview" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-            <i class="fa-solid fa-file-word"></i> Tải file này (.docx)
+            <i class="fa-brands fa-google-drive"></i> Lưu Google Docs vào thư mục HĐ
           </button>
           <button onclick="dongModalPreview()" class="text-slate-400 hover:text-slate-600 text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -1415,7 +1415,7 @@
       return dsMoi;
     }
 
-        function phanTichBangDuToanThongMinh_(rows) {
+    function phanTichBangDuToanThongMinh_(rows) {
       let colMap = { noiDung: 1, nhaCungCap: -1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
       let startRow = 0;
 
@@ -1557,7 +1557,6 @@
         Swal.fire("Lỗi nạp dự toán", err.message, "error");
       }
     }
-
 
     // =========================================================================
     // MINH CHỨNG CHUYỂN KHOẢN & VẬT PHẨM
@@ -1870,7 +1869,7 @@
               </div>
               <div class="flex gap-1.5">
                 <button onclick="moXemTruoc('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem GĐN</button>
-                <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
+                <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> Lưu Docs</button>
                 <button onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
@@ -1959,7 +1958,7 @@
               </div>
               <div class="flex gap-1.5">
                 <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem Bảng kê</button>
-                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg font-bold"><i class="fa-solid fa-download"></i> Tải Word</button>
+                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> Lưu Docs</button>
                 <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
@@ -2301,16 +2300,57 @@
       return { blob, fileName: payload.fileName };
     }
 
+        function blobToBase64Pure_(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function luuBieuMauVaoDriveDocs_(loaiMau, subId) {
+      const { blob, fileName } = await taoBlobWordTuMauDrive(loaiMau, subId);
+
+      // Đảm bảo hoạt động đã có thư mục Drive trên hệ thống
+      if (!hoSo.driveFolderId) {
+        const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
+        if (!tenCT) throw new Error("Vui lòng chọn hoạt động hoặc nhập Tên chương trình trước khi lưu.");
+        await luuHoSoQuyetToanLenServer(false, true);
+      }
+      if (!hoSo.driveFolderId) throw new Error("Không xác định được thư mục Google Drive của chương trình.");
+
+      const base64Data = await blobToBase64Pure_(blob);
+      const docTitle = fileName.replace(/\.docx$/i, "");
+
+      const res = await fetch(GEMINI_BACKEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "SAVE_SETTLEMENT_GOOGLE_DOC",
+          data: {
+            folderId: hoSo.driveFolderId,
+            docTitle: docTitle,
+            base64Data: base64Data
+          }
+        })
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message || "Không thể lưu file Google Docs lên Drive.");
+
+      return { blob, fileName, docUrl: json.docUrl, docName: json.docName };
+    }
+
     async function moXemTruoc(loaiMau, subId) {
-      Swal.fire({ title: "Đang dựng bản xem trước biểu mẫu Word...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang dựng bản xem trước biểu mẫu...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const { blob, fileName } = await taoBlobWordTuMauDrive(loaiMau, subId);
         Swal.close();
         const container = document.getElementById("preview-content");
         container.innerHTML = "";
         await window.docx.renderAsync(blob, container, null, { inWrapper: false });
-        document.getElementById("preview-title").innerText = `Xem trước: ${fileName}`;
-        document.getElementById("btn-download-from-preview").onclick = () => saveAs(blob, fileName);
+        document.getElementById("preview-title").innerText = `Xem trước: ${fileName.replace(/\.docx$/i, "")}`;
+        document.getElementById("btn-download-from-preview").onclick = () => taiFileWord(loaiMau, subId);
         document.getElementById("modal-preview").classList.remove("hidden");
       } catch (e) {
         Swal.close();
@@ -2319,14 +2359,40 @@
     }
 
     async function taiFileWord(loaiMau, subId) {
-      Swal.fire({ title: "Đang xuất tệp Word (.docx)...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({
+        title: "Đang tạo file Google Docs & lưu vào thư mục hóa đơn...",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
       try {
-        const { blob, fileName } = await taoBlobWordTuMauDrive(loaiMau, subId);
+        const { blob, fileName, docUrl, docName } = await luuBieuMauVaoDriveDocs_(loaiMau, subId);
         Swal.close();
-        saveAs(blob, fileName);
+
+        const resModal = await Swal.fire({
+          icon: "success",
+          title: "Đã lưu Google Docs vào thư mục Quyết toán!",
+          html: `
+            <div class="text-xs text-slate-600 space-y-2">
+              <p>Tệp <b class="text-slate-900">${docName}</b> đã được lưu trực tiếp trong thư mục <b>3. Hóa đơn &amp; Quyết toán</b> trên Google Drive.</p>
+            </div>
+          `,
+          showCancelButton: true,
+          showDenyButton: true,
+          confirmButtonText: '<i class="fa-solid fa-up-right-from-square mr-1"></i> Mở Google Docs',
+          denyButtonText: '<i class="fa-solid fa-download mr-1"></i> Tải .docx về máy',
+          cancelButtonText: "Đóng",
+          confirmButtonColor: "#0284c7",
+          denyButtonColor: "#059669"
+        });
+
+        if (resModal.isConfirmed && docUrl) {
+          window.open(docUrl, "_blank", "noopener,noreferrer");
+        } else if (resModal.isDenied) {
+          saveAs(blob, fileName);
+        }
       } catch (e) {
         Swal.close();
-        Swal.fire("Lỗi xuất Word", e.message, "error");
+        Swal.fire("Lỗi lưu Google Docs", e.message, "error");
       }
     }
 
