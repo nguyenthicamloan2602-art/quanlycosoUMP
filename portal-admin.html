@@ -1647,24 +1647,18 @@
         showConfirmButton: false,
         showCloseButton: true,
         focusConfirm: false,
-        didOpen: () => {
+                didOpen: () => {
           if (document.activeElement) document.activeElement.blur();
           const popup = Swal.getPopup();
-          if (!popup) return;
-
-          popup.style.userSelect = "text";
-          popup.style.webkitUserSelect = "text";
-
-          popup.addEventListener("keydown", (ev) => {
-            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") {
-              const selText = window.getSelection ? window.getSelection().toString() : "";
-              if (selText && navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(selText).catch(() => {});
+          if (popup) {
+            popup.addEventListener("keydown", (ev) => {
+              if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") {
+                ev.stopPropagation();
               }
-              ev.stopPropagation();
-            }
-          }, true);
+            }, true);
+          }
         }
+
       });
     }
 

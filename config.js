@@ -5,7 +5,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbxhboku5fK4jc7tGhqSkAJ48o
 var ACTIVE_EVENT = 'noel';
 
 /* ==========================================================================
-   1. BẢO VỆ & CHẶN TẢI / SAO CHÉP GIAO DIỆN
+   1. BẢO VỆ & CHẶN TẢI / SAO CHÉP GIAO DIỆN (CHO PHÉP COPY TRONG SWEETALERT2)
    ========================================================================== */
 (function initAntiCopyAndSave() {
   if (window.__ANTI_COPY_LOADED__) return;
@@ -14,23 +14,32 @@ var ACTIVE_EVENT = 'noel';
   const isLocal = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
   if (isLocal) return;
 
+  function isInsideSwal(target) {
+    return !!(target && target.closest && target.closest(".swal2-popup, .allow-copy"));
+  }
+
   document.addEventListener("contextmenu", function (e) {
+    if (isInsideSwal(e.target)) return;
     e.preventDefault();
   });
 
   document.addEventListener("dragstart", function (e) {
+    if (isInsideSwal(e.target)) return;
     e.preventDefault();
   });
 
   document.addEventListener("copy", function (e) {
-    if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
-      e.preventDefault();
+    if (["INPUT", "TEXTAREA"].includes(e.target.tagName) || isInsideSwal(e.target)) {
+      return;
     }
+    e.preventDefault();
   });
+
   document.addEventListener("cut", function (e) {
-    if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
-      e.preventDefault();
+    if (["INPUT", "TEXTAREA"].includes(e.target.tagName) || isInsideSwal(e.target)) {
+      return;
     }
+    e.preventDefault();
   });
 
   const protectStyle = document.createElement("style");
@@ -42,7 +51,7 @@ var ACTIVE_EVENT = 'noel';
       user-select: none !important;
       -webkit-touch-callout: none !important;
     }
-    input, textarea {
+    input, textarea, .swal2-popup, .swal2-popup *, .allow-copy, .allow-copy * {
       -webkit-user-select: text !important;
       -moz-user-select: text !important;
       -ms-user-select: text !important;
@@ -57,6 +66,7 @@ var ACTIVE_EVENT = 'noel';
   document.addEventListener("keydown", function (e) {
     const key = e.key.toUpperCase();
     const isInput = ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    const inSwal = isInsideSwal(e.target);
 
     if (e.key === "F12") {
       e.preventDefault();
@@ -66,7 +76,7 @@ var ACTIVE_EVENT = 'noel';
       e.preventDefault();
       return false;
     }
-    if (e.ctrlKey && !e.shiftKey && !isInput && (key === "A" || key === "C")) {
+    if (e.ctrlKey && !e.shiftKey && !isInput && !inSwal && (key === "A" || key === "C")) {
       e.preventDefault();
       return false;
     }
@@ -211,31 +221,25 @@ var ACTIVE_EVENT = 'noel';
     corner.className = 'global-event-corner';
     corner.textContent = cfg.cornerDeco;
     document.body.appendChild(corner);
+
     if (ACTIVE_EVENT === 'noel') {
       const reindeer = document.createElement('div');
       reindeer.className = 'global-event-reindeer';
       reindeer.innerHTML = `
         <svg viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Thân & chân -->
           <rect x="23" y="54" width="5" height="14" rx="2.5" fill="#92400E"/>
           <rect x="36" y="54" width="5" height="14" rx="2.5" fill="#92400E"/>
           <ellipse cx="32" cy="48" rx="12" ry="13" fill="#B45309"/>
           <ellipse cx="32" cy="49" rx="7" ry="9" fill="#FDE68A"/>
-          <!-- Khăn choàng đỏ -->
           <path d="M21 37C26 40 38 40 43 37" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
           <path d="M37 38L41 47" stroke="#DC2626" stroke-width="4.5" stroke-linecap="round"/>
-          <!-- Phần đầu lắc lư nhẹ -->
           <g class="reindeer-head-group">
-            <!-- Sừng -->
             <path d="M25 18L20 7M22 12L17 11M23 10L26 6" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M39 18L44 7M42 12L47 11M41 10L38 6" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Tai -->
             <ellipse cx="18" cy="22" rx="4.5" ry="2.5" transform="rotate(-25 18 22)" fill="#B45309"/>
             <ellipse cx="46" cy="22" rx="4.5" ry="2.5" transform="rotate(25 46 22)" fill="#B45309"/>
-            <!-- Đầu & Mõm -->
             <circle cx="32" cy="25" r="12" fill="#B45309"/>
             <ellipse cx="32" cy="29" rx="7.5" ry="5.5" fill="#FCD34D"/>
-            <!-- Mắt & Mũi đỏ -->
             <circle cx="27.5" cy="22.5" r="1.7" fill="#1E293B"/>
             <circle cx="36.5" cy="22.5" r="1.7" fill="#1E293B"/>
             <circle cx="32" cy="27.5" r="3" fill="#EF4444"/>
