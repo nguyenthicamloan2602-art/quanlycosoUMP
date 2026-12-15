@@ -1643,10 +1643,12 @@
             </button>
           </div>
         `,
-                width: '580px',
+        width: '580px',
         showConfirmButton: false,
         showCloseButton: true,
+        focusConfirm: false,
         didOpen: () => {
+          if (document.activeElement) document.activeElement.blur();
           const popup = Swal.getPopup();
           if (popup) {
             popup.addEventListener("keydown", (ev) => {
