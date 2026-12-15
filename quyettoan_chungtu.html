@@ -662,15 +662,11 @@
     }
 
     function formatChucVuGiao(cv) {
-      const s = String(cv || "").trim();
-      if (!s) return "đại diện bên giao";
-      return /đại diện/i.test(s) ? s : `${s}, đại diện bên giao`;
+      return String(cv || "").trim();
     }
 
     function formatChucVuNhan(cv) {
-      const s = String(cv || "").trim();
-      if (!s) return "đại diện bên nhận";
-      return /đại diện/i.test(s) ? s : `${s}, đại diện bên nhận`;
+      return String(cv || "").trim();
     }
 
     function quayLaiTrangTruoc() {
@@ -2191,7 +2187,7 @@
       let res = "";
       for (let i = grp.length - 1; i >= 0; i--) { const num = parseInt(grp[i], 10); if (num > 0) res += docBa(num, i < grp.length - 1) + hang[i] + " "; }
       res = res.trim();
-      return (res.charAt(0).toUpperCase() + res.slice(1) + " đồng.").replace(/\s+/g, " ");
+      return (res.charAt(0).toUpperCase() + res.slice(1) + " đồng").replace(/\s+/g, " ");
     }
 
     function chuanBiDuLieuDocx(loaiMau, subId) {
