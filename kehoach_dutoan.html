@@ -602,6 +602,86 @@
             </section>
             
             <!-- =============================================================== -->
+            <!-- DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ                         -->
+            <!-- =============================================================== -->
+            <section id="view-ustep-3" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+                <div class="font-black uppercase text-sm text-amber-900">
+                  <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa mục lập Dự toán kinh phí
+                </div>
+                <p>Mục này mở khóa khi hoạt động có đăng ký nguồn <b>Kinh phí Đoàn – Hội</b> và đã hoàn thiện <b>Kế hoạch tổ chức</b>.</p>
+              </div>
+
+              <div id="dt-form-wrap" class="space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
+                  <div>
+                    <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Tờ trình &amp; Bảng dự toán kinh phí</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Kê khai các hạng mục chi tiết hoặc nạp từ tệp Word/Excel và kiểm tra bản Tờ trình trước khi lưu.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="badge-step3-locked" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                      <i class="fa-solid fa-lock mr-1"></i> Đã lưu &amp; khóa chỉnh sửa
+                    </span>
+                    <button type="button" id="btn-them-dong-dt" onclick="themDongUserDuToan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                      + Thêm hạng mục
+                    </button>
+                    <button type="button" id="btn-tra-cuu-dt" onclick="aiGoiYDuToanChoDong()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-magnifying-glass-dollar"></i> Tra cứu định mức &amp; NCC
+                    </button>
+                    <button type="button" id="btn-xem-truoc-dt" onclick="moXemTruocDuToanUser()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                      <i class="fa-solid fa-file-word"></i> Xem trước Tờ trình &amp; Lưu
+                    </button>
+                  </div>
+                </div>
+
+                <!-- KHUNG NẠP NHANH TỪ FILE WORD (.docx) HOẶC EXCEL (.xlsx/.xls) -->
+                <div id="box-upload-dt-file" class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div class="space-y-0.5">
+                    <div class="font-extrabold text-sky-950">
+                      <i class="fa-solid fa-file-import text-sky-600 mr-1"></i> Nhập nhanh bảng dự toán từ tệp Word hoặc Excel có sẵn
+                    </div>
+                    <div class="text-slate-600">
+                      Chọn tệp <b>.docx, .xlsx, .xls</b> chứa bảng dự toán (các cột: <i>STT, Nội dung chi, ĐVT, Số lượng, Đơn giá, Thành tiền</i>). Hệ thống sẽ tự động đọc dữ liệu lên bảng bên dưới để kiểm tra và lưu.
+                    </div>
+                  </div>
+                  <div class="shrink-0">
+                    <input type="file" id="input-import-dt-file" accept=".docx,.xlsx,.xls" class="hidden" onchange="xuLyNhapDuToanTuWordExcel(event)">
+                    <button type="button" id="btn-import-dt-file" onclick="document.getElementById('input-import-dt-file').click()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-2xs">
+                      <i class="fa-solid fa-file-arrow-up"></i> Nạp từ Word / Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div id="ai-suggestion-box" class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 space-y-1.5"></div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[920px]">
+                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th class="p-3 w-12 text-center">STT</th>
+                        <th class="p-3 min-w-[210px]">Nội dung chi dự toán</th>
+                        <th class="p-3 min-w-[170px]">Đơn vị cung ứng / NCC</th>
+                        <th class="p-3 w-20 text-center">ĐVT</th>
+                        <th class="p-3 w-20 text-right">SL</th>
+                        <th class="p-3 w-32 text-right">Đơn giá (đ)</th>
+                        <th class="p-3 w-32 text-right">Thành tiền</th>
+                        <th class="p-3 w-20 text-center">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-user-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
+                    <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                      <tr>
+                        <td colspan="6" class="p-3.5 text-right text-slate-600">TỔNG KINH PHÍ DỰ TOÁN TỜ TRÌNH:</td>
+                        <td class="p-3.5 text-right font-black text-sky-700 text-base" id="user-dt-tong">0 đ</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- =============================================================== -->
             <!-- DANH MỤC 4: DANH SÁCH THAM GIA (BTC & NGƯỜI THAM GIA)           -->
             <!-- =============================================================== -->
             <section id="view-ustep-5" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
@@ -796,7 +876,7 @@
                 </div>
                 <div id="adm-approved-dt-status" class="text-slate-600">Chưa có tệp dự toán phê duyệt tải lên.</div>
               </div>
-                            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-2 shrink-0">
                 <input type="file" id="adm-input-approved-dt" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" onchange="admUploadApprovedDuToan(event)">
                 <button type="button" onclick="document.getElementById('adm-input-approved-dt').click()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs">
                   <i class="fa-solid fa-cloud-arrow-up"></i> Tải tệp dự toán duyệt
