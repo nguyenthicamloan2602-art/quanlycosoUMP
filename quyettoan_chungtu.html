@@ -72,6 +72,17 @@
     .textLayer span { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
     .pan-mode { cursor: grab !important; user-select: none !important; }
     .pan-mode:active { cursor: grabbing !important; }
+        #preview-content, #preview-content * {
+      font-family: "Times New Roman", Times, serif !important;
+    }
+    #preview-content .docx-wrapper {
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    #preview-content section.docx {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+      margin: 0 auto !important;
+    }
   </style>
 </head>
 
@@ -2385,7 +2396,12 @@
         Swal.close();
         const container = document.getElementById("preview-content");
         container.innerHTML = "";
-        await window.docx.renderAsync(blob, container, null, { inWrapper: false });
+        await window.docx.renderAsync(blob, container, null, {
+          inWrapper: true,
+          ignoreWidth: false,
+          ignoreHeight: false,
+          ignoreFonts: false
+        });
         document.getElementById("preview-title").innerText = `Xem trước: ${fileName.replace(/\.docx$/i, "")}`;
         document.getElementById("btn-download-from-preview").onclick = () => taiFileWord(loaiMau, subId);
         document.getElementById("modal-preview").classList.remove("hidden");
