@@ -68,6 +68,15 @@
       0%, 100% { opacity: 1; }
       50% { opacity: .45; }
     }
+  .swal2-popup,
+  .swal2-popup *,
+  .select-text,
+  .select-text * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+}
+
   </style>
 </head>
 
@@ -1637,6 +1646,16 @@
         width: '580px',
         showConfirmButton: false,
         showCloseButton: true
+        didOpen: () => {
+          const popup = Swal.getPopup();
+          if (popup) {
+            popup.addEventListener("keydown", (ev) => {
+              if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") {
+                ev.stopPropagation();
+              }
+            }, true);
+          }
+        }
       });
     }
 
