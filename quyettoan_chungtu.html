@@ -1272,6 +1272,63 @@
     // =========================================================================
     // ĐỌC FILE DỰ TOÁN (.DOCX / .PDF)
     // =========================================================================
+        function phanTichBangDuToanThongMinh_(rows) {
+      let colMap = { noiDung: 1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
+      let startRow = 0;
+
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const rowLower = rows[r].map(c => String(c || "").toLowerCase().trim());
+        const idxNd = rowLower.findIndex(c => c.includes("nội dung") || c.includes("hạng mục") || c.includes("tên hàng"));
+        const idxDg = rowLower.findIndex(c => c.includes("đơn giá") || c.includes("số tiền"));
+        const idxTt = rowLower.findIndex((c, idx) => idx > Math.max(idxNd, idxDg) && (c.includes("thành tiền") || c.includes("tổng")));
+        if (idxNd !== -1 && (idxDg !== -1 || idxTt !== -1)) {
+          colMap.noiDung = idxNd;
+          colMap.donGia = idxDg;
+          colMap.thanhTien = idxTt;
+          colMap.dvt = rowLower.findIndex(c => c.includes("đvt") || c.includes("đơn vị tính"));
+          colMap.sl = rowLower.findIndex(c => c === "sl" || c.includes("số lượng"));
+          startRow = r + 1;
+          break;
+        }
+      }
+
+      const dsMoi = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const cells = rows[i];
+        if (!cells || cells.length < 3) continue;
+
+        const ten = String(cells[colMap.noiDung] || "").trim();
+        if (!ten || /^(stt|nội dung|tổng cộng|cộng:|bằng chữ)/i.test(ten)) continue;
+
+        const dvt = colMap.dvt !== -1 ? String(cells[colMap.dvt] || "Cái").trim() : "Cái";
+        const slRaw = colMap.sl !== -1 ? String(cells[colMap.sl] || "1").replace(/[^\d.,]/g, "").replace(",", ".") : "1";
+        const sl = parseFloat(slRaw) || 1;
+        const dg = colMap.donGia !== -1 ? chuanHoaSoTienVN(cells[colMap.donGia]) : 0;
+        const ttCol = colMap.thanhTien !== -1 ? chuanHoaSoTienVN(cells[colMap.thanhTien]) : 0;
+
+        // Dự phòng nếu bảng lệch cột: lấy số tiền lớn nhất ở các cột cuối hàng
+        let tt = ttCol > 0 ? ttCol : Math.round(sl * dg);
+        if (tt === 0) {
+          const nums = cells.slice(2).map(c => chuanHoaSoTienVN(c)).filter(n => n >= 1000);
+          if (nums.length > 0) tt = nums[nums.length - 1];
+        }
+
+        const finalDg = dg > 0 ? dg : (sl > 0 ? Math.round(tt / sl) : tt);
+        if (tt > 0) {
+          dsMoi.push({
+            noiDung: ten,
+            dvt: dvt || "Cái",
+            soLuong: sl,
+            donGia: finalDg,
+            thanhTienDT: tt,
+            mappedHoaDonIds: [],
+            tienThucTeTuNhap: null
+          });
+        }
+      }
+      return dsMoi;
+    }
+
     async function xuLyTaiFileDuToan(e) {
       const file = e.target.files[0];
       e.target.value = "";
@@ -1307,24 +1364,30 @@
           const arrayBuffer = await file.arrayBuffer();
           const result = await mammoth.convertToHtml({ arrayBuffer });
           const doc = new DOMParser().parseFromString(result.value, "text/html");
-          doc.querySelectorAll("table tr").forEach(tr => {
-            const cells = Array.from(tr.querySelectorAll("td, th")).map(c => c.textContent.trim());
-            if (cells.length >= 5) {
-              const ten = cells[1], dvt = cells[2];
-              const sl = parseFloat(cells[3].replace(/[^\d\.,]/g, "").replace(",", ".")) || 1;
-              const dg = chuanHoaSoTienVN(cells[4]);
-              const tt = cells[5] ? chuanHoaSoTienVN(cells[5]) : (sl * dg);
-              if (ten && !/nội dung|tổng cộng/i.test(ten) && tt > 0) {
-                dsMoi.push({ noiDung: ten, dvt: dvt || "Cái", soLuong: sl, donGia: dg, thanhTienDT: tt, mappedHoaDonIds: [], tienThucTeTuNhap: null });
-              }
-            }
-          });
+          const rawRows = Array.from(doc.querySelectorAll("table tr")).map(tr =>
+            Array.from(tr.querySelectorAll("td, th")).map(c => c.textContent.replace(/\s+/g, " ").trim())
+          );
+          dsMoi = phanTichBangDuToanThongMinh_(rawRows);
+        } else if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
+          if (typeof XLSX === "undefined") {
+            const s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js";
+            document.head.appendChild(s);
+            await new Promise(r => s.onload = r);
+          }
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+          const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+          dsMoi = phanTichBangDuToanThongMinh_(rawRows);
+        } else if (lowerName.endsWith(".doc")) {
+          throw new Error("Tệp định dạng .doc cũ chưa hỗ trợ đọc trực tiếp. Vui lòng mở bằng Word, chọn Lưu dưới dạng .docx hoặc .pdf rồi nạp lại!");
         }
 
-        if (!dsMoi.length) throw new Error("Không tìm thấy bảng kinh phí hợp lệ trong file.");
+        if (!dsMoi.length) throw new Error("Không tìm thấy bảng kinh phí hợp lệ trong file. Hãy kiểm tra lại bảng có đủ cột Nội dung và Thành tiền.");
         hoSo.duToanItems = dsMoi;
         Swal.close();
         renderAll();
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã nạp ${dsMoi.length} mục dự toán!`, showConfirmButton: false, timer: 1600 });
       } catch (err) {
         Swal.close();
         Swal.fire("Lỗi nạp dự toán", err.message, "error");
