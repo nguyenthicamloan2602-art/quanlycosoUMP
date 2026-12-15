@@ -739,7 +739,7 @@
       }
     }
 
-    function chonHoatDongTuDanhSach(maHD) {
+    async function chonHoatDongTuDanhSach(maHD) {
       if (!maHD) {
         hoSo = taoHoSoRong_(document.getElementById("inp_ten_chuong_trinh").value.trim());
         document.getElementById("btn-open-drive-folder").classList.add("hidden");
@@ -761,9 +761,10 @@
         danhSachBangKe: (Array.isArray(found.danhSachBangKe) && found.danhSachBangKe.length) ? found.danhSachBangKe : base.danhSachBangKe,
         quyetToan: { minhChungCK: [], hoaDonVatPham: [], ...(found.quyetToan || {}) }
       };
-      
+
       document.getElementById("inp_link_hinh_anh").value = hoSo.linkHinhAnh || "";
       document.getElementById("inp_ten_chuong_trinh").value = hoSo.tenChuongTrinh;
+
       const driveBtn = document.getElementById("btn-open-drive-folder");
       if (hoSo.driveFolderUrl) {
         driveBtn.href = hoSo.driveFolderUrl;
@@ -774,6 +775,77 @@
       }
 
       renderAll();
+
+      // Tự động quét & khôi phục các tệp chứng từ đã có sẵn trên thư mục Drive của hoạt động
+      if (hoSo.driveFolderId) {
+        try {
+          const res = await fetch(`${GEMINI_BACKEND_URL}?action=LIST_ACTIVITY_DRIVE_FILES&folderId=${encodeURIComponent(hoSo.driveFolderId)}&t=${Date.now()}`);
+          const json = await res.json();
+          if (json && json.success && Array.isArray(json.files) && json.files.length > 0) {
+            let hasNewSync = false;
+
+            json.files.forEach(f => {
+              const fName = String(f.fileName || "");
+              const isInQtFolder = f.subFolder === "3. Hóa đơn & Quyết toán";
+              if (!isInQtFolder) return;
+
+              // 1. Khôi phục Google Sheet Danh sách chi tiền
+              if (fName.startsWith("Danh_sach_chi_tien_") || f.mimeType === "application/vnd.google-apps.spreadsheet") {
+                if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetUrl) {
+                  hoSo.danhSachChiSheet = {
+                    sheetId: f.fileId,
+                    sheetUrl: f.fileUrl,
+                    sheetName: fName
+                  };
+                  hasNewSync = true;
+                }
+              }
+              // 2. Khôi phục Minh chứng chuyển khoản (UNC_)
+              else if (fName.startsWith("UNC_")) {
+                const existedCk = (hoSo.quyetToan.minhChungCK || []).some(x => x.fileId === f.fileId || x.name === fName.replace(/^UNC_/, ""));
+                if (!existedCk) {
+                  hoSo.quyetToan.minhChungCK.push({
+                    name: fName.replace(/^UNC_/, ""),
+                    fileId: f.fileId,
+                    fileUrl: f.fileUrl,
+                    uploadedAt: f.updatedAt
+                  });
+                  hasNewSync = true;
+                }
+              }
+              // 3. Khôi phục Hóa đơn điện tử (HD_)
+              else if (fName.startsWith("HD_")) {
+                const existedHd = (hoSo.danhSachHoaDon || []).some(h => h.driveFileId === f.fileId || h.driveFileName === fName);
+                if (!existedHd) {
+                  const soHdGuess = (fName.match(/(\d+)\.[^.]+$/) || [])[1] || fName.replace(/^HD_/, "").replace(/\.[^.]+$/, "");
+                  hoSo.danhSachHoaDon.push({
+                    id: "hd_drive_" + f.fileId,
+                    donViBan: "Hóa đơn đã lưu trên Drive (bấm để đọc chi tiết)",
+                    diaChi: "TP. Hồ Chí Minh",
+                    soHD: soHdGuess,
+                    ngayHD: getNgayLapISO(),
+                    stk: "",
+                    nganHang: "",
+                    items: [],
+                    tongTien: 0,
+                    driveFileId: f.fileId,
+                    driveFileUrl: f.fileUrl,
+                    driveFileName: fName
+                  });
+                  hasNewSync = true;
+                }
+              }
+            });
+
+            if (hasNewSync) {
+              renderAll();
+              luuHoSoQuyetToanLenServer(false, true);
+            }
+          }
+        } catch (e) {
+          console.warn("Lỗi đồng bộ file từ Drive:", e);
+        }
+      }
     }
 
     async function luuHoSoQuyetToanLenServer(isSubmitFinal) {
@@ -1104,6 +1176,20 @@
             const isPdf = (json.mimeType || "").includes("pdf") || (json.fileName || "").toLowerCase().endsWith(".pdf");
             const fType = isXml ? "xml" : (isPdf ? "pdf" : "image");
             const pHtml = isXml ? taoHtmlXemTruocXML(hd) : "";
+
+            // Nếu hóa đơn được khôi phục từ Drive và chưa có dữ liệu bóc tách, tự chạy AI đọc file gốc
+            if ((!hd.items || hd.items.length === 0) && Number(hd.tongTien || 0) === 0 && !isXml) {
+              Swal.fire({ title: "Đang trích xuất dữ liệu từ bản gốc trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+              const parsed = await goiBackendTrichXuatHoaDon(json.base64, blob.type || "application/pdf");
+              Swal.close();
+              parsed.driveFileId = hd.driveFileId;
+              parsed.driveFileUrl = hd.driveFileUrl;
+              parsed.driveFileName = hd.driveFileName;
+              invoiceFileCache[hdId] = { fileType: fType, rawFile: fileObj, previewHtml: pHtml };
+              currentReviewMeta = { fileType: fType, rawFile: fileObj, previewHtml: pHtml, driveFileId: hd.driveFileId, driveFileUrl: hd.driveFileUrl, driveFileName: hd.driveFileName };
+              hienThiModalReviewVoiDuLieu(parsed, fType, fileObj, pHtml);
+              return;
+            }
 
             invoiceFileCache[hdId] = { fileType: fType, rawFile: fileObj, previewHtml: pHtml };
             currentReviewMeta = { fileType: fType, rawFile: fileObj, previewHtml: pHtml, driveFileId: hd.driveFileId, driveFileUrl: hd.driveFileUrl, driveFileName: hd.driveFileName };
