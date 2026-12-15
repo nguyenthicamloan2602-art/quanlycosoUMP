@@ -16,6 +16,7 @@
     }
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.4/dist/pizzip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
@@ -182,11 +183,10 @@
               <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 mục</span>
             </div>
 
-            <input type="file" id="input-file-dutoan" accept=".docx,.pdf" class="hidden" onchange="xuLyTaiFileDuToan(event)">
+            <input type="file" id="input-file-dutoan" accept=".docx,.xlsx,.xls,.pdf" class="hidden" onchange="xuLyTaiFileDuToan(event)">
             <button onclick="document.getElementById('input-file-dutoan').click()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
-              <i class="fa-solid fa-upload"></i> Nạp thêm Dự toán (.DOCX / .PDF)
+              <i class="fa-solid fa-upload"></i> Nạp Dự toán (.DOCX / .XLSX / .PDF)
             </button>
-
             <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
           </div>
 
@@ -1415,11 +1415,70 @@
       return dsMoi;
     }
 
+        function phanTichBangDuToanThongMinh_(rows) {
+      let colMap = { noiDung: 1, nhaCungCap: -1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
+      let startRow = 0;
+
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const rowLower = rows[r].map(c => String(c || "").toLowerCase().trim());
+        const idxNd = rowLower.findIndex(c => c.includes("nội dung") || c.includes("hạng mục") || c.includes("tên hàng"));
+        const idxDg = rowLower.findIndex(c => c.includes("đơn giá") || c.includes("số tiền"));
+        const idxTt = rowLower.findIndex((c, idx) => idx > Math.max(idxNd, idxDg) && (c.includes("thành tiền") || c.includes("tổng")));
+        if (idxNd !== -1 && (idxDg !== -1 || idxTt !== -1)) {
+          colMap.noiDung = idxNd;
+          colMap.donGia = idxDg;
+          colMap.thanhTien = idxTt;
+          colMap.nhaCungCap = rowLower.findIndex(c => c.includes("cung ứng") || c.includes("ncc") || c.includes("nhà cung"));
+          colMap.dvt = rowLower.findIndex(c => c.includes("đvt") || c.includes("đơn vị tính"));
+          colMap.sl = rowLower.findIndex(c => c === "sl" || c.includes("số lượng"));
+          startRow = r + 1;
+          break;
+        }
+      }
+
+      const dsMoi = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const cells = rows[i];
+        if (!cells || cells.length < 3) continue;
+
+        const ten = String(cells[colMap.noiDung] || "").trim();
+        if (!ten || /^(stt|nội dung|tổng cộng|cộng:|bằng chữ)/i.test(ten)) continue;
+
+        const ncc = colMap.nhaCungCap !== -1 ? String(cells[colMap.nhaCungCap] || "").trim() : "";
+        const dvt = colMap.dvt !== -1 ? String(cells[colMap.dvt] || "Cái").trim() : "Cái";
+        const slRaw = colMap.sl !== -1 ? String(cells[colMap.sl] || "1").replace(/[^\d.,]/g, "").replace(",", ".") : "1";
+        const sl = parseFloat(slRaw) || 1;
+        const dg = colMap.donGia !== -1 ? chuanHoaSoTienVN(cells[colMap.donGia]) : 0;
+        const ttCol = colMap.thanhTien !== -1 ? chuanHoaSoTienVN(cells[colMap.thanhTien]) : 0;
+
+        let tt = ttCol > 0 ? ttCol : Math.round(sl * dg);
+        if (tt === 0) {
+          const nums = cells.slice(2).map(c => chuanHoaSoTienVN(c)).filter(n => n >= 1000);
+          if (nums.length > 0) tt = nums[nums.length - 1];
+        }
+
+        const finalDg = dg > 0 ? dg : (sl > 0 ? Math.round(tt / sl) : tt);
+        if (tt > 0) {
+          dsMoi.push({
+            noiDung: ten,
+            nhaCungCap: ncc,
+            dvt: dvt || "Cái",
+            soLuong: sl,
+            donGia: finalDg,
+            thanhTienDT: tt,
+            mappedHoaDonIds: [],
+            tienThucTeTuNhap: null
+          });
+        }
+      }
+      return dsMoi;
+    }
+
     async function xuLyTaiFileDuToan(e) {
       const file = e.target.files[0];
       e.target.value = "";
       if (!file) return;
-      Swal.fire({ title: "Đang trích xuất bảng dự toán...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: `Đang đọc bảng dự toán từ "${file.name}"...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const lowerName = file.name.toLowerCase();
         let dsMoi = [];
@@ -1439,6 +1498,7 @@
           const items = (json.budget && Array.isArray(json.budget.items)) ? json.budget.items : [];
           dsMoi = items.map(it => ({
             noiDung: String(it.noiDung || "").trim(),
+            nhaCungCap: "",
             dvt: String(it.dvt || "Cái").trim(),
             soLuong: Number(it.soLuong || 1),
             donGia: Number(it.donGia || 0),
@@ -1455,30 +1515,49 @@
           );
           dsMoi = phanTichBangDuToanThongMinh_(rawRows);
         } else if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
-          if (typeof XLSX === "undefined") {
-            const s = document.createElement("script");
-            s.src = "https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js";
-            document.head.appendChild(s);
-            await new Promise(r => s.onload = r);
-          }
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
           const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
           dsMoi = phanTichBangDuToanThongMinh_(rawRows);
         } else if (lowerName.endsWith(".doc")) {
-          throw new Error("Tệp định dạng .doc cũ chưa hỗ trợ đọc trực tiếp. Vui lòng mở bằng Word, chọn Lưu dưới dạng .docx hoặc .pdf rồi nạp lại!");
+          throw new Error("Định dạng .doc cũ chưa hỗ trợ đọc trực tiếp. Vui lòng lưu file sang .docx, .xlsx hoặc .pdf rồi nạp lại!");
         }
 
-        if (!dsMoi.length) throw new Error("Không tìm thấy bảng kinh phí hợp lệ trong file. Hãy kiểm tra lại bảng có đủ cột Nội dung và Thành tiền.");
+        if (!dsMoi.length) throw new Error("Không tìm thấy bảng kinh phí hợp lệ trong file.");
         hoSo.duToanItems = dsMoi;
+        hoSo.duToanToTrinh = dsMoi.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
+
+        // Lưu bản file dự toán vào thư mục "2. Dự toán" trên Drive nếu đã có folderId
+        if (hoSo.driveFolderId) {
+          try {
+            const dataUrl = await docFileThanhDataURL(file);
+            await fetch(GEMINI_BACKEND_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "UPLOAD_FILE_TO_ACTIVITY_FOLDER",
+                data: {
+                  folderId: hoSo.driveFolderId,
+                  subFolderName: "2. Dự toán",
+                  fileName: "Du_toan_QT_" + file.name,
+                  mimeType: file.type || "application/octet-stream",
+                  base64Data: dataUrl.split(",")[1]
+                }
+              })
+            });
+          } catch (e) {}
+        }
+
         Swal.close();
         renderAll();
-        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã nạp ${dsMoi.length} mục dự toán!`, showConfirmButton: false, timer: 1600 });
+        luuHoSoQuyetToanLenServer(false, true); // Tự lưu ngầm vào Google Sheet để đồng bộ 2 trang
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã nạp & đồng bộ ${dsMoi.length} mục dự toán!`, showConfirmButton: false, timer: 1800 });
       } catch (err) {
         Swal.close();
         Swal.fire("Lỗi nạp dự toán", err.message, "error");
       }
     }
+
 
     // =========================================================================
     // MINH CHỨNG CHUYỂN KHOẢN & VẬT PHẨM
