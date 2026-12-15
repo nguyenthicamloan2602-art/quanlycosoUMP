@@ -558,7 +558,7 @@
     let currentSessionUser = null;
     let workingYear = new Date().getFullYear();
     let allActivitiesList = [];
-
+    let isAdminMode = false;
     let hoSo = taoHoSoRong_("");
     let currentReviewItems = [];
     let currentPdfPage = null;
@@ -711,15 +711,16 @@
 
     async function taiDanhSachHoatDongTuSheet(autoSelectMaHD = null) {
       const sel = document.getElementById("select-activity-from-sheet");
+      const inpTenCT = document.getElementById("inp_ten_chuong_trinh");
       const u = currentSessionUser || {};
       const roleStr = String(u.role || "").toUpperCase();
-      const isAdmin = roleStr.includes("ADMIN") || roleStr.includes("QTV") || (new URLSearchParams(window.location.search).get("from") === "admin");
+      isAdminMode = roleStr.includes("ADMIN") || roleStr.includes("QTV") || (new URLSearchParams(window.location.search).get("from") === "admin");
 
       try {
         const qs = new URLSearchParams({
           action: "GET_ALL_HOAT_DONG_KINH_PHI",
           year: workingYear,
-          role: isAdmin ? "ADMIN" : "USER",
+          role: isAdminMode ? "ADMIN" : "USER",
           username: u.username || "",
           tenDonVi: u.tenDonVi || u.hoTen || ""
         });
@@ -727,15 +728,38 @@
         const data = await res.json();
         allActivitiesList = (data && data.success && Array.isArray(data.list)) ? data.list : [];
 
-        sel.innerHTML = `<option value="">-- Nhập tự do (Chưa gắn hoạt động trên Sheet) --</option>` +
-          allActivitiesList.map(a => `<option value="${a.maHD}">[${a.tenDonVi || "Đơn vị"}] ${a.tenHoatDong}</option>`).join("");
+        if (isAdminMode) {
+          sel.innerHTML = `<option value="">-- Tạo mới / Nhập tự do (Dành cho QTV) --</option>` +
+            allActivitiesList.map(a => `<option value="${a.maHD}">[${a.tenDonVi || "Đơn vị"}] ${a.tenHoatDong}</option>`).join("");
+          if (inpTenCT) inpTenCT.readOnly = false;
 
-        if (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD)) {
-          sel.value = autoSelectMaHD;
-          chonHoatDongTuDanhSach(autoSelectMaHD);
+          if (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD)) {
+            sel.value = autoSelectMaHD;
+            await chonHoatDongTuDanhSach(autoSelectMaHD);
+          }
+        } else {
+          // Chế độ User: Không cho nhập tự do, bắt buộc chọn từ danh sách hoạt động của đơn vị
+          if (!allActivitiesList.length) {
+            sel.innerHTML = `<option value="">-- Đơn vị chưa có hoạt động nào được đăng ký trong năm ${workingYear} --</option>`;
+            if (inpTenCT) {
+              inpTenCT.value = "";
+              inpTenCT.readOnly = true;
+              inpTenCT.placeholder = "Vui lòng đăng ký hoạt động ở mục Kế hoạch & Dự toán trước";
+            }
+            return;
+          }
+
+          sel.innerHTML = allActivitiesList.map(a => `<option value="${a.maHD}">${a.tenHoatDong}</option>`).join("");
+          const targetMaHD = (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD))
+            ? autoSelectMaHD
+            : allActivitiesList[0].maHD;
+          sel.value = targetMaHD;
+          await chonHoatDongTuDanhSach(targetMaHD);
         }
       } catch (e) {
-        sel.innerHTML = `<option value="">-- Chế độ lập hồ sơ độc lập --</option>`;
+        sel.innerHTML = isAdminMode
+          ? `<option value="">-- Tạo mới / Nhập tự do (Dành cho QTV) --</option>`
+          : `<option value="">-- Lỗi tải danh sách hoạt động --</option>`;
       }
     }
 
@@ -848,28 +872,64 @@
       }
     }
 
-    async function luuHoSoQuyetToanLenServer(isSubmitFinal) {
+    async function luuHoSoQuyetToanLenServer(isSubmitFinal, isSilent = false) {
+      if (!isAdminMode && !hoSo.maHD) {
+        if (!isSilent) {
+          Swal.fire(
+            "Chưa chọn hoạt động",
+            "Đơn vị vui lòng chọn hoạt động trong danh sách đã đăng ký (không tự tạo mới tại phân hệ Quyết toán).",
+            "warning"
+          );
+        }
+        return null;
+      }
+
       const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
-      if (!tenCT) return Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động.", "warning");
+      if (!tenCT) {
+        if (!isSilent) {
+          Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động.", "warning");
+        }
+        return null;
+      }
       hoSo.tenChuongTrinh = tenCT;
 
+      // Nếu Admin gõ tên chương trình trùng với chương trình đã có trên Sheet thì tự gắn đúng maHD và thư mục Drive
+      if (!hoSo.maHD && Array.isArray(allActivitiesList)) {
+        const matched = allActivitiesList.find(a =>
+          String(a.tenHoatDong || "").trim().toLowerCase() === tenCT.toLowerCase()
+        );
+        if (matched) {
+          hoSo.maHD = matched.maHD;
+          hoSo.tenDonVi = matched.tenDonVi || hoSo.tenDonVi;
+          hoSo.driveFolderId = matched.driveFolderId || hoSo.driveFolderId;
+          hoSo.driveFolderUrl = matched.driveFolderUrl || hoSo.driveFolderUrl;
+        }
+      }
+
       const u = currentSessionUser || {};
+      const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
       const maHD = hoSo.maHD || ("HDKP_" + Date.now());
       hoSo.maHD = maHD;
 
-      // Tính tổng thực tế từ Bảng quyết toán
+      // Tính tổng thực tế từ Bảng quyết toán (ưu tiên số tiền đối ứng/nhập tay, dự phòng tổng hóa đơn)
       const tongTT = (hoSo.duToanItems || []).reduce((s, it) => s + tinhTienThucTeDongDT(it), 0)
         || (hoSo.danhSachHoaDon || []).reduce((s, h) => s + (Number(h.tongTien) || 0), 0);
 
-      Swal.fire({ title: "Đang lưu dữ liệu & đồng bộ Google Sheet...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      if (!isSilent) {
+        Swal.fire({
+          title: "Đang lưu dữ liệu & đồng bộ Google Sheet...",
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+      }
+
       try {
         const payload = {
           maHD,
           namTaiChinh: workingYear,
           tenHoatDong: tenCT,
-          // Giữ nguyên tenDonVi gốc nếu hoạt động đã có trên Sheet, tránh bị ghi đè tên người duyệt
-          tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || DEFAULT_DON_VI,
-          username: hoSo.username || u.username || "",
+          tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit,
+          username: hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : ""),
           duToanItems: hoSo.duToanItems,
           danhSachHoaDon: hoSo.danhSachHoaDon,
           danhSachGDN: hoSo.danhSachGDN,
@@ -878,7 +938,6 @@
           thanhToanThucTe: tongTT,
           linkHinhAnh: document.getElementById("inp_link_hinh_anh").value.trim(),
           danhSachChiSheet: hoSo.danhSachChiSheet || null,
-
           ...(isSubmitFinal ? { chkThanhToan: true, trangThaiBuoc: "DA_QUYET_TOAN" } : {})
         };
 
@@ -888,40 +947,71 @@
           body: JSON.stringify({ action: "SAVE_HOAT_DONG_KINH_PHI", year: workingYear, data: payload })
         });
         const json = await res.json();
-        Swal.close();
+        if (!isSilent) Swal.close();
         if (!json.success) throw new Error(json.message || "Không thể lưu hồ sơ.");
 
         if (json.record) {
+          hoSo.tenDonVi = json.record.tenDonVi || hoSo.tenDonVi;
           hoSo.driveFolderId = json.record.driveFolderId || hoSo.driveFolderId;
           hoSo.driveFolderUrl = json.record.driveFolderUrl || hoSo.driveFolderUrl;
+
           if (hoSo.driveFolderUrl) {
             const driveBtn = document.getElementById("btn-open-drive-folder");
-            driveBtn.href = hoSo.driveFolderUrl;
-            driveBtn.classList.remove("hidden");
-            driveBtn.classList.add("inline-flex");
+            if (driveBtn) {
+              driveBtn.href = hoSo.driveFolderUrl;
+              driveBtn.classList.remove("hidden");
+              driveBtn.classList.add("inline-flex");
+            }
+          }
+
+          // Nếu Admin vừa tạo mới một chương trình trên Sheet, cập nhật lại dropdown danh sách
+          if (isAdminMode && !allActivitiesList.some(a => a.maHD === json.record.maHD)) {
+            allActivitiesList.unshift(json.record);
+            const sel = document.getElementById("select-activity-from-sheet");
+            if (sel) {
+              sel.innerHTML = `<option value="">-- Tạo mới / Nhập tự do (Dành cho QTV) --</option>` +
+                allActivitiesList.map(a => `<option value="${a.maHD}">[${a.tenDonVi || "Đơn vị"}] ${a.tenHoatDong}</option>`).join("");
+              sel.value = json.record.maHD;
+            }
           }
         }
 
-        Swal.fire({
-          icon: "success",
-          title: isSubmitFinal ? "Đã hoàn tất & cập nhật Google Sheet!" : "Đã lưu bản nháp!",
-          timer: 1600,
-          showConfirmButton: false
-        });
+        if (!isSilent) {
+          Swal.fire({
+            icon: "success",
+            title: isSubmitFinal ? "Đã hoàn tất & cập nhật Google Sheet!" : "Đã lưu bản nháp!",
+            timer: 1600,
+            showConfirmButton: false
+          });
+        }
+        return json.record || null;
       } catch (e) {
-        Swal.close();
-        Swal.fire("Lỗi lưu dữ liệu", e.message, "error");
+        if (!isSilent) {
+          Swal.close();
+          Swal.fire("Lỗi lưu dữ liệu", e.message, "error");
+        } else {
+          console.warn("Lỗi tự lưu nháp ngầm:", e.message);
+        }
+        return null;
       }
     }
 
-    // =========================================================================
-    // UPLOAD FILE GỐC LÊN GOOGLE DRIVE
-    // =========================================================================
     async function uploadFileQuyetToanLenDrive_(file, prefixTag) {
+      const selMaHD = document.getElementById("select-activity-from-sheet")?.value || hoSo.maHD;
+      const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
+
+      if (!isAdminMode && !selMaHD) {
+        throw new Error("Đơn vị vui lòng chọn hoạt động ở ô 'Chọn hoạt động từ danh sách' trước khi tải tệp lên!");
+      }
+      if (isAdminMode && !selMaHD && !tenCT) {
+        throw new Error("Vui lòng chọn hoạt động hoặc nhập Tên chương trình trước khi tải tệp lên!");
+      }
+
       if (!hoSo.driveFolderId) {
-        const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim() || "Ho_so_quyet_toan";
         const u = currentSessionUser || {};
-        hoSo.maHD = hoSo.maHD || ("HDKP_" + Date.now());
+        const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
+        hoSo.maHD = selMaHD || ("HDKP_" + Date.now());
+
         const resInit = await fetch(GEMINI_BACKEND_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -932,17 +1022,19 @@
               maHD: hoSo.maHD,
               namTaiChinh: workingYear,
               tenHoatDong: tenCT,
-              tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || DEFAULT_DON_VI,
-              username: hoSo.username || u.username || ""
+              tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit,
+              username: hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : "")
             }
           })
         });
         const jsonInit = await resInit.json();
         if (jsonInit.success && jsonInit.record) {
+          hoSo.tenDonVi = jsonInit.record.tenDonVi || hoSo.tenDonVi;
           hoSo.driveFolderId = jsonInit.record.driveFolderId;
           hoSo.driveFolderUrl = jsonInit.record.driveFolderUrl;
+
           const driveBtn = document.getElementById("btn-open-drive-folder");
-          if (hoSo.driveFolderUrl) {
+          if (hoSo.driveFolderUrl && driveBtn) {
             driveBtn.href = hoSo.driveFolderUrl;
             driveBtn.classList.remove("hidden");
             driveBtn.classList.add("inline-flex");
@@ -950,7 +1042,9 @@
         }
       }
 
-      if (!hoSo.driveFolderId) throw new Error("Không khởi tạo được thư mục Drive.");
+      if (!hoSo.driveFolderId) {
+        throw new Error("Không xác định được thư mục Google Drive của hoạt động.");
+      }
 
       const dataUrl = await docFileThanhDataURL(file);
       const safeFileName = `${prefixTag}_${file.name}`;
@@ -969,7 +1063,9 @@
         })
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message || "Lỗi tải tệp lên Google Drive.");
+      if (!json.success) {
+        throw new Error(json.message || "Lỗi tải tệp lên Google Drive.");
+      }
       return { fileId: json.fileId, fileUrl: json.fileUrl, fileName: safeFileName };
     }
 
