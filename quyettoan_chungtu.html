@@ -2074,15 +2074,35 @@
       renderDanhSachBangKe();
     }
 
-    // TAB 4: BẢNG QUYẾT TOÁN (HỖ TRỢ NHẬP TAY TT THỰC TẾ)
+        // =========================================================================
+    // TAB 4: BẢNG QUYẾT TOÁN (TÁCH TỪNG MÓN TRONG HĐ & TÍCH DANH SÁCH CHI TIỀN)
+    // =========================================================================
     function tinhTienThucTeDongDT(item) {
       if (item.tienThucTeTuNhap !== undefined && item.tienThucTeTuNhap !== null && item.tienThucTeTuNhap !== "") {
         return Number(item.tienThucTeTuNhap) || 0;
       }
-      return (item.mappedHoaDonIds || []).reduce((s, id) => {
-        const hd = hoSo.danhSachHoaDon.find(x => x.id === id);
-        return s + (hd ? hd.tongTien : 0);
-      }, 0);
+
+      let sum = 0;
+      // 1. Cộng tiền từ Danh sách chi tiền (nếu có tick)
+      if (item.useDanhSachChi) {
+        sum += Number(item.danhSachChiAmount || 0);
+      }
+
+      // 2. Cộng tiền từ các HĐ hoặc từng mặt hàng chi tiết bên trong HĐ (dạng "hdId" hoặc "hdId::itemIdx")
+      (item.mappedHoaDonIds || []).forEach(key => {
+        const strKey = String(key);
+        if (strKey.includes("::")) {
+          const [hdId, idxStr] = strKey.split("::");
+          const hd = hoSo.danhSachHoaDon.find(x => x.id === hdId);
+          const subIt = hd && Array.isArray(hd.items) ? hd.items[Number(idxStr)] : null;
+          if (subIt) sum += Number(subIt.thanhTien) || 0;
+        } else {
+          const hd = hoSo.danhSachHoaDon.find(x => x.id === strKey);
+          if (hd) sum += Number(hd.tongTien) || 0;
+        }
+      });
+
+      return sum;
     }
 
     function capNhatDongQuyetToan(idx) {
@@ -2127,12 +2147,53 @@
         return;
       }
 
+      const hasDanhSachChi = !!(hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.sheetUrl);
+
       tbody.innerHTML = hoSo.duToanItems.map((it, idx) => {
         const ttDT = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
         it.thanhTienDT = ttDT;
         const ttThucTe = tinhTienThucTeDongDT(it);
-        const isAuto = (it.tienThucTeTuNhap === undefined || it.tienThucTeTuNhap === null) && (it.mappedHoaDonIds || []).length > 0;
+        const isAuto = (it.tienThucTeTuNhap === undefined || it.tienThucTeTuNhap === null)
+          && ((it.mappedHoaDonIds || []).length > 0 || it.useDanhSachChi);
         const cl = ttDT - ttThucTe;
+
+        // Xây dựng danh sách checkbox đối ứng: nếu HĐ có >= 2 mặt hàng thì hiện từng mặt hàng con để tách đúng khoản chi
+        const hdCheckboxesHtml = hoSo.danhSachHoaDon.map(hd => {
+          const items = Array.isArray(hd.items) ? hd.items : [];
+          if (items.length > 1) {
+            return `
+              <div class="p-1.5 rounded bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="text-[10px] font-extrabold text-slate-600">HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")} đ):</div>
+                ${items.map((sub, subIdx) => {
+                  const key = `${hd.id}::${subIdx}`;
+                  const checked = (it.mappedHoaDonIds || []).includes(key);
+                  return `
+                    <label class="flex items-start gap-1.5 text-[11px] cursor-pointer pl-1">
+                      <input type="checkbox" class="mt-0.5 shrink-0" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${key}', this.checked)">
+                      <span class="leading-tight">${sub.tenHang} <b class="text-sky-700">(${Number(sub.thanhTien).toLocaleString("vi-VN")})</b></span>
+                    </label>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          } else {
+            const checked = (it.mappedHoaDonIds || []).includes(hd.id);
+            return `
+              <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)">
+                <span class="truncate">HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")})</span>
+              </label>
+            `;
+          }
+        }).join("");
+
+        // Checkbox lấy tổng tiền từ Google Sheet Danh sách chi tiền
+        const dsChiCheckboxHtml = hasDanhSachChi ? `
+          <label class="flex items-center gap-1.5 text-[11px] cursor-pointer p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-bold">
+            <input type="checkbox" ${it.useDanhSachChi ? "checked" : ""} onchange="toggleDanhSachChiTrongQuyetToan(${idx}, this.checked)">
+            <span>Bảng danh sách chi tiền${it.useDanhSachChi && it.danhSachChiAmount ? ` (${Number(it.danhSachChiAmount).toLocaleString("vi-VN")})` : ""}</span>
+          </label>
+        ` : "";
 
         return `
           <tr>
@@ -2143,17 +2204,15 @@
             <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongQuyetToan(${idx});" class="w-28 p-2 rounded border input-field money-input font-bold"></td>
             <td id="qt-row-dt-${idx}" class="p-3 text-right font-bold">${formatMoneyDisplay(ttDT)}</td>
             <td class="p-2">
-              <div class="flex flex-col gap-1">
-                ${hoSo.danhSachHoaDon.map(hd => {
-                  const checked = (it.mappedHoaDonIds || []).includes(hd.id);
-                  return `<label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer"><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)"><span class="truncate">HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")})</span></label>`;
-                }).join("")}
+              <div class="flex flex-col gap-1.5 min-w-[210px]">
+                ${hdCheckboxesHtml}
+                ${dsChiCheckboxHtml}
               </div>
             </td>
             <td class="p-2">
               <input type="text" inputmode="numeric" value="${formatMoneyDisplay(ttThucTe)}"
                 oninput="formatInputMoneyLive(this); capNhatTienThucTeTuNhap(${idx}, this.value);"
-                title="Tự động cộng từ HĐ đã chọn hoặc nhập tay số tiền theo Danh sách chi"
+                title="Tự động cộng từ HĐ / Bảng chi đã chọn hoặc nhập tay"
                 class="w-36 p-2 rounded border ${isAuto ? "auto-fill-field" : "input-field"} money-input font-black text-sky-700">
             </td>
             <td id="qt-row-cl-${idx}" class="p-3 text-right font-bold ${cl < 0 ? "text-rose-600" : "text-emerald-700"}">${formatMoneyDisplay(cl)}</td>
@@ -2169,14 +2228,52 @@
       renderBangQuyetToan();
     }
 
-    function toggleHoaDonTrongQuyetToan(dtIdx, hdId, checked) {
+    function toggleHoaDonTrongQuyetToan(dtIdx, mapKey, checked) {
       const it = hoSo.duToanItems[dtIdx];
       it.tienThucTeTuNhap = null;
       if (!it.mappedHoaDonIds) it.mappedHoaDonIds = [];
-      if (checked && !it.mappedHoaDonIds.includes(hdId)) it.mappedHoaDonIds.push(hdId);
-      else if (!checked) it.mappedHoaDonIds = it.mappedHoaDonIds.filter(x => x !== hdId);
+      if (checked && !it.mappedHoaDonIds.includes(mapKey)) it.mappedHoaDonIds.push(mapKey);
+      else if (!checked) it.mappedHoaDonIds = it.mappedHoaDonIds.filter(x => x !== mapKey);
       renderBangQuyetToan();
     }
+
+    async function toggleDanhSachChiTrongQuyetToan(dtIdx, checked) {
+      const it = hoSo.duToanItems[dtIdx];
+      it.tienThucTeTuNhap = null;
+      it.useDanhSachChi = checked;
+
+      if (!checked) {
+        it.danhSachChiAmount = 0;
+        renderBangQuyetToan();
+        return;
+      }
+
+      if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
+        it.useDanhSachChi = false;
+        renderBangQuyetToan();
+        return Swal.fire("Chưa có file Danh sách chi tiền", "Vui lòng tick chọn 'Có danh sách chi tiền' ở mục 4 phía trên trước.", "warning");
+      }
+
+      Swal.fire({ title: "Đang lấy tổng tiền từ Google Sheet Danh sách chi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DANH_SACH_CHI_TOTAL&sheetId=${encodeURIComponent(hoSo.danhSachChiSheet.sheetId)}&t=${Date.now()}`);
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không đọc được tổng tiền từ Sheet.");
+
+        it.danhSachChiAmount = Number(json.total || 0);
+        renderBangQuyetToan();
+        if (it.danhSachChiAmount === 0) {
+          Swal.fire("Sheet chưa có số liệu", "Tổng tiền trong file Danh sách chi tiền đang là 0 đ. Hãy mở Sheet nhập dữ liệu rồi tick lại hoặc gõ tay vào ô TT Thực tế.", "info");
+        }
+      } catch (e) {
+        Swal.close();
+        it.useDanhSachChi = false;
+        renderBangQuyetToan();
+        Swal.fire("Lỗi đọc Sheet chi tiền", e.message, "error");
+      }
+    }
+
 
     // =========================================================================
     // XUẤT WORD & XEM TRƯỚC
