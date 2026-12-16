@@ -1,1655 +1,457 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-  <title>ĐĂNG KÝ HOẠT ĐỘNG ĐẠI HỌC Y DƯỢC TP.HCM</title>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>HỆ THỐNG HỖ TRỢ TIỆN ÍCH SỐ ĐOÀN - HỘI ĐH Y DƯỢC TPHCM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { min-height: 100vh; width: 100%; background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(224, 242, 254, 0.7) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(238, 242, 255, 0.6) 0px, transparent 50%), linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px; color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 20px; }
-    .top-header-strip { width: 100%; max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px 6px; gap: 10px; }
-    .brand-id-cluster { display: inline-flex; align-items: center; gap: 12px; }
-    .brand-logo-unified { height: 42px; max-width: 160px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.18)); }
-    .vertical-brand-divider { width: 1.5px; height: 26px; background: #cbd5e1; margin: 0 2px; }
-    .brand-text-identity { font-size: 12.5px; font-weight: 800; color: #1e3a8a; letter-spacing: 0.35px; text-transform: uppercase; line-height: 1.35; }
-    .header-right-actions { display: inline-flex; align-items: center; gap: 8px; }
-    .live-pulse-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(236, 253, 245, 0.9); color: #059669; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 20px; border: 1px solid #a7f3d0; }
-    .pulse-dot-small { width: 7px; height: 7px; background: #10b981; border-radius: 50%; animation: pulseDotAnim 1.8s infinite; }
-    @keyframes pulseDotAnim { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
-    .btn-ctv-header { background: #0f172a; color: #ffffff; border: none; font-size: 11.5px; font-weight: 800; padding: 7px 14px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); white-space: nowrap; }
-    .main-center-wrapper { width: 100%; max-width: 520px; margin: auto; padding: 12px 0 20px 0; }
-    .portal-card { width: 100%; background: #ffffff; border-radius: 26px; box-shadow: 0 20px 48px -12px rgba(29, 104, 245, 0.12); border: 1px solid rgba(226, 232, 240, 0.85); padding: 30px 26px; position: relative; text-align: center; }
-    .robot-mascot-container { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 4px 0 16px; cursor: pointer; user-select: none; }
-    .robot-speech-bubble { position: relative; margin-bottom: 12px; background: #ffffff; color: #0284c7; font-size: 13px; font-weight: 800; padding: 8px 22px; border-radius: 999px; box-shadow: 0 8px 24px -4px rgba(56, 189, 248, 0.25); border: 1.5px solid #bae6fd; display: inline-flex; align-items: center; gap: 6px; animation: bubbleFloat 3.2s ease-in-out infinite; z-index: 2; white-space: nowrap; }
-    .robot-speech-bubble::after { content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 7px solid #ffffff; }
-    @keyframes bubbleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    .robot-svg-wrap { width: 110px; height: 110px; animation: botFloat 3.4s ease-in-out infinite; filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.2)); }
-    .robot-shadow { width: 60px; height: 10px; background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.25) 0%, transparent 72%); border-radius: 50%; margin-top: -4px; animation: botShadow 3.4s ease-in-out infinite; }
-    @keyframes botFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
-    @keyframes botShadow { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(0.72); opacity: 0.35; } }
-    .robot-eyes-anim { transform-origin: 50px 42px; animation: botBlink 4s infinite ease-in-out; }
-    @keyframes botBlink { 0%, 94%, 98%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-    .robot-hand-anim { transform-origin: 78px 66px; animation: handWave 1.8s ease-in-out infinite alternate; }
-    @keyframes handWave { 0% { transform: rotate(0deg); } 100% { transform: rotate(-18deg); } }
-    .header-minimal { margin: 6px 0 22px; }
-    .header-sub-tag { font-size: 11.5px; font-weight: 800; color: #0284c7; letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 8px; display: inline-block; background: #f0f9ff; padding: 4px 12px; border-radius: 12px; border: 1px solid #e0f2fe; }
-    .program-heading { font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.45; text-align: center; text-transform: uppercase; white-space: pre-line; text-wrap: balance; max-width: 95%; margin: 0 auto; }
-    .alert-banner { border-radius: 14px; padding: 12px 16px; font-size: 12.5px; font-weight: 600; line-height: 1.45; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; text-align: left; }
-    .alert-banner.warning { background: #fefce8; color: #854d0e; border: 1px solid #fef08a; }
-    .alert-banner.danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .alert-banner.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .verify-reminder-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 13px; padding: 11px 13px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; color: #92400e; font-weight: 600; }
-    .verify-reminder-box strong { color: #b45309; font-weight: 800; }
-    .form-group { margin-bottom: 16px; text-align: left; }
-    .input-label { display: block; font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; letter-spacing: 0.4px; text-transform: uppercase; }
-    .input-row { display: flex; gap: 10px; }
-    .form-control-custom { width: 100%; font-size: 14px; padding: 12px 16px; border-radius: 13px; border: 1.5px solid #e2e8f0; background-color: #f8fafc; font-weight: 600; color: #0f172a; outline: none; }
-    .form-control-custom:focus { background-color: #ffffff; border-color: #1d68f5; box-shadow: 0 0 0 4px rgba(29, 104, 245, 0.12); }
-    .form-control-custom:disabled { background-color: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
-    .session-options-box { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-    .session-checkbox-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: #0f172a; }
-    .session-checkbox-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: #1d68f5; flex-shrink: 0; }
-    .btn-submit-main { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 12px 20px; border-radius: 13px; border: none; cursor: pointer; box-shadow: 0 6px 18px -3px rgba(29, 104, 245, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
-    .btn-submit-main:disabled { opacity: 0.7; cursor: not-allowed !important; }
-    .btn-full { width: 100%; padding: 13px; margin-top: 8px; font-size: 14px; }
-    .result-card-box { background: #ffffff; border-radius: 18px; padding: 20px 18px; border: 1.5px solid #e0f2fe; box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.08); margin-top: 18px; text-align: left; }
-    .result-badge-strip { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
-    .result-lead-title { font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-    .badge-actions-wrap { display: flex; align-items: center; gap: 8px; }
-    .status-badge { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-attended { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
-    .btn-feedback-trigger { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 20px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .student-highlight-name { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
-    .student-meta-sub { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
-    .info-grid-list { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; }
-    .info-grid-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .info-label { color: #64748b; font-weight: 600; min-width: 90px; flex-shrink: 0; }
-    .info-value { font-weight: 700; color: #0f172a; text-align: right; word-break: break-word; }
-    .score-pill { background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 3px 8px; border-radius: 8px; font-size: 12.5px; display: inline-block; }
-    .qr-action-panel { margin-top: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 14px; }
-    .attend-pill-box { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #ffffff; text-align: center; }
-    .attend-pill-box.done { background: #dcfce7; border-color: #86efac; color: #15803d; }
-    .time-stamp-note { font-size: 11px; color: #94a3b8; text-align: right; margin-top: 8px; font-weight: 500; }
-    .ctv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 14px; margin-bottom: 16px; }
-    .ctv-tab-btn { padding: 10px 8px; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #475569; }
-    .ctv-tab-btn.active { background: #ffffff; color: #0284c7; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
-    .qr-display-card { background: #f8fafc; border: 2px dashed #7dd3fc; border-radius: 18px; padding: 18px; text-align: center; }
-    .qr-canvas-wrap { display: inline-flex; padding: 14px; background: #ffffff; border-radius: 16px; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.12); margin: 10px 0; }
-    .qr-timer-pill { display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 20px; margin-top: 6px; }
-    .ctv-stats-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .ctv-stat-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; text-align: center; }
-    .ctv-list-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .ctv-sv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; visibility: hidden; transition: all 0.25s ease; }
-    .modal-overlay.active { opacity: 1; visibility: visible; }
-    .modal-card { background: #ffffff; width: 100%; max-width: 440px; border-radius: 22px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); padding: 24px 22px; text-align: left; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; }
-    .modal-title { font-size: 16px; font-weight: 800; color: #0f172a; }
-    .btn-close-modal { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #64748b; cursor: pointer; }
-    .modal-select, .modal-textarea { width: 100%; font-size: 13.5px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #e2e8f0; background-color: #f8fafc; font-weight: 600; color: #0f172a; outline: none; }
-    .modal-textarea { min-height: 85px; resize: vertical; font-weight: 500; }
-    .file-input-wrapper { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .file-input-wrapper input[type="file"] { display: none; }
-    .file-label-text { font-size: 12px; color: #475569; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .portal-footer { width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 12px 10px; color: #64748b; font-size: 11.5px; text-align: center; }
-    .footer-grid { display: flex; justify-content: space-between; text-align: left; gap: 24px; border-bottom: 1px solid rgba(2, 132, 199, 0.15); padding-bottom: 14px; margin-bottom: 12px; }
-    .f-header { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; color: #0369a1; }
-    .f-subtext { color: #475569; font-weight: 500; line-height: 1.5; }
-    .portal-footer a { color: #0284c7; text-decoration: none; font-weight: 600; }
-    .copyright-line { font-weight: 700; color: #475569; font-size: 11.5px; }
-    .author-line { font-style: italic; opacity: 0.8; font-size: 10.5px; margin-top: 3px; color: #64748b; }
-    @media (max-width: 768px) { body { padding: 14px; } .brand-text-identity { font-size: 10.5px; } .live-pulse-badge { display: none; } .footer-grid { flex-direction: column; gap: 14px; } .robot-speech-bubble { font-size: 11.5px; padding: 7px 14px; white-space: normal; text-align: center; } }
+    * {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    .bg-mesh {
+      background-color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.08) 0px, transparent 50%);
+    }
+
+    .grid-pattern {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 65% 50% at 50% 45%, #000 70%, transparent 100%);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 
+        0 20px 40px -15px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(226, 232, 240, 0.8),
+        0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .hero-glow-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.85) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 25px 50px -12px rgba(14, 165, 233, 0.12), 0 0 0 1px rgba(186, 230, 253, 0.5);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-gradient:hover {
+      box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1.5px);
+    }
+    .btn-gradient:active {
+      transform: translateY(0);
+    }
+
+    .input-field {
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .input-field:focus {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      outline: none;
+    }
+
+    .fa, .fas, .far, .fa-solid, .fa-regular, .fa-brands {
+      font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+    }
   </style>
 </head>
-<body>
-  <header class="top-header-strip">
-    <div class="brand-id-cluster">
-      <img alt="Logo UMP" class="brand-logo-unified" src="logo.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Logo_%C4%90%E1%BA%A1i_h%E1%BB%8Dc_Y_D%C6%B0%E1%BB%A3c_TP.HCM.png/640px-Logo_%C4%90%E1%BA%A1i_h%E1%BB%8Dc_Y_D%C6%B0%E1%BB%A3c_TP.HCM.png'"/>
-      <div class="vertical-brand-divider"></div>
-      <div class="brand-text-identity">ĐOÀN THANH NIÊN – HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH</div>
-    </div>
-    <div class="header-right-actions">
-      <div class="live-pulse-badge"><span class="pulse-dot-small"></span><span>Hệ thống trực tuyến</span></div>
-      <button type="button" class="btn-ctv-header" id="btnOpenCtvHeader" onclick="openCtvLoginModal()"><span>🔐</span> Quản lý </button>
+
+<body class="bg-mesh text-slate-800 min-h-screen flex flex-col justify-between relative selection:bg-sky-500 selection:text-white select-none">
+  <div class="fixed inset-0 grid-pattern pointer-events-none z-0"></div>
+  <div class="fixed -top-40 -left-40 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed -bottom-40 -right-40 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- HEADER: LOGO ĐỨNG TỰ NHIÊN NGOÀI KHUNG & KHÔNG CÒN BADGE BÊN PHẢI -->
+  <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 z-10">
+    <div class="flex items-center gap-4">
+      <!-- Cụm logo to đứng tự nhiên không khung -->
+      <img alt="Logo Đoàn Hội UMP" 
+           class="h-12 sm:h-14 md:h-16 w-auto object-contain shrink-0 drop-shadow-sm" 
+           src="logo.png" 
+           onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/f/f7/Logo_Đại_học_Y_Dược_TP.HCM.png'">
+      
+      <!-- Thanh phân cách đứng -->
+      <div class="h-9 w-[2px] bg-sky-500 rounded-full hidden sm:block shrink-0"></div>
+      
+      <!-- Tên cơ quan chủ quản -->
+      <div>
+        <h1 class="text-xs sm:text-sm md:text-[15px] font-extrabold text-slate-800 tracking-tight leading-snug uppercase">
+          ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH
+        </h1>
+      </div>
     </div>
   </header>
 
-  <main class="main-center-wrapper">
-    <div id="alertBox"></div>
-
-    <!-- CARD SINH VIÊN -->
-    <div class="portal-card" id="studentPortalCard">
-      <div class="robot-mascot-container" onclick="triggerRobotReaction()">
-        <div class="robot-speech-bubble" id="robotSpeech"><span>👋 Xin chào! Mình là Robot AI hỗ trợ sinh viên UMP 🩺✨</span></div>
-        <div class="robot-svg-wrap">
-          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%; overflow: visible;">
-            <defs>
-              <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e2f1fd"/></linearGradient>
-              <linearGradient id="primaryBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
-            </defs>
-            <rect x="48.5" y="6" width="3" height="10" rx="1.5" fill="#94a3b8"/>
-            <circle cx="50" cy="7" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
-            <circle cx="50" cy="7" r="3" fill="#38bdf8"/>
-            <path d="M34 52C34 48 66 48 66 52L68 74C68 81 61 86 50 86C39 86 32 81 32 74L34 52Z" fill="url(#bodyGrad)" stroke="#bae6fd" stroke-width="2.5"/>
-            <circle cx="50" cy="69" r="10" fill="#ffffff" stroke="#e0f2fe" stroke-width="1.6"/>
-            <rect x="48.2" y="63" width="3.6" height="12" rx="1.8" fill="#ef4444"/>
-            <rect x="44" y="67.2" width="12" height="3.6" rx="1.8" fill="#ef4444"/>
-            <circle cx="28" cy="65" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
-            <g class="robot-hand-anim">
-              <path d="M70 63C76 60 83 55 86 49" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-              <circle cx="87" cy="48" r="5.5" fill="#38bdf8"/>
-            </g>
-            <circle cx="23" cy="36" r="6.5" fill="url(#primaryBlue)"/>
-            <circle cx="77" cy="36" r="6.5" fill="url(#primaryBlue)"/>
-            <rect x="23" y="16" width="54" height="40" rx="20" fill="url(#bodyGrad)" stroke="#38bdf8" stroke-width="2.6"/>
-            <rect x="28" y="21" width="44" height="30" rx="15" fill="#0f172a"/>
-            <g class="robot-eyes-anim">
-              <path d="M37 36C37 32.5 41 31 44 34.5" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-              <path d="M56 36C56 32.5 60 31 63 34.5" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-            </g>
-            <ellipse cx="34" cy="42" rx="3.5" ry="2" fill="#f87171" opacity="0.85"/>
-            <ellipse cx="66" cy="42" rx="3.5" ry="2" fill="#f87171" opacity="0.85"/>
-            <path d="M47 39.5Q50 43 53 39.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-          </svg>
-        </div>
-        <div class="robot-shadow"></div>
-      </div>
-
-      <div class="header-minimal">
-        <span class="header-sub-tag" id="portalModeTag">ĐĂNG KÝ &amp; ĐIỂM DANH HOẠT ĐỘNG</span>
-        <h1 class="program-heading" id="displayProgramTitle">ĐANG TẢI...</h1>
-        <div id="qrModeBannerPill" style="display: none; margin-top: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 14px;">
-          <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Hiệu lực QR: 40s</span>
-        </div>
-      </div>
-
-      <div class="alert-banner danger" id="noEventNoticeBox" style="display: none;">
-        <span style="font-size: 18px;">⚠️</span>
+  <!-- MAIN CONTAINER (2 CỘT) -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-2 md:py-6 flex-1 flex items-center justify-center z-10">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      
+      <!-- CỘT TRÁI: BẢNG TIN VĂN PHÒNG & HỆ THỐNG CƠ SỞ TRỰC THUỘC -->
+      <div class="hidden lg:flex lg:col-span-6 flex-col justify-between hero-glow-card rounded-[32px] p-8 xl:p-9 relative overflow-hidden">
         <div>
-          <strong style="color: #991b1b; font-size: 13px;">Hệ thống chưa tìm ra chương trình!</strong><br/>
-          <span style="font-size: 12px;">Đường dẫn chưa chứa mã chương trình hoặc sự kiện không tồn tại. Liên hệ: <a href="mailto:vpdhump@gmail.com">vpdhump@gmail.com</a></span>
+          <!-- Tiêu đề lớn -->
+          <h2 class="text-2xl xl:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.3]">
+            HỆ THỐNG HỖ TRỢ TIỆN ÍCH SỐ<br>
+            <span class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent block text-xl xl:text-2xl mt-1">
+              Đoàn – Hội Đại học Y Dược TP.HCM
+            </span>
+          </h2>
+
+          <div class="mt-6 space-y-3.5">
+            <!-- 1. Hạn nộp báo cáo tháng -->
+            <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-sm transition hover:translate-x-1">
+              <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                <span id="badge-deadline-urgent" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200">
+                  <i class="fa-solid fa-circle-exclamation mr-1 text-[9px]"></i> THÔNG TIN BÁO CÁO
+                </span>
+                <span id="brief-deadline-date" class="text-xs font-semibold text-rose-500 flex items-center gap-1">
+                  <i class="fa-regular fa-clock text-rose-400"></i> Đang tải...
+                </span>
+              </div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+                BÁO CÁO HOẠT ĐỘNG THÁNG CƠ SỞ ĐOÀN - HỘI
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-amber-500"></i> Hoàn tất báo cáo trước: <span id="brief-deadline-time" class="font-semibold text-rose-500">17:00 ngày 20 hàng tháng</span>
+              </p>
+            </div>
+
+            <!-- 2. HỆ THỐNG CƠ SỞ ĐOÀN - HỘI TRỰC THUỘC (THAY THẾ HÔM NAY & NGÀY MAI) -->
+            <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-white shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-sitemap text-sky-600"></i> HỆ THỐNG ĐƠN VỊ TRỰC THUỘC
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+                  Nhiệm kỳ 2025 – 2028
+                </span>
+              </div>
+
+              <!-- 3 Khối số lượng cơ sở -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <!-- Khối 7 Đoàn cơ sở -->
+                <div class="p-3 rounded-xl bg-gradient-to-br from-blue-50 to-sky-50/50 border border-blue-100/80 flex flex-col justify-between hover:shadow-xs transition">
+                  <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs mb-1.5 shadow-xs">
+                    <i class="fa-solid fa-flag"></i>
+                  </div>
+                  <div>
+                    <div class="text-lg sm:text-xl font-black text-blue-900 leading-none">07</div>
+                    <div class="text-[11px] font-extrabold text-blue-800 mt-0.5">Đoàn cơ sở</div>
+                    <div class="text-[9.5px] text-slate-500 font-medium leading-tight mt-0.5">6 Trường/Khoa &amp; Đoàn BV</div>
+                  </div>
+                </div>
+
+                <!-- Khối 6 Liên Chi hội -->
+                <div class="p-3 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-emerald-100/80 flex flex-col justify-between hover:shadow-xs transition">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs mb-1.5 shadow-xs">
+                    <i class="fa-solid fa-award"></i>
+                  </div>
+                  <div>
+                    <div class="text-lg sm:text-xl font-black text-emerald-900 leading-none">06</div>
+                    <div class="text-[11px] font-extrabold text-emerald-800 mt-0.5">Liên Chi hội</div>
+                    <div class="text-[9.5px] text-slate-500 font-medium leading-tight mt-0.5">Trường/khoa trực thuộc</div>
+                  </div>
+                </div>
+
+                <!-- Khối 18 CLB Đội Nhóm -->
+                <div class="p-3 rounded-xl bg-gradient-to-br from-indigo-50 to-purple-50/50 border border-indigo-100/80 flex flex-col justify-between hover:shadow-xs transition">
+                  <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs mb-1.5 shadow-xs">
+                    <i class="fa-solid fa-users"></i>
+                  </div>
+                  <div>
+                    <div class="text-lg sm:text-xl font-black text-indigo-900 leading-none">18</div>
+                    <div class="text-[11px] font-extrabold text-indigo-800 mt-0.5">CLB – Đội – Nhóm</div>
+                    <div class="text-[9.5px] text-slate-500 font-medium leading-tight mt-0.5">Cấp Đại học</div>
+                  </div>
+                </div>
+              </div>              
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="alert-banner warning" id="closedNoticeBox" style="display: none;">
-        <span>⚠️</span>
-        <div>
-          <strong style="color: #854d0e;">CỔNG ĐĂNG KÝ TẠM ĐÓNG</strong><br/>
-          <span id="closedNoticeText" style="font-size: 11.5px;">Chương trình đã đủ số lượng hoặc kết thúc đăng ký. Sinh viên đã đăng ký vẫn có thể tra cứu &amp; điểm danh.</span>
-        </div>
-      </div>
+      <!-- CỘT PHẢI: KHUNG ĐĂNG NHẬP / ĐĂNG KÝ -->
+      <div class="w-full lg:col-span-6 flex justify-center">
+        <div class="w-full max-w-[460px] glass-card rounded-[32px] p-6 sm:p-8 transition-all duration-300">
+          
+          <!-- 1. HỘP THOẠI ĐĂNG NHẬP -->
+          <div class="space-y-5" id="box-login">
+            <div class="text-center space-y-1">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-md mb-1 text-lg">
+                <i class="fa-solid fa-user-doctor"></i>
+              </div>
+              <h2 class="text-2xl font-black text-slate-900 tracking-tight">Đăng nhập</h2>
+              <p class="text-xs text-slate-500 font-medium">Đăng nhập để tiếp tục</p>
+            </div>
 
-      <!-- KHUNG ĐIỂM DANH TỰ ĐỘNG KHI QUÉT QR (1 NÚT GOOGLE DUY NHẤT) -->
-      <div id="quickQrAttendCard" style="display: none; text-align: center; padding: 6px 0;">
-        <div id="quickAttendInlineAlert" style="display: none; text-align: left; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 12px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
-        
-        <div style="display: flex; justify-content: center;">
-          <div id="quickAttendGoogleBtn" style="min-height: 44px;"></div>
-        </div>
-
-        <div id="quickAttendSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
-          ⏳ Đang kiểm tra trạng thái &amp; xác thực...
-        </div>
-
-        <div style="margin-top: 14px;">
-          <button type="button" onclick="showMssvFallbackBox()" style="background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;">
-            Quên email liên kết? Tra cứu bằng MSSV
-          </button>
-        </div>
-      </div>
-
-      <!-- Ô NHẬP MSSV -->
-      <div class="form-group" id="mssvSearchContainer">
-        <label class="input-label" for="inputMSSV" id="lblMssvInputTitle">MÃ SỐ SINH VIÊN (MSSV)</label>
-        <div class="input-row">
-          <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Nhập MSSV của bạn..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
-          <button class="btn-submit-main" id="btnCheck" onclick="handleCheck()"><span id="btnCheckIcon">🔍</span><span id="btnCheckText">Kiểm tra</span></button>
-        </div>
-      </div>
-
-      <!-- FORM ĐĂNG KÝ MỚI (KHÓA CỨNG GMAIL SAU KHI LIÊN KẾT) -->
-      <div class="result-card-box" id="regFormContainer" style="display: none;">
-        <div class="result-badge-strip">
-          <div class="result-lead-title"><span>✓</span> ĐÃ XÁC THỰC SINH VIÊN</div>
-          <span class="status-badge" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">Chưa đăng ký</span>
-        </div>
-        <div class="student-highlight-name" id="regName">--</div>
-        <div class="student-meta-sub">MSSV: <strong id="regMssv" style="color: #0284c7;">--</strong> | Lớp: <span id="regClass">--</span> | Trường/khoa: <span id="regFaculty">--</span></div>
-
-        <div class="verify-reminder-box">
-          <span style="font-size: 16px;">🔒</span>
-          <div><strong>Xác thực tài khoản Gmail:</strong> Vui lòng liên kết <strong>01 tài khoản Gmail cá nhân duy nhất</strong>. Sau khi liên kết, tài khoản này sẽ được khóa cố định với MSSV của bạn để dùng cho bước điểm danh Check-in &amp; Check-out.</div>
-        </div>
-
-        <div style="border-top: 1px dashed #e2e8f0; padding-top: 14px;">
-          <div class="form-group">
-            <label class="input-label">LIÊN KẾT TÀI KHOẢN GMAIL CÁ NHÂN <span style="color: #ef4444;">*</span></label>
-            <div id="regGoogleBtnContainer" style="min-height: 42px;"></div>
-            <div id="regGoogleSignedChip" style="display: none; background: #ecfdf5; border: 1.5px solid #34d399; border-radius: 13px; padding: 11px 14px; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; user-select: none;">
-              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-                <span style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">✓</span>
-                <div style="min-width: 0;">
-                  <div style="font-size: 10.5px; font-weight: 800; color: #047857; text-transform: uppercase;">Đã liên kết cố định với Gmail</div>
-                  <div id="lblRegSignedGmail" style="font-size: 13px; font-weight: 800; color: #064e3b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">--</div>
+            <form class="space-y-3.5" onsubmit="handleLogin(event)">
+              <!-- Ô Tên đăng nhập -->
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Tên đăng nhập / MSSV</label>
+                <div class="relative flex items-center">
+                  <i class="fa-regular fa-id-badge absolute left-3.5 text-slate-400 text-base pointer-events-none"></i>
+                  <input class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 placeholder:text-slate-400" id="log_user" placeholder="Nhập MSSV hoặc tài khoản..." required type="text">
                 </div>
               </div>
-              <span style="font-size: 10.5px; font-weight: 800; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; padding: 3px 9px; border-radius: 10px; white-space: nowrap;">🔒 Đã khóa</span>
+
+              <!-- Ô Mật khẩu -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Mật khẩu</label>
+                  <button class="text-xs font-semibold text-sky-600 hover:underline" onclick="switchView('forgot')" type="button">
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div class="relative flex items-center">
+                  <i class="fa-solid fa-lock absolute left-3.5 text-slate-400 text-sm pointer-events-none"></i>
+                  <input class="input-field w-full pl-10 pr-10 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 placeholder:text-slate-400" id="log_pass" placeholder="••••••••" required type="password">
+                  <button class="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1" onclick="togglePassVisibility('log_pass', this)" type="button">
+                    <i class="fa-regular fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ghi nhớ phiên đăng nhập -->
+              <div class="flex items-center justify-between pt-0.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input class="w-3.5 h-3.5 rounded text-sky-600 border-slate-300 focus:ring-sky-500" type="checkbox">
+                  <span class="text-xs text-slate-600 font-medium">Ghi nhớ phiên đăng nhập</span>
+                </label>
+              </div>
+
+              <!-- Nút Đăng nhập -->
+              <button class="btn-gradient w-full py-3 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md mt-2" id="btn-login" type="submit">
+                <span>Đăng nhập hệ thống</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. HỘP THOẠI QUÊN MẬT KHẨU -->
+          <div class="hidden space-y-4 text-center" id="box-forgot">
+            <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-2xl mx-auto flex items-center justify-center text-xl border border-amber-200">
+              <i class="fa-solid fa-key"></i>
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-xl font-black text-slate-900 tracking-tight">Hỗ trợ khôi phục mật khẩu</h2>
+              <p class="text-xs text-slate-500">Hệ thống bảo mật dữ liệu định danh sinh viên</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-xs leading-relaxed text-slate-600 space-y-2">
+              <p>Để đảm bảo an toàn tài khoản và dữ liệu quản lý, hệ thống <b>không cấp lại mật khẩu tự động qua website</b>.</p>
+              <div class="p-2.5 bg-white rounded-xl border border-sky-100 flex items-start gap-2">
+                <i class="fa-solid fa-circle-info text-sky-500 mt-0.5 text-sm"></i>
+                <span>Vui lòng gửi email kèm <b>MSSV &amp; thông tin tài khoản</b> về:</span>
+              </div>
+              <div class="text-center pt-1">
+                <a class="inline-flex items-center gap-1.5 text-sky-700 font-extrabold text-xs hover:underline bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200" href="mailto:vpdhump@gmail.com">
+                  <i class="fa-solid fa-envelope"></i> vpdhump@gmail.com
+                </a>
+              </div>
+            </div>
+            <div class="pt-1">
+              <button class="text-xs font-bold text-sky-600 hover:underline" onclick="switchView('login')">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại Đăng nhập
+              </button>
             </div>
           </div>
 
-          <div class="form-group">
-            <label class="input-label" for="regPhone">SỐ ĐIỆN THOẠI DI ĐỘNG <span style="color: #ef4444;">*</span></label>
-            <input class="form-control-custom" id="regPhone" placeholder="0901234xxx" type="tel"/>
-          </div>
-
-          <div class="form-group" id="sessionSelectGroup" style="display: none;">
-            <label class="input-label">CHỌN BUỔI / THỜI GIAN THAM GIA <span style="color: #ef4444;">*</span></label>
-            <div class="session-options-box" id="sessionCheckboxesContainer"></div>
-          </div>
-
-          <button class="btn-submit-main btn-full" id="btnConfirm" onclick="handleRegister()">
-            <span id="btnConfirmIcon">✍️</span><span id="btnConfirmText">XÁC NHẬN ĐĂNG KÝ →</span>
-          </button>
         </div>
       </div>
 
-      <!-- THẺ XÁC NHẬN TỐI GIẢN KHI TRA CỨU (CHƯA ĐĂNG NHẬP GOOGLE - CHỈ HIỆN MSSV & HỌ TÊN) -->
-      <div class="result-card-box" id="lockedRegisteredCard" style="display: none;">
-        <div class="result-badge-strip">
-          <div class="result-lead-title" style="color: #059669;"><span>✓</span> ĐÃ ĐĂNG KÝ THÀNH CÔNG</div>
-          <span class="status-badge badge-attended">Đã ghi nhận</span>
-        </div>
-        <div class="student-highlight-name" id="lockedRegTitle" style="font-size: 16px; margin-bottom: 12px;">--</div>
-
-        <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 13px;">
-          <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 5px;">
-            🔐 XEM HỒ SƠ CHI TIẾT:
-          </div>
-          <p style="font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 10px;">
-            Đăng nhập đúng Gmail <strong id="lblMaskedProfileEmail" style="color: #0284c7;">--</strong> để xem thông tin chi tiết.
-          </p>
-          <div id="profileUnlockAlert" style="display: none; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-bottom: 9px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;"></div>
-          <div id="profileUnlockGoogleBtn" style="min-height: 42px;"></div>
-          <div id="profileUnlockSpinner" style="display: none; text-align: center; padding: 8px; font-size: 12px; font-weight: 800; color: #0284c7;">
-            ⏳ Đang xác minh tài khoản Google...
-          </div>
-        </div>
-      </div>
-
-      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ ĐẦY ĐỦ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
-      <div class="result-card-box" id="statusContainer" style="display: none;">
-        <div class="result-badge-strip">
-          <div class="result-lead-title"><span>📋</span> THÔNG TIN ĐĂNG KÝ HOẠT ĐỘNG</div>
-          <div class="badge-actions-wrap">
-            <div id="resAttend"></div>
-            <button class="btn-feedback-trigger" onclick="openFeedbackModal()"><span>📢</span> Gửi phản hồi</button>
-          </div>
-        </div>
-        <div class="student-highlight-name" id="resName">--</div>
-        <div class="student-meta-sub">MSSV: <strong id="resMssv" style="color: #0284c7;">--</strong> | Lớp: <span id="resClass">--</span> | Trường/khoa: <span id="resFaculty">--</span></div>
-
-        <div class="info-grid-list">
-          <div class="info-grid-row"><span class="info-label">Email liên kết:</span><span class="info-value" id="resEmail" style="color: #047857;">--</span></div>
-          <div class="info-grid-row"><span class="info-label">Số điện thoại:</span><span class="info-value" id="resPhone">--</span></div>
-          <div class="info-grid-row" id="resSessionRow" style="display: none;"><span class="info-label">Lịch đăng ký:</span><span class="info-value" id="resSessions" style="color: #0284c7;">--</span></div>
-          <div class="info-grid-row" style="border-top: 1px dashed #e2e8f0; padding-top: 8px;"><span class="info-label">Điểm / Đánh giá:</span><span class="info-value"><span class="score-pill" id="resScore">Chưa cập nhật</span></span></div>
-        </div>
-
-        <!-- KHUNG ĐIỂM DANH 2 LƯỢT -->
-        <div class="qr-action-panel">
-          <div style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 10px;">
-            📷 ĐIỂM DANH HOẠT ĐỘNG
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div class="attend-pill-box" id="boxStatusCheckin">
-              <div style="font-size: 12px; font-weight: 800;">📲 Check-in</div>
-              <div id="lblCheckinTime" style="font-size: 11px; margin-top: 2px; font-weight: 600;">Chưa ghi nhận</div>
-            </div>
-            <div class="attend-pill-box" id="boxStatusCheckout">
-              <div style="font-size: 12px; font-weight: 800;">🏁 Check-out</div>
-              <div id="lblCheckoutTime" style="font-size: 11px; margin-top: 2px; font-weight: 600;">Chưa ghi nhận</div>
-            </div>
-          </div>
-
-          <!-- NÚT BẤM CHECK-IN / CHECK-OUT KHI MỞ TỪ CAMERA QUÉT QR -->
-          <div id="qrAttendTriggerArea" style="display: none; margin-top: 12px;">
-            <button type="button" class="btn-submit-main btn-full" id="btnStartEmailVerifyForQr" onclick="openQrEmailVerificationStep()" style="margin-top: 0; font-size: 14px; padding: 13px;">
-              📲 BẤM ĐỂ CHECK-IN →
-            </button>
-          </div>
-
-          <!-- KHUNG XÁC MINH BẰNG GMAIL (HIỆN RA SAU KHI BẤM NÚT CHECK-IN / CHECK-OUT) -->
-          <div id="qrEmailVerifyStepBox" style="display: none; margin-top: 12px; background: #ffffff; border: 2px solid #38bdf8; border-radius: 14px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">
-              🔐 XÁC MINH TÀI KHOẢN GMAIL ĐỂ GHI NHẬN
-            </div>
-            <p style="font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 10px;">
-              Vui lòng đăng nhập đúng tài khoản <strong id="lblExpectedStudentEmail" style="color: #047857;">--</strong> để hoàn tất điểm danh:
-            </p>
-            <div id="qrInlineStatusAlert" style="display: none; border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px;"></div>
-            <div id="googleSignInBtnContainer" style="min-height: 42px;"></div>
-            <div id="qrVerifyingSpinner" style="display: none; text-align: center; padding: 10px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
-              ⏳ Đang xác minh Gmail &amp; bảo mật thiết bị...
-            </div>
-          </div>
-
-          <!-- HƯỚNG DẪN KHI MỞ TRANG BÌNH THƯỜNG (KHÔNG QUA CAMERA QR) -->
-          <div id="normalModeQrHint" style="margin-top: 10px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
-            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường để check-in và check-out (Lưu ý có sử dụng sinh trắc học).
-          </div>
-        </div>
-
-        <div class="time-stamp-note">Thời gian nộp: <span id="resTime">--</span></div>
-      </div>
-    </div>
-
-    <!-- CARD CTV ĐIỂM DANH -->
-    <div class="portal-card" id="ctvWorkspaceCard" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
-        <span class="header-sub-tag" style="margin: 0; background: #0f172a; color: #fff; border: none;">🛡️ <span id="lblActiveCtvName">--</span></span>
-        <button type="button" onclick="exitCtvMode()" style="background: #fee2e2; color: #b91c1c; border: none; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 10px; cursor: pointer;">ĐĂNG XUẤT ✕</button>
-      </div>
-      <h2 class="program-heading" id="ctvEventTitle" style="font-size: 16px; margin-bottom: 14px;">--</h2>
-
-      <div class="ctv-tabs">
-        <button type="button" class="ctv-tab-btn active" id="tabBtnQr" onclick="switchCtvTab('QR')">📲 Mã QR Động (8s)</button>
-        <button type="button" class="ctv-tab-btn" id="tabBtnList" onclick="switchCtvTab('LIST')">📋 Hỗ trợ sinh viên</button>
-      </div>
-
-      <div id="ctvTabQrPanel">
-        <div class="form-group" id="ctvQrSessionGroup" style="display: none; margin-bottom: 12px;">
-          <label class="input-label">BUỔI ĐANG TRỰC (TỪ Ô M1)</label>
-          <select id="ctvQrSessionSelect" class="modal-select" onchange="refreshDynamicQrNow()"></select>
-        </div>
-        <div class="qr-display-card">
-          <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📲 QUÉT BẰNG CAMERA THƯỜNG ĐIỆN THOẠI</div>
-          <div class="qr-canvas-wrap"><div id="ctvDynamicQrBox"></div></div>
-          <div><span class="qr-timer-pill" id="qrCountdownLabel">⏳ Tự đổi mã sau: 8s</span></div>
-        </div>
-      </div>
-
-      <div id="ctvTabListPanel" style="display: none;">
-        <div class="ctv-stats-row">
-          <div class="ctv-stat-box"><div style="font-size: 18px; font-weight: 800; color: #0284c7;" id="ctvStatCheckedIn">0</div><div style="font-size: 10px; font-weight: 700; color: #64748b;">ĐÃ CHECK-IN</div></div>
-          <div class="ctv-stat-box"><div style="font-size: 18px; font-weight: 800; color: #16a34a;" id="ctvStatDone">0</div><div style="font-size: 10px; font-weight: 700; color: #64748b;">ĐÃ CHECK-OUT</div></div>
-          <div class="ctv-stat-box"><div style="font-size: 18px; font-weight: 800; color: #0f172a;" id="ctvStatTotal">0</div><div style="font-size: 10px; font-weight: 700; color: #64748b;">ĐÃ ĐĂNG KÝ</div></div>
-        </div>
-
-        <div style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: left;">
-          <div style="font-size: 11px; font-weight: 800; color: #0369a1; margin-bottom: 6px;">🔍 TRA CỨU SINH VIÊN (HỖ TRỢ ĐĂNG KÝ MỚI &amp; ĐIỂM DANH)</div>
-          <div style="display: flex; gap: 6px;">
-            <input type="text" id="ctvLookupInput" class="form-control-custom" placeholder="Nhập MSSV hoặc Họ tên sinh viên..." onkeydown="if(event.key==='Enter') runCtvLookup()" style="padding: 10px 12px; font-size: 13px; background: #ffffff;"/>
-            <button type="button" class="btn-submit-main" id="btnCtvLookup" onclick="runCtvLookup()" style="padding: 10px 16px; font-size: 12.5px;">Tra cứu</button>
-          </div>
-        </div>
-
-        <div class="ctv-list-box" id="ctvLookupResultsBox">
-          <div style="text-align: center; color: #64748b; padding: 22px 12px; font-size: 12.5px;">
-            Nhập <strong>MSSV</strong> hoặc <strong>Họ tên</strong> vào ô phía trên và bấm <strong>Tra cứu</strong>
-          </div>
-        </div>
-      </div>
     </div>
   </main>
 
-  <!-- MODAL CTV LOGIN -->
-  <div class="modal-overlay" id="ctvLoginModal">
-    <div class="modal-card">
-      <div class="modal-header"><h3 class="modal-title">🔐 Đăng nhập dành cho Cộng tác viên </h3><button class="btn-close-modal" onclick="closeCtvLoginModal()">✕</button></div>
-      <div class="form-group"><label class="input-label">MÃ CHƯƠNG TRÌNH *</label><input type="text" id="inputCtvEventCode" class="form-control-custom" placeholder="Nhập mã chương trình..." style="text-transform: uppercase;"/></div>
-      <div class="form-group"><label class="input-label">TÊN CỘNG TÁC VIÊN ĐIỂM DANH *</label><input type="text" id="inputCtvName" class="form-control-custom" placeholder="Ví dụ: Loan, Minh Anh..." onkeydown="if(event.key==='Enter') submitCtvLogin()"/></div>
-      <button class="btn-submit-main btn-full" id="btnCtvLoginSubmit" onclick="submitCtvLogin()">ĐĂNG NHẬP →</button>
-    </div>
-  </div>
-
-  <!-- MODAL XÁC NHẬN THÔNG TIN & HƯỚNG DẪN ĐIỂM DANH -->
-  <div class="modal-overlay" id="confirmRegModal">
-    <div class="modal-card" style="max-width: 470px; max-height: 90vh; overflow-y: auto;">
-      <div class="modal-header">
-        <h3 class="modal-title" style="font-size: 15px; color: #0284c7; text-transform: uppercase;">📋 Xác nhận thông tin &amp; Điểm danh</h3>
-        <button type="button" class="btn-close-modal" onclick="closeConfirmRegModal()">✕</button>
+  <!-- FOOTER CHUẨN XÁC 100% THEO ẢNH MẪU ĐÍNH KÈM -->
+  <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-200/80 text-slate-500 text-xs z-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-3 text-left">
+      <div>
+        <h4 class="font-extrabold text-[#0284c7] uppercase text-[11px] mb-1 tracking-tight">HỆ THÔNG HỖ TRỢ TIỆN ÍCH SỐ</h4>
+        <p class="text-slate-600 font-medium leading-relaxed text-xs">ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TPHCM</p>
       </div>
-
-      <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.55;">
-        <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">1. Kiểm tra lại thông tin đăng ký</div>
-        <div><strong>Họ và tên:</strong> <span id="cfmRegName">--</span></div>
-        <div><strong>MSSV:</strong> <span id="cfmRegMssv" style="color: #0284c7; font-weight: 700;">--</span> | <strong>Lớp:</strong> <span id="cfmRegClass">--</span></div>
-        <div><strong>Email liên kết:</strong> <span id="cfmRegEmail" style="font-weight: 700; color: #047857;">--</span></div>
-        <div><strong>Số điện thoại:</strong> <span id="cfmRegPhone" style="font-weight: 700; color: #0f172a;">--</span></div>
-        <div id="cfmRegSessionRow" style="display: none;"><strong>Buổi tham gia:</strong> <span id="cfmRegSession" style="color: #0284c7; font-weight: 700;">--</span></div>
+      
+      <div>
+        <h4 class="font-extrabold text-[#0284c7] uppercase text-[11px] mb-1 tracking-tight">📍 ĐỊA CHỈ</h4>
+        <div class="text-slate-600 font-medium leading-relaxed space-y-0.5 text-xs">
+          <div>• 540 Ngô Gia Tự, Phường An Đông, TP. HCM</div>
+          <div>• 217 Hồng Bàng, Phường Chợ Lớn, TP. HCM</div>
+        </div>
       </div>
-
-      <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
-        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Quy định điểm danh:</div>
-        <ul style="padding-left: 18px; margin: 0;">
-          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã hiệu lực 40 giây).</li>
-          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in </strong> và <strong>Check-out </strong> bằng đúng Gmail đã đăng ký.</li>
-          <li>Hệ thống dùng sinh trắc học (Face ID/Dấu vân tay) để ghi nhận tham gia, đề nghị sử dụng cùng thiết bị để check-in và check-out.</li>
-        </ul>
-      </div>
-
-      <label style="display: flex; align-items: flex-start; gap: 9px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.45; margin-bottom: 14px;">
-        <input type="checkbox" id="chkAcceptRegRules" onchange="toggleFinalRegButton()" style="width: 17px; height: 17px; margin-top: 2px; accent-color: #0284c7; flex-shrink: 0; cursor: pointer;">
-        <span>Tôi đã kiểm tra chính xác thông tin cá nhân và cam kết thực hiện đầy đủ quy trình theo hướng dẫn.</span>
-      </label>
-
-      <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;">
-        <button type="button" onclick="closeConfirmRegModal()" style="padding: 12px; border-radius: 13px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 13px; font-weight: 700; cursor: pointer;">← Sửa thông tin</button>
-        <button type="button" class="btn-submit-main" id="btnFinalSubmitReg" onclick="executeRegisterSubmit()" disabled style="opacity: 0.45;">HOÀN TẤT ĐĂNG KÝ ✓</button>
+      
+      <div>
+        <h4 class="font-extrabold text-[#0284c7] uppercase text-[11px] mb-1 tracking-tight">✉ LIÊN HỆ &amp; HỖ TRỢ</h4>
+        <div class="text-slate-600 font-medium leading-relaxed space-y-0.5 text-xs">
+          <div>• Đoàn - Hội: <a href="mailto:vpdhump@gmail.com" class="text-[#0284c7] font-semibold hover:underline">vpdhump@gmail.com</a></div>
+          <div>• Fanpage: <a href="https://www.facebook.com/tuoitreyduochcm" target="_blank" class="text-[#0284c7] font-semibold hover:underline">Tuổi trẻ Y Dược</a></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL PHẢN HỒI -->
-  <div class="modal-overlay" id="feedbackModal">
-    <div class="modal-card">
-      <div class="modal-header"><h3 class="modal-title">Phản hồi kết quả tham gia</h3><button class="btn-close-modal" onclick="closeFeedbackModal()">✕</button></div>
-      <div class="form-group"><label class="input-label">CHƯƠNG TRÌNH *</label><input class="form-control-custom" id="fbEventTitle" type="text" readonly style="background-color: #f1f5f9;"/></div>
-      <div class="form-group"><label class="input-label">VẤN ĐỀ GẶP PHẢI *</label>
-        <select class="modal-select" id="fbIssueType">
-          <option value="Đã tham gia nhưng hiển thị vắng mặt">Đã tham gia nhưng hiển thị vắng mặt</option>
-          <option value="Điểm số / Đánh giá chưa chính xác">Điểm số / Đánh giá chưa chính xác</option>
-          <option value="Sai sót thông tin cá nhân">Sai sót thông tin cá nhân</option>
-          <option value="Vấn đề khác">Vấn đề khác</option>
-        </select>
+    <div class="pt-3 border-t border-slate-200/60 text-center space-y-0.5">
+      <div class="font-bold text-slate-700 text-xs">
+        © 2026 VĂN PHÒNG ĐOÀN THANH NIÊN – HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH
       </div>
-      <div class="form-group"><label class="input-label">CHI TIẾT PHẢN HỒI *</label><textarea class="modal-textarea" id="fbDetail" placeholder="Ghi rõ nội dung thắc mắc..."></textarea></div>
-      <div class="form-group"><label class="input-label">ẢNH MINH CHỨNG</label><label class="file-input-wrapper"><input type="file" id="fbEvidenceFile" accept="image/*" onchange="handleFileSelect(event)"><span>📎</span><span class="file-label-text" id="fbFileName">Chọn ảnh (tối đa 5MB)...</span></label></div>
-      <button class="btn-submit-main btn-full" id="btnSubmitFeedback" onclick="submitStudentFeedback()"><span id="btnFbIcon">📤</span><span id="btnFbText">GỬI PHẢN HỒI →</span></button>
+      <div class="text-[11px] text-slate-400 italic">
+        The website was developed by NTCL team
+      </div>
     </div>
-  </div>
-
-  <footer class="portal-footer">
-    <div class="footer-grid">
-      <div><div class="f-header">HỆ THỐNG QUẢN LÝ HOẠT ĐỘNG</div><div class="f-subtext">ĐOÀN THANH NIÊN - HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TPHCM</div></div>
-      <div><div class="f-header">📍 ĐỊA CHỈ</div><div class="f-subtext">• 540 Ngô Gia Tự, P. An Đông, TP. HCM<br>• 217 Hồng Bàng, P. Chợ Lớn, TP. HCM</div></div>
-      <div><div class="f-header">📧 LIÊN HỆ &amp; HỖ TRỢ</div><div class="f-subtext">• Email: <a href="mailto:vpdhump@gmail.com">vpdhump@gmail.com</a><br>• Fanpage: <a href="https://www.facebook.com/tuoitreyduochcm" target="_blank">Tuổi trẻ Y Dược</a></div></div>
-    </div>
-    <div class="copyright-line">© 2026 VĂN PHÒNG ĐOÀN THANH NIÊN – HỘI SINH VIÊN ĐẠI HỌC Y DƯỢC TP. HỒ CHÍ MINH</div>
-    <div class="author-line">The website was developed by NTCL team</div>
   </footer>
 
+  <script src="./config.js"></script>
   <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwrJh2Gy6wzA6SkDgATdcPi2FIOR5QG-7IZtyTFq3S7fr6zG-5O6Jev1GaakAxEq8Xtw/exec";
-    const GOOGLE_CLIENT_ID = "631467311477-003156499m5sgjljqsc54ksm66fo935r.apps.googleusercontent.com";
+  
+  // ==========================================
+    // CẬP NHẬT HẠN BÁO CÁO THÁNG TỨC THÌ (0.01s - KHÔNG GỌI API GÂY LỖI 404)
+    // ==========================================
+    function updateDatesAndFetchBrief() {
+      const today = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentEvent = (urlParams.get('event') || "").trim();
-    const scannedQrSession = (urlParams.get('session') || "ALL").trim();
-    const scannedQrSlot = (urlParams.get('slot') || "").trim();
-    const scannedQrSig = (urlParams.get('sig') || "").trim();
-    const isOpenedFromCameraQr = Boolean(currentEvent && scannedQrSlot && scannedQrSig);
+      // Tự động tính mốc nộp báo cáo ngày 20 hằng tháng
+      const currentDay = today.getDate();
+      let deadlineMonth = today.getMonth() + 1;
+      let deadlineYear = today.getFullYear();
+      if (currentDay > 20) {
+        deadlineMonth += 1;
+        if (deadlineMonth > 12) {
+          deadlineMonth = 1;
+          deadlineYear += 1;
+        }
+      }
+      const deadlineStr = `20/${pad(deadlineMonth)}/${deadlineYear}`;
+      const elDeadline = document.getElementById("brief-deadline-date");
+      if (elDeadline) elDeadline.innerHTML = `<i class="fa-regular fa-clock text-rose-400"></i> ${deadlineStr}`;
 
-    let foundStudent = null, currentRegisteredData = null, eventSessionOptions = [], selectedFileObject = null;
-    let pendingRegisterPayload = null;
-    let googleIdToken = "", googleSignedEmail = "";
-    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_ATTEND" | "PROFILE_UNLOCK"
-    let qrExpiryTimer = null;
+      const elDeadlineTime = document.getElementById("brief-deadline-time");
+      if (elDeadlineTime) elDeadlineTime.innerText = "17:00 ngày 20 hàng tháng";
 
-    let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
-    let qrTimerInterval = null, currentQrSlot = -1;
-
-    function triggerRobotReaction(mode = 'happy') {
-      const bubble = document.getElementById('robotSpeech');
-      if (!bubble) return;
-      if (mode === 'wink') bubble.innerHTML = "<span>🔍 Đang tra cứu dữ liệu...</span>";
-      else if (mode === 'sad') bubble.innerHTML = "<span>🥺 Chưa tìm thấy dữ liệu bạn ơi!</span>";
-      setTimeout(() => { bubble.innerHTML = "<span>👋 Xin chào! Mình là Robot AI hỗ trợ sinh viên UMP 🩺✨</span>"; }, 3500);
-    }
-
-    function showAlert(msg, type = 'danger') {
-      const icon = type === 'success' ? '✓' : (type === 'warning' ? '⚠️' : '✕');
-      const alertBox = document.getElementById('alertBox');
-      alertBox.innerHTML = `<div class="alert-banner ${type}"><span>${icon}</span><div>${msg}</div></div>`;
-      alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function clearAlert() { document.getElementById('alertBox').innerHTML = ''; }
-
-    function renderStudentAttendStatus(d) {
-      const el = document.getElementById('resAttend');
-      const boxIn = document.getElementById('boxStatusCheckin');
-      const lblIn = document.getElementById('lblCheckinTime');
-      const boxOut = document.getElementById('boxStatusCheckout');
-      const lblOut = document.getElementById('lblCheckoutTime');
-
-      if (el) {
-        if (d.checkinTime && d.checkoutTime) {
-          el.innerHTML = `<span class="status-badge badge-attended">✓ ĐÃ ĐIỂM DANH</span>`;
-        } else if (d.checkinTime) {
-          el.innerHTML = `<span class="status-badge" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">⏳ Đã Check-in</span>`;
-        } else if (d.diemdanh) {
-          el.innerHTML = `<span class="status-badge badge-attended">✓ ĐÃ ĐIỂM DANH</span>`;
+      // Tag trạng thái khẩn từ ngày 15 đến 20
+      const elBadgeUrgent = document.getElementById("badge-deadline-urgent");
+      if (elBadgeUrgent) {
+        if (currentDay >= 15 && currentDay <= 20) {
+          elBadgeUrgent.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200";
+          elBadgeUrgent.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1 text-[9px]"></i> KHẨN / SẮP HẾT HẠN`;
         } else {
-          el.innerHTML = `<span class="status-badge badge-pending">Chưa điểm danh</span>`;
+          elBadgeUrgent.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200";
+          elBadgeUrgent.innerHTML = `<i class="fa-regular fa-calendar-check mr-1 text-[9px]"></i> THÔNG TIN BÁO CÁO`;
         }
-      }
-
-      if (boxIn && lblIn) {
-        if (d.checkinTime) {
-          boxIn.classList.add('done');
-          lblIn.innerText = `✓ Lúc ${d.checkinTime}`;
-        } else {
-          boxIn.classList.remove('done');
-          lblIn.innerText = "Chưa ghi nhận";
-        }
-      }
-
-      if (boxOut && lblOut) {
-        if (d.checkoutTime) {
-          boxOut.classList.add('done');
-          lblOut.innerText = `✓ Lúc ${d.checkoutTime}`;
-        } else {
-          boxOut.classList.remove('done');
-          lblOut.innerText = "Chưa ghi nhận";
-        }
-      }
-
-      const triggerArea = document.getElementById('qrAttendTriggerArea');
-      const triggerBtn = document.getElementById('btnStartEmailVerifyForQr');
-      const verifyBox = document.getElementById('qrEmailVerifyStepBox');
-      const normalHint = document.getElementById('normalModeQrHint');
-
-      if (isOpenedFromCameraQr && triggerArea && triggerBtn) {
-        normalHint.style.display = 'none';
-        verifyBox.style.display = 'none';
-
-        if (!d.checkinTime) {
-          triggerArea.style.display = 'block';
-          triggerBtn.innerText = "📲 BẤM ĐỂ CHECK-IN →";
-          triggerBtn.style.background = "linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)";
-        } else if (!d.checkoutTime) {
-          triggerArea.style.display = 'block';
-          triggerBtn.innerText = "🏁 BẤM ĐỂ CHECK-OUT (FACE ID / VÂN TAY) →";
-          triggerBtn.style.background = "linear-gradient(135deg, #059669 0%, #047857 100%)";
-        } else {
-          triggerArea.style.display = 'none';
-        }
-      } else if (normalHint) {
-        if (triggerArea) triggerArea.style.display = 'none';
-        if (verifyBox) verifyBox.style.display = 'none';
-        normalHint.style.display = 'block';
       }
     }
 
-    function showLockedRegisteredCard(d) {
-      currentRegisteredData = d;
-      document.getElementById('statusContainer').style.display = 'none';
-      document.getElementById('lockedRegTitle').innerText = `${d.mssv} - ${d.hoten}`;
-      document.getElementById('lblMaskedProfileEmail').innerText = d.maskedEmail
-        ? `(${d.maskedEmail})`
-        : "đã liên kết";
-      document.getElementById('profileUnlockAlert').style.display = 'none';
-      document.getElementById('profileUnlockGoogleBtn').style.display = 'block';
-      document.getElementById('profileUnlockSpinner').style.display = 'none';
-      document.getElementById('lockedRegisteredCard').style.display = 'block';
-      renderGoogleButtonInto("profileUnlockGoogleBtn", "PROFILE_UNLOCK");
-    }
-
-    function showRegisteredProfileCard(d) {
-      currentRegisteredData = d;
-      document.getElementById('lockedRegisteredCard').style.display = 'none';
-      document.getElementById('resName').innerText = d.hoten || "--";
-      document.getElementById('resMssv').innerText = d.mssv || "--";
-      document.getElementById('resClass').innerText = d.lop || "--";
-      document.getElementById('resFaculty').innerText = d.truongkhoa || "--";
-      document.getElementById('resEmail').innerText = d.email ? d.email : "Chưa liên kết Gmail (bấm Check-in để gắn)";
-      document.getElementById('resEmail').style.color = d.email ? "#047857" : "#d97706";
-      document.getElementById('resPhone').innerText = d.sdt || "--";
-      document.getElementById('resScore').innerText = d.diem || "Chưa cập nhật";
-      document.getElementById('resTime').innerText = d.time || "Đã ghi nhận";
-      document.getElementById('resSessionRow').style.display = d.sessions ? 'flex' : 'none';
-      if (d.sessions) document.getElementById('resSessions').innerText = d.sessions;
-      renderStudentAttendStatus(d);
-      document.getElementById('statusContainer').style.display = 'block';
-    }
-
-    // =========================================================================
-    // WEBAUTHN PASSKEY (FACE ID / VÂN TAY) & GOOGLE SIGN-IN
-    // =========================================================================
-    function bufferToBase64Url(buf) {
-      const bytes = new Uint8Array(buf);
-      let str = "";
-      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-      return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-
-    function base64UrlToBuffer(b64url) {
-      const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
-      const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
-      const binary = atob(b64 + pad);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    function randomChallengeBuffer(len = 32) {
-      const arr = new Uint8Array(len);
-      window.crypto.getRandomValues(arr);
-      return arr.buffer;
-    }
-
-    // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in (Khóa 1 thiết bị / 1 SV trong mỗi sự kiện)
-    async function createDevicePasskeyForStudent(mssv, hoten, email) {
-      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-        throw new Error("🔒 Thiết bị/trình duyệt của bạn không hỗ trợ xác thực sinh trắc học (Passkey). Vui lòng ra bàn Ban Tổ chức / CTV trực để được điểm danh trực tiếp!");
-      }
-
-      const storageKey = `ump_pk_bound_${currentEvent.trim().toLowerCase()}`;
-      try {
-        const existingBound = JSON.parse(localStorage.getItem(storageKey) || "null");
-        if (existingBound && existingBound.mssv && existingBound.mssv !== mssv) {
-          throw new Error(`🚫 Thiết bị này đã tạo khóa điểm danh cho MSSV ${existingBound.mssv} trong chương trình này. Mỗi điện thoại chỉ dùng cho 01 sinh viên — vui lòng dùng máy cá nhân hoặc ra bàn Ban Tổ chức!`);
-        }
-      } catch (e) {
-        if (e && e.message && e.message.startsWith("🚫")) throw e;
-      }
-
-      try {
-        const userIdBytes = new TextEncoder().encode(`${currentEvent}_${mssv}`);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge: randomChallengeBuffer(32),
-            rp: { name: "Đoàn - Hội UMP", id: window.location.hostname },
-            user: {
-              id: userIdBytes,
-              name: email || mssv,
-              displayName: `${hoten || mssv} (${mssv})`
-            },
-            pubKeyCredParams: [
-              { type: "public-key", alg: -7 },
-              { type: "public-key", alg: -257 }
-            ],
-            authenticatorSelection: {
-              authenticatorAttachment: "platform",
-              userVerification: "required",
-              residentKey: "required"
-            },
-            timeout: 35000,
-            attestation: "none"
-          }
-        });
-        if (!cred || !cred.rawId) {
-          throw new Error("🔒 Không khởi tạo được khóa sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
-        }
-
-        const newPasskeyId = bufferToBase64Url(cred.rawId);
-        try {
-          localStorage.setItem(storageKey, JSON.stringify({ mssv: mssv, passkeyId: newPasskeyId, ts: Date.now() }));
-        } catch (storageErr) {}
-
-        return { passkeyId: newPasskeyId, passkeyMode: "CREATED" };
-      } catch (err) {
-        if (err && err.message && (err.message.startsWith("🚫") || err.message.startsWith("🔒"))) throw err;
-        if (err && err.name === "NotAllowedError") {
-          throw new Error("Bạn đã hủy xác thực sinh trắc học (Face ID / Vân tay / Mật khẩu máy). Vui lòng xác thực hoặc ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
-        }
-        throw new Error("🔒 Thiết bị chưa bật Face ID / Vân tay hoặc mật khẩu mở khóa máy (hoặc đang dùng Tab ẩn danh). Vui lòng ra bàn Ban Tổ chức / CTV trực để điểm danh trực tiếp!");
-      }
-    }
-
-    // Xác thực lại đúng Passkey trên điện thoại lúc Check-out
-    async function verifyDevicePasskeyForStudent(savedPasskeyId) {
-      if (!savedPasskeyId) {
-        throw new Error("🔒 Hồ sơ chưa có khóa sinh trắc học từ lượt Check-in đầu giờ. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!");
-      }
-      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
-        throw new Error("🔒 Trình duyệt hiện tại không hỗ trợ Passkey sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
-      }
-      try {
-        const assertion = await navigator.credentials.get({
-          publicKey: {
-            challenge: randomChallengeBuffer(32),
-            rpId: window.location.hostname,
-            allowCredentials: [{
-              type: "public-key",
-              id: base64UrlToBuffer(savedPasskeyId)
-            }],
-            userVerification: "required",
-            timeout: 35000
-          }
-        });
-        if (!assertion || !assertion.rawId) {
-          throw new Error("🔒 Không xác thực được khóa sinh trắc học trên thiết bị. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
-        }
-        return { passkeyId: bufferToBase64Url(assertion.rawId), passkeyMode: "VERIFIED" };
-      } catch (err) {
-        if (err && err.message && err.message.startsWith("🔒")) throw err;
-        if (err && err.name === "NotAllowedError") {
-          throw new Error("🔒 Thiết bị này không khớp khóa sinh trắc học đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
-        }
-        throw new Error("🔒 Lỗi xác thực sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
-      }
-    }
-
-    function renderGoogleButtonInto(containerId, purpose) {
-      activeGoogleAuthPurpose = purpose;
-      const el = document.getElementById(containerId);
-      if (!el) return;
-
-      if (!window.google || !google.accounts || !google.accounts.id) {
-        setTimeout(() => renderGoogleButtonInto(containerId, purpose), 300);
-        return;
-      }
-
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredentialResponse
-      });
-
-      el.innerHTML = "";
-      const btnWidth = Math.min(360, Math.max(240, el.offsetWidth || 300));
-      google.accounts.id.renderButton(el, {
-        theme: "outline",
-        size: "large",
-        width: btnWidth,
-        text: "signin_with"
-      });
-    }
-
-    function lockRegistrationGoogleUI(email) {
-      const regBtn = document.getElementById("regGoogleBtnContainer");
-      const regChip = document.getElementById("regGoogleSignedChip");
-      if (regBtn) {
-        regBtn.innerHTML = "";
-        regBtn.style.display = "none";
-      }
-      if (regChip) {
-        document.getElementById("lblRegSignedGmail").innerText = email;
-        regChip.style.display = "flex";
-      }
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      if (!response || !response.credential) return;
-      googleIdToken = response.credential;
-      try {
-        const base64Url = googleIdToken.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-        googleSignedEmail = payload.email || "";
-      } catch (e) {
-        googleSignedEmail = "";
-      }
-
-      if (activeGoogleAuthPurpose === "REGISTER") {
-        const regBtn = document.getElementById("regGoogleBtnContainer");
-        if (regBtn) {
-          regBtn.innerHTML = `<div style="padding: 11px; text-align: center; font-size: 12.5px; font-weight: 800; color: #0284c7; background: #f0f9ff; border: 1.5px dashed #7dd3fc; border-radius: 12px;">⏳ Đang kiểm tra tài khoản ${googleSignedEmail}...</div>`;
-        }
-
-        fetch(`${GAS_API_URL}?action=checkEmailInEvent&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(googleSignedEmail)}`, { redirect: "follow" })
-          .then(r => r.json())
-          .then(res => {
-            if (res.success && res.isUsed) {
-              googleIdToken = "";
-              googleSignedEmail = "";
-              showAlert(res.message, "danger");
-              renderGoogleButtonInto("regGoogleBtnContainer", "REGISTER");
-            } else {
-              lockRegistrationGoogleUI(googleSignedEmail);
-              showAlert(`✓ Đã liên kết cố định tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
-            }
-          })
-          .catch(() => lockRegistrationGoogleUI(googleSignedEmail));
-      } else if (activeGoogleAuthPurpose === "QUICK_ATTEND") {
-        executeQuickPasskeyAttend(googleIdToken, googleSignedEmail);
-      } else if (activeGoogleAuthPurpose === "QR_ATTEND") {
-        submitCameraGoogleAttendWithToken(googleIdToken, googleSignedEmail);
-      } else if (activeGoogleAuthPurpose === "PROFILE_UNLOCK") {
-        unlockFullStudentProfile(googleIdToken);
-      }
-    }
-
-    function unlockFullStudentProfile(idToken) {
-      if (!currentRegisteredData || !idToken) return;
-      const btnWrap = document.getElementById("profileUnlockGoogleBtn");
-      const spinner = document.getElementById("profileUnlockSpinner");
-      const alertEl = document.getElementById("profileUnlockAlert");
-
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      alertEl.style.display = "none";
-
-      fetch(GAS_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "verifyProfileGoogle",
-          event: currentEvent,
-          mssv: currentRegisteredData.mssv,
-          idToken: idToken
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        spinner.style.display = "none";
-        if (res.success && res.data) {
-          showRegisteredProfileCard(res.data);
-          showAlert("✓ Đã xác minh chính chủ!", "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("profileUnlockGoogleBtn", "PROFILE_UNLOCK");
-          alertEl.innerText = res.message || "Tài khoản Gmail không khớp với hồ sơ này!";
-          alertEl.style.display = "block";
-        }
-      })
-      .catch(() => {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        alertEl.innerText = "⚠️ Lỗi kết nối mạng, vui lòng thử lại!";
-        alertEl.style.display = "block";
-      });
-    }
-
-    // Luồng điểm danh qua Gmail -> kiểm tra trạng thái Check-in / Check-out -> bắt buộc Face ID/Vân tay
-    async function executeQuickPasskeyAttend(idToken, signedEmail) {
-      const btnWrap = document.getElementById("quickAttendGoogleBtn");
-      const spinner = document.getElementById("quickAttendSpinner");
-      const alertEl = document.getElementById("quickAttendInlineAlert");
-
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      spinner.innerText = "⏳ Đang kiểm tra hồ sơ đăng ký...";
-      alertEl.style.display = "none";
-
-      try {
-        const challengeRes = await fetch(
-          `${GAS_API_URL}?action=getPasskeyChallenge&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(signedEmail)}`,
-          { redirect: "follow" }
-        ).then(r => r.json());
-
-        if (!challengeRes.success) {
-          throw new Error(challengeRes.message || "Không tìm thấy hồ sơ đăng ký!");
-        }
-
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
-        if (!challengeRes.checkinTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
-          pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-        } else if (!challengeRes.checkoutTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-        }
-
-        spinner.innerText = "⏳ Đang ghi nhận điểm danh lên hệ thống...";
-        const attendRes = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "googleCameraAttend",
-            event: currentEvent,
-            session: scannedQrSession,
-            slot: scannedQrSlot,
-            sig: scannedQrSig,
-            passkeyId: pkResult.passkeyId,
-            passkeyMode: pkResult.passkeyMode,
-            idToken: idToken
-          })
-        }).then(r => r.json());
-
-        spinner.style.display = "none";
-        if (attendRes.success) {
-          document.getElementById("quickQrAttendCard").style.display = "none";
-          document.getElementById("mssvSearchContainer").style.display = "block";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          const pill = document.getElementById("qrModeBannerPill");
-          if (pill) pill.style.display = "none";
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (attendRes.student) showRegisteredProfileCard(attendRes.student);
-          showAlert(attendRes.message, "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-          alertEl.innerText = attendRes.message || "Điểm danh thất bại!";
-          alertEl.style.display = "block";
-        }
-      } catch (err) {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-        alertEl.innerText = err.message || "Có lỗi xảy ra, vui lòng thử lại!";
-        alertEl.style.display = "block";
-      }
-    }
-
-    function openQrEmailVerificationStep() {
-      if (!currentRegisteredData) return;
-      document.getElementById("qrAttendTriggerArea").style.display = "none";
-      document.getElementById("qrEmailVerifyStepBox").style.display = "block";
-      document.getElementById("qrInlineStatusAlert").style.display = "none";
-      document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email
-        ? currentRegisteredData.email
-        : "tài khoản Gmail cá nhân của bạn";
-
-      renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
-    }
-
-    function showQrInlineAlert(msg) {
-      const el = document.getElementById("qrInlineStatusAlert");
-      if (!el) return showAlert(msg, "danger");
-      el.style.display = "block";
-      el.style.background = "#fef2f2";
-      el.style.color = "#991b1b";
-      el.style.border = "1.5px solid #fecaca";
-      el.innerText = msg;
-    }
-
-    async function submitCameraGoogleAttendWithToken(idToken, signedEmail) {
-      if (!currentRegisteredData || !idToken) return;
-
-      const btnWrap = document.getElementById("googleSignInBtnContainer");
-      const spinner = document.getElementById("qrVerifyingSpinner");
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      spinner.innerText = "⏳ Đang kiểm tra bảo mật thiết bị...";
-      document.getElementById("qrInlineStatusAlert").style.display = "none";
-
-      try {
-        const challengeRes = await fetch(
-          `${GAS_API_URL}?action=getPasskeyChallenge&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(signedEmail)}&mssv=${encodeURIComponent(currentRegisteredData.mssv)}`,
-          { redirect: "follow" }
-        ).then(r => r.json());
-
-        if (!challengeRes.success) {
-          throw new Error(challengeRes.message || "Thông tin Gmail không khớp hồ sơ!");
-        }
-
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
-        if (!challengeRes.checkinTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
-          pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-        } else if (!challengeRes.checkoutTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-        }
-
-        spinner.innerText = "⏳ Đang ghi nhận điểm danh...";
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "googleCameraAttend",
-            event: currentEvent,
-            session: scannedQrSession,
-            slot: scannedQrSlot,
-            sig: scannedQrSig,
-            mssv: currentRegisteredData.mssv,
-            passkeyId: pkResult.passkeyId,
-            passkeyMode: pkResult.passkeyMode,
-            idToken: idToken
-          })
-        }).then(r => r.json());
-
-        spinner.style.display = "none";
-        if (res.success) {
-          document.getElementById("qrEmailVerifyStepBox").style.display = "none";
-          const quickBox = document.getElementById("quickQrAttendCard");
-          if (quickBox) quickBox.style.display = "none";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          const pill = document.getElementById("qrModeBannerPill");
-          if (pill) pill.style.display = "none";
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (res.student) showRegisteredProfileCard(res.student);
-          showAlert(res.message, "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
-          showQrInlineAlert(res.message || "Xác minh điểm danh thất bại!");
-        }
-      } catch (err) {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
-        showQrInlineAlert(err.message || "⚠️ Lỗi xác thực sinh trắc học hoặc kết nối mạng!");
-      }
-    }
-
-    function showMssvFallbackBox() {
-      document.getElementById("quickQrAttendCard").style.display = "none";
-      document.getElementById("mssvSearchContainer").style.display = "block";
-      const lbl = document.getElementById("lblMssvInputTitle");
-      if (lbl) lbl.innerText = "NHẬP MSSV ĐỂ TRA CỨU EMAIL & ĐIỂM DANH";
-      document.getElementById("inputMSSV").focus();
-    }
-
-        function setupCameraQrModeIfPresent() {
-      if (!isOpenedFromCameraQr) return;
-
-      const robotBox = document.querySelector(".robot-mascot-container");
-      if (robotBox) robotBox.style.display = "none";
-
-      const titleElem = document.getElementById("displayProgramTitle");
-      if (titleElem && titleElem.innerText === "ĐANG TẢI...") {
-        titleElem.innerText = currentEvent;
-      }
-
-      document.getElementById("portalModeTag").innerText = "ĐIỂM DANH HOẠT ĐỘNG";
-      const pill = document.getElementById("qrModeBannerPill");
-      if (pill) pill.style.display = "inline-block";
-
-      document.getElementById("mssvSearchContainer").style.display = "none";
-      document.getElementById("quickQrAttendCard").style.display = "block";
-      renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-
-      const slotMs = parseInt(scannedQrSlot, 10) * 8000;
-      const expireAt = slotMs + 40000;
-      const badge = document.getElementById("qrExpiryCountdownBadge");
-
-      const updateCountdown = () => {
-        const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
-        if (badge) {
-          badge.innerText = leftSec > 0 ? `⏳ Hiệu lực QR: ${leftSec}s` : "⚠️ Mã QR đã hết hạn";
-        }
-        if (leftSec <= 0 && qrExpiryTimer) clearInterval(qrExpiryTimer);
-      };
-      updateCountdown();
-      qrExpiryTimer = setInterval(updateCountdown, 1000);
-    }
-
-    // Tự động kiểm tra đã Check-in chưa -> rẽ nhánh tạo Passkey (Check-in) hoặc check Passkey (Check-out)
-    async function executeQuickPasskeyAttend(idToken, signedEmail) {
-      const btnWrap = document.getElementById("quickAttendGoogleBtn");
-      const spinner = document.getElementById("quickAttendSpinner");
-      const alertEl = document.getElementById("quickAttendInlineAlert");
-
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      spinner.innerText = "⏳ Đang kiểm tra trạng thái điểm danh...";
-      alertEl.style.display = "none";
-
-      try {
-        const challengeRes = await fetch(
-          `${GAS_API_URL}?action=getPasskeyChallenge&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(signedEmail)}`,
-          { redirect: "follow" }
-        ).then(r => r.json());
-
-        if (!challengeRes.success) {
-          throw new Error(challengeRes.message || "Không tìm thấy hồ sơ đăng ký!");
-        }
-
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
-        if (!challengeRes.checkinTime) {
-          spinner.innerText = "🔐 Lượt 1 (Check-in): Vui lòng xác thực Face ID / Vân tay để khóa thiết bị...";
-          pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-        } else if (!challengeRes.checkoutTime) {
-          spinner.innerText = "🔐 Lượt 2 (Check-out): Vui lòng xác thực Face ID / Vân tay...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-        }
-
-        spinner.innerText = "⏳ Đang ghi nhận điểm danh...";
-        const attendRes = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "googleCameraAttend",
-            event: currentEvent,
-            session: scannedQrSession,
-            slot: scannedQrSlot,
-            sig: scannedQrSig,
-            passkeyId: pkResult.passkeyId,
-            passkeyMode: pkResult.passkeyMode,
-            idToken: idToken
-          })
-        }).then(r => r.json());
-
-        spinner.style.display = "none";
-        if (attendRes.success) {
-          document.getElementById("quickQrAttendCard").style.display = "none";
-          document.getElementById("mssvSearchContainer").style.display = "block";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          const pill = document.getElementById("qrModeBannerPill");
-          if (pill) pill.style.display = "none";
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (attendRes.student) showRegisteredProfileCard(attendRes.student);
-          showAlert(attendRes.message, "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-          alertEl.innerText = attendRes.message || "Điểm danh thất bại!";
-          alertEl.style.display = "block";
-        }
-      } catch (err) {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-        alertEl.innerText = err.message || "Có lỗi xảy ra, vui lòng thử lại!";
-        alertEl.style.display = "block";
-      }
-    }
-   
-
-    // =========================================================================
-    // KHỞI TẠO TRANG & TRA CỨU / ĐĂNG KÝ SINH VIÊN
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      const titleElem = document.getElementById('displayProgramTitle');
-      if (!currentEvent) {
-        titleElem.innerText = "CHƯA XÁC ĐỊNH CHƯƠNG TRÌNH";
-        titleElem.style.color = "#dc2626";
-        document.getElementById('noEventNoticeBox').style.display = 'flex';
-        document.getElementById('inputMSSV').disabled = true;
-        document.getElementById('btnCheck').disabled = true;
-        document.getElementById('btnOpenCtvHeader').style.display = 'none';
-        return;
-      }
-
-      setupCameraQrModeIfPresent();
-
-      fetch(`${GAS_API_URL}?action=initEvent&event=${encodeURIComponent(currentEvent)}`, { redirect: "follow" })
-        .then(r => r.json())
-        .then(res => {
-          if (res.success) {
-            titleElem.innerText = res.title || currentEvent;
-            document.title = res.title || currentEvent;
-            document.getElementById('fbEventTitle').value = res.title || currentEvent;
-
-            eventSessionOptions = res.sessionOptions || [];
-            if (eventSessionOptions.length > 0) {
-              document.getElementById('sessionCheckboxesContainer').innerHTML = eventSessionOptions.map(opt => {
-                const badge = opt.isFull ? `<span style="margin-left:auto;font-size:11px;color:#dc2626;font-weight:800;background:#fee2e2;padding:2px 8px;border-radius:8px;">${opt.lockReason || 'Đã đủ'}</span>` : '';
-                return `<label class="session-checkbox-item" style="${opt.isFull ? 'opacity:0.55;cursor:not-allowed;background:#f1f5f9;' : ''}"><input type="checkbox" name="regSession" value="${opt.name.replace(/"/g, '&quot;')}" ${opt.isFull ? 'disabled' : ''}><span>${opt.name}</span>${badge}</label>`;
-              }).join('');
-              document.getElementById('sessionSelectGroup').style.display = 'block';
-            }
-            if (!res.isOpen) {
-              document.getElementById('closedNoticeText').innerText = res.message || "Cổng đăng ký đã đóng.";
-              document.getElementById('closedNoticeBox').style.display = 'flex';
-            }
-          } else {
-            titleElem.innerText = "HỆ THỐNG CHƯA TÌM RA CHƯƠNG TRÌNH";
-            titleElem.style.color = "#dc2626";
-            document.getElementById('noEventNoticeBox').style.display = 'flex';
-            document.getElementById('inputMSSV').disabled = true;
-            document.getElementById('btnCheck').disabled = true;
-          }
-        }).catch(() => { titleElem.innerText = currentEvent; });
+    window.addEventListener("DOMContentLoaded", () => {
+      updateDatesAndFetchBrief();
     });
 
-    function handleCheck() {
-      const inputEl = document.getElementById('inputMSSV');
-      const cleanMSSV = inputEl.value.replace(/['"\s]/g, '').toUpperCase();
-      if (!cleanMSSV) return showAlert('Vui lòng nhập Mã số sinh viên (MSSV)!', 'warning');
+    function switchView(view) {
+      document.getElementById('box-login').classList.add('hidden');
+      document.getElementById('box-forgot').classList.add('hidden');
 
-      clearAlert();
-      document.getElementById('regFormContainer').style.display = 'none';
-      document.getElementById('lockedRegisteredCard').style.display = 'none';
-      document.getElementById('statusContainer').style.display = 'none';
-      const btn = document.getElementById('btnCheck');
-      btn.disabled = true; inputEl.disabled = true;
-      document.getElementById('btnCheckText').innerText = "Đang tìm...";
-      triggerRobotReaction('wink');
-
-      fetch(`${GAS_API_URL}?action=checkMSSV&mssv=${encodeURIComponent(cleanMSSV)}&event=${encodeURIComponent(currentEvent)}`, { redirect: "follow" })
-        .then(r => r.json())
-        .then(res => {
-          btn.disabled = false; inputEl.disabled = false;
-          document.getElementById('btnCheckText').innerText = "Kiểm tra";
-          if (!res.success) { triggerRobotReaction('sad'); return showAlert(res.message || "Không tìm thấy sinh viên!", res.isClosed ? 'warning' : 'danger'); }
-
-          triggerRobotReaction('happy');
-          if (res.status === 'ALREADY_REGISTERED') {
-            if (res.isLocked) {
-              showLockedRegisteredCard(res.data);
-            } else {
-              showRegisteredProfileCard(res.data);
-            }
-          } else {
-            // Chặn tự đăng ký mới qua link QR để tránh giành ghế -> mời ra bàn BTC
-            if (isOpenedFromCameraQr) {
-              triggerRobotReaction('sad');
-              return showAlert(
-                `⚠️ MSSV ${cleanMSSV} (${res.data.hoten}) chưa có trong danh sách đăng ký chương trình này. Vui lòng ra bàn Ban Tổ chức / Cộng tác viên trực để được hỗ trợ!`,
-                'warning'
-              );
-            }
-
-            foundStudent = res.data; currentRegisteredData = null;
-            document.getElementById('regName').innerText = foundStudent.hoten || "--";
-            document.getElementById('regMssv').innerText = foundStudent.mssv || cleanMSSV;
-            document.getElementById('regClass').innerText = foundStudent.lop || "--";
-            document.getElementById('regFaculty').innerText = foundStudent.truongkhoa || "--";
-            document.getElementById('regPhone').value = '';
-            document.querySelectorAll('input[name="regSession"]').forEach(cb => cb.checked = false);
-            document.getElementById('regFormContainer').style.display = 'block';
-
-            if (googleIdToken && googleSignedEmail) {
-              lockRegistrationGoogleUI(googleSignedEmail);
-            } else {
-              document.getElementById("regGoogleSignedChip").style.display = "none";
-              document.getElementById("regGoogleBtnContainer").style.display = "block";
-              renderGoogleButtonInto("regGoogleBtnContainer", "REGISTER");
-            }
-          }
-        }).catch(() => { btn.disabled = false; inputEl.disabled = false; document.getElementById('btnCheckText').innerText = "Kiểm tra"; showAlert('Lỗi kết nối, vui lòng thử lại!', 'warning'); });
+      if (view === 'login') {
+        document.getElementById('box-login').classList.remove('hidden');
+      } else if (view === 'forgot') {
+        document.getElementById('box-forgot').classList.remove('hidden');
+      }
     }
 
-    function handleRegister() {
-      if (!foundStudent || !currentEvent) return;
-      if (!googleIdToken || !googleSignedEmail) {
-        return showAlert('Vui lòng bấm nút Đăng nhập bằng Google để liên kết Gmail trước!', 'warning');
-      }
-      const phone = document.getElementById('regPhone').value.trim();
-      if (!phone || !/^[0-9]{9,11}$/.test(phone)) {
-        return showAlert('Vui lòng nhập Số điện thoại hợp lệ (9 - 11 số)!', 'warning');
-      }
-
-      let sessionsStr = "";
-      if (eventSessionOptions.length > 0) {
-        const checked = Array.from(document.querySelectorAll('input[name="regSession"]:checked'));
-        if (checked.length === 0) return showAlert('Vui lòng chọn ít nhất 1 buổi tham gia!', 'warning');
-        sessionsStr = checked.map(cb => cb.value).join(' | ');
-      }
-
-      pendingRegisterPayload = {
-        action: "register",
-        event: currentEvent,
-        student: {
-          mssv: foundStudent.mssv,
-          hoten: foundStudent.hoten,
-          lop: foundStudent.lop,
-          truongkhoa: foundStudent.truongkhoa,
-          idToken: googleIdToken,
-          email: googleSignedEmail,
-          sdt: phone,
-          sessions: sessionsStr
-        }
-      };
-
-      document.getElementById('cfmRegName').innerText = foundStudent.hoten || "--";
-      document.getElementById('cfmRegMssv').innerText = foundStudent.mssv || "--";
-      document.getElementById('cfmRegClass').innerText = foundStudent.lop || "--";
-      document.getElementById('cfmRegEmail').innerText = googleSignedEmail;
-      document.getElementById('cfmRegPhone').innerText = phone;
-
-      const sRow = document.getElementById('cfmRegSessionRow');
-      if (sessionsStr) {
-        document.getElementById('cfmRegSession').innerText = sessionsStr;
-        sRow.style.display = 'block';
+    function togglePassVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash text-xs";
       } else {
-        sRow.style.display = 'none';
+        input.type = "password";
+        icon.className = "fa-regular fa-eye text-xs";
+      }
+    }
+
+    async function handleLogin(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById("btn-login");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-sm"></i> Đang xác thực tài khoản...`;
       }
 
-      const chk = document.getElementById('chkAcceptRegRules');
-      const finalBtn = document.getElementById('btnFinalSubmitReg');
-      chk.checked = false;
-      finalBtn.disabled = true;
-      finalBtn.style.opacity = '0.45';
-      finalBtn.innerText = 'HOÀN TẤT ĐĂNG KÝ ✓';
+      const username = document.getElementById("log_user").value.trim();
+      const password = document.getElementById("log_pass").value.trim();
 
-      clearAlert();
-      document.getElementById('confirmRegModal').classList.add('active');
-    }
-
-    function closeConfirmRegModal() {
-      document.getElementById('confirmRegModal').classList.remove('active');
-    }
-
-    function toggleFinalRegButton() {
-      const chk = document.getElementById('chkAcceptRegRules');
-      const finalBtn = document.getElementById('btnFinalSubmitReg');
-      finalBtn.disabled = !chk.checked;
-      finalBtn.style.opacity = chk.checked ? '1' : '0.45';
-    }
-
-    function executeRegisterSubmit() {
-      if (!pendingRegisterPayload) return;
-      const finalBtn = document.getElementById('btnFinalSubmitReg');
-      const btn = document.getElementById('btnConfirm');
-      const btnText = document.getElementById('btnConfirmText');
-
-      finalBtn.disabled = true;
-      finalBtn.innerText = "⏳ ĐANG GHI NHẬN...";
-      btn.disabled = true;
-      btnText.innerText = "ĐANG GHI NHẬN...";
-
-      const sendReq = (attempt = 1) => {
-        fetch(GAS_API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pendingRegisterPayload) })
-          .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-          .then(res => {
-            btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
-            closeConfirmRegModal();
-            if (res.success) {
-              googleIdToken = "";
-              document.getElementById('regFormContainer').style.display = 'none';
-              showRegisteredProfileCard(res.registeredData);
-              showAlert('🎉 Đăng ký thành công!', 'success');
-            } else {
-              showAlert(res.message || "Đăng ký thất bại!", 'danger');
-            }
-          }).catch(() => {
-            if (attempt < 3) { finalBtn.innerText = `⏳ THỬ LẠI (${attempt}/2)...`; setTimeout(() => sendReq(attempt + 1), 1000); return; }
-            btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
-            closeConfirmRegModal();
-            showAlert('Kết nối bị gián đoạn, vui lòng bấm xác nhận lại!', 'warning');
-          });
-      };
-      sendReq(1);
-    }
-
-    // =========================================================================
-    // PHẢN HỒI SINH VIÊN
-    // =========================================================================
-    function openFeedbackModal() { document.getElementById('fbDetail').value = ""; selectedFileObject = null; document.getElementById('feedbackModal').classList.add('active'); }
-    function closeFeedbackModal() { document.getElementById('feedbackModal').classList.remove('active'); }
-    function handleFileSelect(e) {
-      const file = e.target.files[0]; if (!file) return;
-      if (file.size > 5 * 1024 * 1024) { alert("Ảnh tối đa 5MB!"); e.target.value = ""; return; }
-      const r = new FileReader();
-      r.onload = ev => { selectedFileObject = { fileBase64: ev.target.result, fileName: file.name, fileType: file.type }; document.getElementById('fbFileName').innerText = "✓ " + file.name; };
-      r.readAsDataURL(file);
-    }
-    function submitStudentFeedback() {
-      if (!currentRegisteredData) return;
-      const detail = document.getElementById('fbDetail').value.trim();
-      if (!detail) return alert("Vui lòng nhập nội dung phản hồi!");
-      const btn = document.getElementById('btnSubmitFeedback'); btn.disabled = true;
-      fetch(GAS_API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "submitFeedback", tabName: currentEvent, mssv: currentRegisteredData.mssv, hoten: currentRegisteredData.hoten, issueType: document.getElementById('fbIssueType').value, detail, fileBase64: selectedFileObject?.fileBase64 || "", fileName: selectedFileObject?.fileName || "", fileType: selectedFileObject?.fileType || "" }) })
-        .then(r => r.json()).then(res => { btn.disabled = false; if (res.success) { closeFeedbackModal(); showAlert(res.message, "success"); } else alert(res.message); })
-        .catch(() => { btn.disabled = false; alert("Lỗi kết nối!"); });
-    }
-
-    // =========================================================================
-    // GIAO DIỆN QUẢN LÝ DÀNH CHO CTV (SINH MÃ QR ĐỘNG URL + TRA CỨU)
-    // =========================================================================
-    function openCtvLoginModal() {
-      if (!currentEvent) return alert("Chưa xác định chương trình!");
-      document.getElementById('ctvLoginModal').classList.add('active');
-    }
-    function closeCtvLoginModal() { document.getElementById('ctvLoginModal').classList.remove('active'); }
-
-    function submitCtvLogin() {
-      const code = document.getElementById('inputCtvEventCode').value.trim().toUpperCase();
-      const name = document.getElementById('inputCtvName').value.trim();
-      if (!code || !name) return alert("Vui lòng nhập đầy đủ Mã chương trình và Tên CTV trực!");
-
-      const btn = document.getElementById('btnCtvLoginSubmit');
-      btn.disabled = true; btn.innerText = "⏳ ĐANG KIỂM TRA MÃ...";
-
-      fetch(`${GAS_API_URL}?action=getCtvData&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(code)}`, { redirect: "follow" })
-        .then(r => r.json())
-        .then(res => {
-          btn.disabled = false; btn.innerText = "ĐĂNG NHẬP →";
-          if (!res.success) return alert(res.message || "Mã chương trình không chính xác!");
-
-          ctvSession = {
-            code: code,
-            name: name,
-            salt: res.secretSalt || "UMP_DOAN_HOI_2026_SECRET_KEY",
-            requireCheckout: res.requireCheckout,
-            stats: res.stats || { total: 0, checkedIn: 0, completed: 0 },
-            lookupResults: []
-          };
-
-          closeCtvLoginModal();
-          clearAlert();
-
-          const stuCard = document.getElementById('studentPortalCard');
-          const ctvBtn = document.getElementById('btnOpenCtvHeader');
-          const ctvCard = document.getElementById('ctvWorkspaceCard');
-
-          if (stuCard) stuCard.style.display = 'none';
-          if (ctvBtn) ctvBtn.style.display = 'none';
-          if (ctvCard) {
-            ctvCard.style.display = 'block';
-          } else {
-            return alert("Lỗi giao diện: Thiếu khối #ctvWorkspaceCard trong file HTML!");
-          }
-
-          document.getElementById('lblActiveCtvName').innerText = name;
-          document.getElementById('ctvEventTitle').innerText = res.title || currentEvent;
-          updateCtvStatsUI();
-
-          const sessionSel = document.getElementById('ctvQrSessionSelect');
-          const sessionGrp = document.getElementById('ctvQrSessionGroup');
-          if (res.sessions && res.sessions.length > 0) {
-            sessionSel.innerHTML = res.sessions.map(s => `<option value="${s}">${s}</option>`).join('');
-            sessionGrp.style.display = 'block';
-          } else {
-            sessionGrp.style.display = 'none';
-          }
-
-          startDynamicQrLoop();
-        })
-        .catch(err => {
+      if (!username || !password) {
+        Swal.fire("Thiếu thông tin", "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!", "warning");
+        if (btn) {
           btn.disabled = false;
-          btn.innerText = "ĐĂNG NHẬP →";
-          alert("Lỗi kết nối máy chủ: " + err.message);
-        });
-    }
-
-    function exitCtvMode() {
-      if (qrTimerInterval) clearInterval(qrTimerInterval);
-      document.getElementById('ctvWorkspaceCard').style.display = 'none';
-      document.getElementById('studentPortalCard').style.display = 'block';
-      document.getElementById('btnOpenCtvHeader').style.display = 'inline-flex';
-    }
-
-    function switchCtvTab(tab) {
-      const btnQr = document.getElementById('tabBtnQr'), btnList = document.getElementById('tabBtnList');
-      const panelQr = document.getElementById('ctvTabQrPanel'), panelList = document.getElementById('ctvTabListPanel');
-      if (tab === 'QR') {
-        btnQr.classList.add('active'); btnList.classList.remove('active');
-        panelQr.style.display = 'block'; panelList.style.display = 'none';
-        refreshDynamicQrNow();
-      } else {
-        btnList.classList.add('active'); btnQr.classList.remove('active');
-        panelList.style.display = 'block'; panelQr.style.display = 'none';
-      }
-    }
-
-    async function sha256Hex16(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 16).toUpperCase();
-    }
-
-    async function renderDynamicQrCode(slot) {
-      const sessionGrp = document.getElementById('ctvQrSessionGroup');
-      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "";
-
-      const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
-      const sig = await sha256Hex16(raw);
-
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
-
-      const qrBox = document.getElementById('ctvDynamicQrBox');
-      if (!qrBox) return;
-      qrBox.innerHTML = "";
-
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
-      } else {
-        const img = document.createElement("img");
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(qrPayload)}`;
-        img.alt = "QR Điểm danh";
-        img.style.width = "220px";
-        img.style.height = "220px";
-        qrBox.appendChild(img);
-      }
-    }
-
-    function refreshDynamicQrNow() {
-      currentQrSlot = Math.floor(Date.now() / 8000);
-      renderDynamicQrCode(currentQrSlot);
-    }
-
-    function startDynamicQrLoop() {
-      if (qrTimerInterval) clearInterval(qrTimerInterval);
-      refreshDynamicQrNow();
-      qrTimerInterval = setInterval(() => {
-        const nowMs = Date.now();
-        const slot = Math.floor(nowMs / 8000);
-        const remain = 8 - Math.floor((nowMs % 8000) / 1000);
-        document.getElementById('qrCountdownLabel').innerText = `⏳ Tự đổi mã sau: ${remain}s`;
-        if (slot !== currentQrSlot) {
-          currentQrSlot = slot;
-          renderDynamicQrCode(slot);
+          btn.innerHTML = `<span>Đăng nhập hệ thống</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
         }
-      }, 500);
-    }
-
-    function updateCtvStatsUI() {
-      const st = ctvSession.stats || { total: 0, checkedIn: 0, completed: 0 };
-      document.getElementById('ctvStatCheckedIn').innerText = st.checkedIn;
-      document.getElementById('ctvStatDone').innerText = st.completed;
-      document.getElementById('ctvStatTotal').innerText = st.total;
-    }
-
-    function runCtvLookup() {
-      const q = document.getElementById('ctvLookupInput').value.trim();
-      if (q.length < 2) return alert("Vui lòng nhập ít nhất 2 ký tự (MSSV hoặc Họ tên)!");
-
-      const btn = document.getElementById('btnCtvLookup'), box = document.getElementById('ctvLookupResultsBox');
-      btn.disabled = true; btn.innerText = "Đang kiểm tra...";
-      box.innerHTML = `<div style="text-align: center; color: #0284c7; padding: 20px; font-size: 12.5px; font-weight: 700;">⏳ Đang kiểm tra dữ liệu trên hệ thống...</div>`;
-
-      fetch(`${GAS_API_URL}?action=ctvLookup&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(ctvSession.code)}&query=${encodeURIComponent(q)}`, { redirect: "follow" })
-        .then(r => r.json())
-        .then(res => {
-          btn.disabled = false; btn.innerText = "Tra cứu";
-          if (!res.success) {
-            box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px;">${res.message || "Lỗi tra cứu!"}</div>`;
-            return;
-          }
-          ctvSession.lookupResults = res.results || [];
-          renderCtvLookupResults();
-        })
-        .catch(() => {
-          btn.disabled = false; btn.innerText = "Tra cứu";
-          box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px;">Lỗi kết nối mạng, vui lòng thử lại!</div>`;
-        });
-    }
-
-    function renderCtvLookupResults() {
-      const box = document.getElementById('ctvLookupResultsBox');
-      const list = ctvSession.lookupResults || [];
-      if (list.length === 0) {
-        box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px; font-weight: 600;">❌ Không tìm thấy sinh viên nào khớp với từ khóa!</div>`;
         return;
       }
 
-      box.innerHTML = list.map(sv => {
-        if (!sv.isRegistered) {
-          return `
-            <div class="ctv-sv-row" style="background: #fffbeb; border-color: #fde68a;">
-              <div style="min-width: 0; flex: 1;">
-                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                  <span style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${sv.hoten}</span>
-                  <span style="font-size: 10px; font-weight: 800; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; padding: 2px 7px; border-radius: 8px;">Chưa đăng ký</span>
-                </div>
-                <div style="font-size: 11.5px; color: #475569; font-weight: 600; margin-top: 2px;"><strong>${sv.mssv}</strong> • ${sv.lop}</div>
-                <div style="font-size: 11px; color: #64748b;">${sv.truongkhoa}</div>
-              </div>
-              <button type="button" onclick="submitCtvWalkIn('${sv.mssv}')" style="padding: 8px 12px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #d97706; color: #ffffff; border: none; cursor: pointer; white-space: nowrap;">+ Thêm &amp; Check-in</button>
-            </div>
-          `;
-        }
+      try {
+        // GỬI QUA GET SIÊU TỐC - PHẢN HỒI NGAY TRONG 1 GIÂY
+        const url = `${API_URL}?action=LOGIN&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+        const res = await fetch(url);
+        const data = await res.json();
 
-        const isFullyDone = Boolean(sv.checkinTime && sv.checkoutTime);
-        const hasCheckinOnly = Boolean(sv.checkinTime && !sv.checkoutTime);
-        let rowStyle = "background: #ffffff; border-color: #e2e8f0;";
-        let actionHtml = "";
+        if (data.success && data.user) {
+          sessionStorage.setItem("ump_user", JSON.stringify(data.user));
+          sessionStorage.setItem("ump_admin_user", JSON.stringify(data.user));
+          localStorage.removeItem("ump_user");
+          localStorage.removeItem("ump_admin_user");
+          
+          await Swal.fire({
+            icon: 'success',
+            title: 'Đăng nhập thành công',
+            text: `Chào mừng ${data.user.hoTen || data.user.tenDonVi || data.user.username}!`,
+            timer: 1000,
+            showConfirmButton: false
+          });
 
-        if (isFullyDone) {
-          rowStyle = "background: #f0fdf4; border-color: #bbf7d0;";
-          actionHtml = `<span class="status-badge badge-attended" style="white-space: nowrap;">✓ Đủ 2 lượt</span>`;
-        } else if (hasCheckinOnly) {
-          rowStyle = "background: #f8fafc; border-color: #bae6fd;";
-          actionHtml = `<button type="button" onclick="ctvMarkPresent('${sv.mssv}')" style="padding: 8px 13px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; cursor: pointer; white-space: nowrap;">Check-out</button>`;
-        } else {
-          actionHtml = `<button type="button" onclick="ctvMarkPresent('${sv.mssv}')" style="padding: 8px 13px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc; cursor: pointer; white-space: nowrap;">Check-in</button>`;
-        }
-
-        return `
-          <div class="ctv-sv-row" style="${rowStyle}">
-            <div style="min-width: 0; flex: 1;">
-              <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${sv.hoten}</div>
-              <div style="font-size: 11.5px; color: #475569; font-weight: 600;"><strong>${sv.mssv}</strong> • ${sv.lop}</div>
-              ${sv.sessions ? `<div style="font-size: 11px; color: #0284c7; font-weight: 600;">📅 ${sv.sessions}</div>` : ''}
-              ${sv.checkinTime ? `<div style="font-size: 10.5px; color: ${isFullyDone ? '#15803d' : '#0369a1'}; font-weight: 700;">🕒 In: ${sv.checkinTime}${sv.checkoutTime ? ` | Out: ${sv.checkoutTime}` : ''}</div>` : ''}
-            </div>
-            ${actionHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function ctvMarkPresent(mssv) {
-      showAlert(`⏳ Đang ghi nhận cho ${mssv}...`, 'warning');
-      fetch(GAS_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "ctvCheckIn", event: currentEvent, code: ctvSession.code, ctvName: ctvSession.name, mssv: mssv })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          showAlert(res.message, 'success');
-          const found = ctvSession.lookupResults.find(x => x.mssv === mssv);
-          if (found) {
-            const hadCheckinBefore = Boolean(found.checkinTime);
-            found.note = res.note;
-            found.checkinTime = res.checkinTime || found.checkinTime;
-            found.checkoutTime = res.checkoutTime || found.checkoutTime;
-            if (!hadCheckinBefore) ctvSession.stats.checkedIn++;
-            if (found.checkinTime && found.checkoutTime) ctvSession.stats.completed++;
+          const role = String(data.user.role || "").toUpperCase();
+          if (role.includes("ADMIN") || role.includes("QTV")) {
+            window.location.replace("portal-admin.html");
+          } else if (role.includes("CTV")) {
+            window.location.replace("portal-ctv.html");
+          } else {
+            window.location.replace("portal-user.html");
           }
-          updateCtvStatsUI();
-          renderCtvLookupResults();
         } else {
-          showAlert(res.message || "Không thể ghi nhận!", 'danger');
+          Swal.fire("Đăng nhập thất bại", data.message || "Tài khoản hoặc mật khẩu không chính xác!", "error");
         }
-      })
-      .catch(() => showAlert("Lỗi kết nối mạng, vui lòng bấm lại!", 'danger'));
-    }
-
-    function submitCtvWalkIn(mssv) {
-      const sessionGrp = document.getElementById('ctvQrSessionGroup');
-      const sessionName = sessionGrp.style.display !== 'none' ? document.getElementById('ctvQrSessionSelect').value : "";
-
-      showAlert(`⏳ Đang thêm & Check-in cho ${mssv}...`, 'warning');
-      fetch(GAS_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "ctvAddWalkIn", event: currentEvent, code: ctvSession.code, ctvName: ctvSession.name, mssv: mssv, session: sessionName })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          showAlert(res.message, 'success');
-          const idx = ctvSession.lookupResults.findIndex(x => x.mssv === mssv);
-          if (idx !== -1) ctvSession.lookupResults[idx] = res.student;
-          ctvSession.stats.total++;
-          ctvSession.stats.checkedIn++;
-          updateCtvStatsUI();
-          renderCtvLookupResults();
-        } else {
-          showAlert(res.message || "Không thể thêm sinh viên này!", 'danger');
+      } catch (err) {
+        Swal.fire("Lỗi kết nối", "Không thể gửi dữ liệu xác thực! Vui lòng kiểm tra lại mạng hoặc link trong config.js.", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<span>Đăng nhập hệ thống</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
         }
-      })
-      .catch(() => showAlert("Lỗi mạng, vui lòng thử lại!", 'danger'));
+      }
     }
-
-    window.addEventListener('click', (e) => {
-      if (e.target === document.getElementById('ctvLoginModal')) closeCtvLoginModal();
-      if (e.target === document.getElementById('feedbackModal')) closeFeedbackModal();
-      if (e.target === document.getElementById('confirmRegModal')) closeConfirmRegModal();
-    });
   </script>
+  <script src="config.js"></script>
 </body>
 </html>
