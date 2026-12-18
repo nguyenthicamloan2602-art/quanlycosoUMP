@@ -250,6 +250,10 @@
                 class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
                 <i class="fa-solid fa-file-excel"></i> Mở Google Sheet nhập danh sách
               </a>
+              <button type="button" onclick="kiemTraStkDanhSachChi()"
+                class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
+                <i class="fa-solid fa-magnifying-glass-check"></i> Kiểm tra STK trong Sheet
+              </button>
               <p class="text-[11px] text-emerald-800 font-medium leading-relaxed">
                 <i class="fa-solid fa-circle-check mr-1"></i> Đã tạo file Sheet theo mẫu trong thư mục <b>3. Hóa đơn &amp; Quyết toán</b>. Bấm vào nút trên để điền thông tin trực tiếp.
               </p>
@@ -1716,6 +1720,53 @@
       } else {
         chk.checked = false;
         box.classList.add("hidden");
+      }
+    }
+
+    async function kiemTraStkDanhSachChi() {
+      if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
+        return Swal.fire("Chưa có file Sheet", "Vui lòng tick chọn 'Có danh sách chi tiền' để tạo file trước.", "warning");
+      }
+
+      Swal.fire({
+        title: "Đang kiểm tra toàn bộ số tài khoản trong Sheet...",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "CHECK_DANH_SACH_CHI_STK",
+            data: { sheetId: hoSo.danhSachChiSheet.sheetId }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không kiểm tra được file Sheet.");
+
+        const errHtml = (json.errors && json.errors.length)
+          ? `<div class="mt-3 text-left max-h-40 overflow-y-auto p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-1">${json.errors.map(e => `<div>• ${e}</div>`).join("")}</div>`
+          : `<p class="mt-2 text-emerald-700 font-bold text-xs">Tất cả số tài khoản đều đúng định dạng và đã được khóa giữ số 0 đầu!</p>`;
+
+        Swal.fire({
+          icon: json.errCount > 0 || json.emptyCount > 0 ? "warning" : "success",
+          title: "Kết quả kiểm tra STK",
+          html: `
+            <div class="text-xs text-slate-700">
+              Hợp lệ: <b class="text-emerald-700">${json.okCount}</b> |
+              Sai định dạng: <b class="text-rose-600">${json.errCount}</b> |
+              Chưa nhập: <b class="text-amber-600">${json.emptyCount}</b>
+            </div>
+            ${errHtml}
+            <p class="mt-2 text-[11px] text-slate-500">Đã ghi kết quả chi tiết vào cột <b>O (KIỂM TRA STK)</b> trên Google Sheet.</p>
+          `
+        });
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi kiểm tra STK", e.message, "error");
       }
     }
 
