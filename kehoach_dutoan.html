@@ -194,9 +194,7 @@
             <span>Phân hệ Quản lý Hoạt động – Kế hoạch – Dự toán kinh phí</span>
             <span id="lbl-role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
             <select id="select-working-year" onchange="doiNamLamViec(this.value)" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs cursor-pointer">
-              <option value="2026">Năm 2026</option>
-              <option value="2027">Năm 2027</option>
-              <option value="2028">Năm 2028</option>
+              <option value="">Đang tải năm...</option>
             </select>
             <button id="btn-admin-year-cfg" type="button" onclick="openAdminYearManager()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
               <i class="fa-solid fa-sliders mr-1"></i>Mở/Khóa năm
@@ -1262,8 +1260,12 @@
           danhSachHoatDongKinhPhi = data.list;
           if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
           if (data.duTruSheetUrl) currentDuTruSheetUrl = data.duTruSheetUrl;
-          if (Array.isArray(data.yearConfigs)) syncYearDropdown(data.yearConfigs);
-
+          if (Array.isArray(data.yearConfigs)) {
+            const yearChanged = syncYearDropdown(data.yearConfigs);
+            if (yearChanged) {
+              return taiDuLieuHoatDongKinhPhi(btnEl);
+            }
+          }
           try {
             sessionStorage.setItem(cacheKey, JSON.stringify({
               list: data.list,
@@ -2322,59 +2324,6 @@
       return results;
     }
 
-    function parseRawBudgetTableRows_(rows) {
-      let colMap = { noiDung: 1, ncc: -1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
-      let startRow = 0;
-
-      for (let r = 0; r < Math.min(rows.length, 15); r++) {
-        const rowLower = rows[r].map(c => String(c || "").toLowerCase().trim());
-        const idxNd = rowLower.findIndex(c => c.includes("nội dung") || c.includes("hạng mục") || c.includes("tên hàng"));
-        const idxDg = rowLower.findIndex(c => c.includes("đơn giá") || c.includes("số tiền"));
-        if (idxNd !== -1 && idxDg !== -1) {
-          colMap.noiDung = idxNd;
-          colMap.donGia = idxDg;
-          colMap.ncc = rowLower.findIndex(c => c.includes("cung ứng") || c.includes("ncc") || c.includes("nhà cung"));
-          colMap.dvt = rowLower.findIndex(c => c.includes("đvt") || c.includes("đơn vị tính"));
-          colMap.sl = rowLower.findIndex(c => c === "sl" || c.includes("số lượng"));
-          colMap.thanhTien = rowLower.findIndex((c, idx) => idx > idxDg && (c.includes("thành tiền") || c.includes("tổng")));
-          startRow = r + 1;
-          break;
-        }
-      }
-
-      const results = [];
-      for (let i = startRow; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || row.length < 3) continue;
-
-        const noiDung = String(row[colMap.noiDung] || "").trim();
-        const ndLower = noiDung.toLowerCase();
-        if (!noiDung || ndLower.includes("tổng cộng") || ndLower.includes("cộng:") || ndLower.includes("bằng chữ") || ndLower === "nội dung") continue;
-
-        const dvt = colMap.dvt !== -1 ? String(row[colMap.dvt] || "Cái").trim() : "Cái";
-        const ncc = colMap.ncc !== -1 ? String(row[colMap.ncc] || "").trim() : "";
-        const slRaw = colMap.sl !== -1 ? String(row[colMap.sl] || "1").replace(",", ".") : "1";
-        const sl = parseFloat(slRaw.replace(/[^\d.]/g, "")) || 1;
-        const donGia = parseMoneyVN(row[colMap.donGia]);
-        const thanhTienCol = colMap.thanhTien !== -1 ? parseMoneyVN(row[colMap.thanhTien]) : 0;
-
-        if (donGia === 0 && thanhTienCol === 0) continue;
-
-        const finalDonGia = donGia > 0 ? donGia : Math.round(thanhTienCol / sl);
-        const finalThanhTien = Math.round(sl * finalDonGia);
-
-        results.push({
-          noiDung,
-          nhaCungCap: ncc,
-          dvt: dvt || "Cái",
-          soLuong: sl,
-          donGia: finalDonGia,
-          thanhTienDT: finalThanhTien
-        });
-      }
-      return results;
-    }
-
     async function aiGoiYDuToanChoDong(targetIdx) {
       if (isStep3Locked_()) return;
       const items = hoSo.duToanItems || [];
@@ -3363,16 +3312,29 @@
       }
       const visible = getVisibleYearConfigs_();
       const yearSelect = document.getElementById("select-working-year");
-      if (yearSelect && visible.length) {
-        yearSelect.innerHTML = visible.map(c => {
-          const isLocked = String(c.status).toUpperCase() !== "OPEN";
-          return `<option value="${c.year}">Năm ${c.year}${isLocked ? " (Đã khóa)" : ""}</option>`;
-        }).join("");
-        if (!visible.some(c => String(c.year) === String(workingYear))) {
-          workingYear = Number(visible[0].year);
-        }
-        yearSelect.value = String(workingYear);
+      if (!yearSelect) return false;
+
+      if (!visible.length) {
+        yearSelect.innerHTML = `<option value="">Hiện không có năm nào đang mở</option>`;
+        return false;
       }
+
+      yearSelect.innerHTML = visible.map(c => {
+        const isLocked = String(c.status).toUpperCase() !== "OPEN";
+        return `<option value="${c.year}">Năm ${c.year}${isLocked ? " (Đã khóa)" : ""}</option>`;
+      }).join("");
+
+      const prevYear = Number(workingYear);
+      if (!visible.some(c => String(c.year) === String(workingYear))) {
+        workingYear = Number(visible[0].year);
+      }
+      yearSelect.value = String(workingYear);
+
+      const lblYear = document.getElementById("lbl-table-year");
+      if (lblYear) lblYear.innerText = workingYear;
+
+      // Trả về true nếu năm vừa bị tự động chuyển sang năm đang mở khác
+      return prevYear !== Number(workingYear);
     }
 
     function openAdminYearManager() {

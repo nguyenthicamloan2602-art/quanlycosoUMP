@@ -72,7 +72,7 @@
     .textLayer span { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
     .pan-mode { cursor: grab !important; user-select: none !important; }
     .pan-mode:active { cursor: grabbing !important; }
-        #preview-content, #preview-content * {
+    #preview-content, #preview-content * {
       font-family: "Times New Roman", Times, serif !important;
     }
     #preview-content .docx-wrapper {
@@ -126,36 +126,35 @@
 
     <!-- THANH CHỌN HOẠT ĐỘNG & NẠP CHỨNG TỪ -->
     <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end pb-4 border-b border-slate-100">
-            <div class="lg:col-span-4">
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
-                Chọn hoạt động từ danh sách
-            </label>
-            <select id="select-activity-from-sheet" onchange="chonHoatDongTuDanhSach(this.value)" class="w-full p-2.5 rounded-xl input-field text-xs font-bold text-slate-800">
-                <option value="">-- Đang tải danh sách hoạt động... --</option>
-            </select>
-            </div>
-            <div class="lg:col-span-4">
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
-                Tên chương trình / hoạt động in trên biểu mẫu *
-            </label>
-            <input type="text" id="inp_ten_chuong_trinh" oninput="hoSo.tenChuongTrinh = this.value" placeholder="VD: Chương trình Xuân tình nguyện năm 2026" class="w-full p-2.5 rounded-xl input-field text-xs font-extrabold text-slate-800">
-            </div>
-            <div class="lg:col-span-3">
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
-                Link hình ảnh chương trình / hoạt động *
-            </label>
-            <input type="url" id="inp_link_hinh_anh" oninput="hoSo.linkHinhAnh = this.value" placeholder="https://drive.google.com/..." class="w-full p-2.5 rounded-xl input-field text-xs font-semibold text-sky-800">
-            </div>
-            <div class="lg:col-span-1 flex justify-end">
-            <a id="btn-open-drive-folder" href="#" target="_blank" rel="noopener noreferrer" title="Mở thư mục Drive lưu trữ" class="hidden w-full py-2.5 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold items-center justify-center gap-1">
-                <i class="fa-brands fa-google-drive text-amber-600 text-sm"></i>
-            </a>
-            </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end pb-4 border-b border-slate-100">
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Chọn hoạt động từ danh sách
+          </label>
+          <select id="select-activity-from-sheet" onchange="chonHoatDongTuDanhSach(this.value)" class="w-full p-2.5 rounded-xl input-field text-xs font-bold text-slate-800">
+            <option value="">-- Đang tải danh sách hoạt động... --</option>
+          </select>
         </div>
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Tên chương trình / hoạt động in trên biểu mẫu *
+          </label>
+          <input type="text" id="inp_ten_chuong_trinh" oninput="hoSo.tenChuongTrinh = this.value" placeholder="VD: Chương trình Xuân tình nguyện năm 2026" class="w-full p-2.5 rounded-xl input-field text-xs font-extrabold text-slate-800">
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Link hình ảnh chương trình / hoạt động *
+          </label>
+          <input type="url" id="inp_link_hinh_anh" oninput="hoSo.linkHinhAnh = this.value" placeholder="https://drive.google.com/..." class="w-full p-2.5 rounded-xl input-field text-xs font-semibold text-sky-800">
+        </div>
+        <div class="lg:col-span-1 flex justify-end">
+          <a id="btn-open-drive-folder" href="#" target="_blank" rel="noopener noreferrer" title="Mở thư mục Drive lưu trữ" class="hidden w-full py-2.5 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold items-center justify-center gap-1">
+            <i class="fa-brands fa-google-drive text-amber-600 text-sm"></i>
+          </a>
+        </div>
+      </div>
 
-
-      <!-- 3 CỘT NẠP CHỨNG TỪ -->
+      <!-- 4 CỘT NẠP CHỨNG TỪ -->
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- Cột 1: Hóa đơn điện tử -->
         <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3 flex flex-col justify-between">
@@ -208,7 +207,7 @@
           </div>
         </div>
 
-        <!-- Cột 3: Minh chứng chuyển khoản (Đã bỏ hóa đơn vật phẩm) -->
+        <!-- Cột 3: Minh chứng chuyển khoản -->
         <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100 space-y-3 flex flex-col justify-between text-xs">
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
@@ -231,7 +230,7 @@
           </div>
         </div>
 
-        <!-- Cột 4: Danh sách chi tiền (Tạo Google Sheet tự động trong thư mục Drive) -->
+        <!-- Cột 4: Danh sách chi tiền -->
         <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3 flex flex-col justify-between text-xs">
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
@@ -258,7 +257,7 @@
           </div>
 
           <div class="pt-2 border-t border-amber-200/60 text-[11px] text-amber-900">
-            * Sau khi điền xong Sheet, nhập tổng tiền vào cột <b>TT Thực tế</b> ở Tab 4.
+            * Sau khi điền xong Sheet, tick chọn <b>Bảng danh sách chi tiền</b> ở Tab 4 để tự kéo tổng tiền.
           </div>
         </div>
       </div>
@@ -284,9 +283,7 @@
       </button>
     </div>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 1: BIÊN BẢN TIẾP NHẬN HÀNG                                          -->
-    <!-- ======================================================================= -->
+    <!-- TAB 1: BIÊN BẢN TIẾP NHẬN HÀNG -->
     <section id="view-step-1" class="glass-card rounded-2xl p-6 space-y-5">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
@@ -374,14 +371,12 @@
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 2: GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN (ĐỘC LẬP)                             -->
-    <!-- ======================================================================= -->
+    <!-- TAB 2: GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN -->
     <section id="view-step-2" class="hidden glass-card rounded-2xl p-6 space-y-5">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
           <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Giấy đề nghị chuyển khoản</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Phiếu chuyển khoản, tick chọn hóa đơn tương ứng rồi xem trước hoặc tải Word.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Phiếu chuyển khoản, tick chọn hóa đơn tương ứng rồi xem trước hoặc lưu Google Docs.</p>
         </div>
         <button onclick="themMoiGiayDeNghiCK()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
           <i class="fa-solid fa-plus"></i> Thêm Phiếu đề nghị
@@ -390,14 +385,12 @@
       <div id="container-ds-gdn" class="space-y-5"></div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 3: BẢNG KÊ ĐỀ NGHỊ THANH TOÁN (ĐỘC LẬP)                             -->
-    <!-- ======================================================================= -->
+    <!-- TAB 3: BẢNG KÊ ĐỀ NGHỊ THANH TOÁN -->
     <section id="view-step-3" class="hidden glass-card rounded-2xl p-6 space-y-5">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
           <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Bảng kê đề nghị thanh toán</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Bảng kê, tick chọn hóa đơn cần kê khai rồi xem trước hoặc tải Word.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Bảng kê, tick chọn hóa đơn cần kê khai rồi xem trước hoặc lưu Google Docs.</p>
         </div>
         <button onclick="themMoiBangKe()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
           <i class="fa-solid fa-plus"></i> Thêm Bảng kê
@@ -406,14 +399,12 @@
       <div id="container-ds-bang-ke" class="space-y-5"></div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 4: BẢNG QUYẾT TOÁN KINH PHÍ                                         -->
-    <!-- ======================================================================= -->
+    <!-- TAB 4: BẢNG QUYẾT TOÁN KINH PHÍ -->
     <section id="view-step-4" class="hidden glass-card rounded-2xl p-6 space-y-5">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
           <h3 class="font-extrabold text-sm uppercase text-slate-800">4. Bảng tổng hợp quyết toán kinh phí</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tự động cộng theo hóa đơn đối ứng hoặc nhập tay số tiền chi theo danh sách vào cột TT Thực tế.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tự động cộng theo từng mặt hàng HĐ đối ứng, bảng danh sách chi tiền hoặc nhập tay vào cột TT Thực tế.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="themDongDuToanThuCong()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
@@ -438,7 +429,7 @@
               <th class="p-3 w-16 text-center">SL</th>
               <th class="p-3 w-28 text-right">Đơn giá</th>
               <th class="p-3 w-28 text-right">TT Dự toán</th>
-              <th class="p-3 min-w-[190px]">Hóa đơn thực chi đối ứng</th>
+              <th class="p-3 min-w-[210px]">Hóa đơn / Bảng chi đối ứng</th>
               <th class="p-3 w-36 text-right">TT Thực tế (đ)</th>
               <th class="p-3 w-28 text-right">Chênh lệch</th>
               <th class="p-3 w-10 text-center"></th>
@@ -746,7 +737,6 @@
             await chonHoatDongTuDanhSach(autoSelectMaHD);
           }
         } else {
-          // Chế độ User: Không cho nhập tự do, bắt buộc chọn từ danh sách hoạt động của đơn vị
           if (!allActivitiesList.length) {
             sel.innerHTML = `<option value="">-- Đơn vị chưa có hoạt động nào được đăng ký trong năm ${workingYear} --</option>`;
             if (inpTenCT) {
@@ -808,7 +798,6 @@
 
       renderAll();
 
-      // Tự động quét & khôi phục các tệp chứng từ đã có sẵn trên thư mục Drive của hoạt động
       if (hoSo.driveFolderId) {
         try {
           const res = await fetch(`${GEMINI_BACKEND_URL}?action=LIST_ACTIVITY_DRIVE_FILES&folderId=${encodeURIComponent(hoSo.driveFolderId)}&t=${Date.now()}`);
@@ -818,22 +807,14 @@
 
             json.files.forEach(f => {
               const fName = String(f.fileName || "");
-              const isInQtFolder = f.subFolder === "3. Hóa đơn & Quyết toán";
-              if (!isInQtFolder) return;
+              if (f.subFolder !== "3. Hóa đơn & Quyết toán") return;
 
-              // 1. Khôi phục Google Sheet Danh sách chi tiền
               if (fName.startsWith("Danh_sach_chi_tien_") || f.mimeType === "application/vnd.google-apps.spreadsheet") {
                 if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetUrl) {
-                  hoSo.danhSachChiSheet = {
-                    sheetId: f.fileId,
-                    sheetUrl: f.fileUrl,
-                    sheetName: fName
-                  };
+                  hoSo.danhSachChiSheet = { sheetId: f.fileId, sheetUrl: f.fileUrl, sheetName: fName };
                   hasNewSync = true;
                 }
-              }
-              // 2. Khôi phục Minh chứng chuyển khoản (UNC_)
-              else if (fName.startsWith("UNC_")) {
+              } else if (fName.startsWith("UNC_")) {
                 const existedCk = (hoSo.quyetToan.minhChungCK || []).some(x => x.fileId === f.fileId || x.name === fName.replace(/^UNC_/, ""));
                 if (!existedCk) {
                   hoSo.quyetToan.minhChungCK.push({
@@ -844,9 +825,7 @@
                   });
                   hasNewSync = true;
                 }
-              }
-              // 3. Khôi phục Hóa đơn điện tử (HD_)
-              else if (fName.startsWith("HD_")) {
+              } else if (fName.startsWith("HD_")) {
                 const existedHd = (hoSo.danhSachHoaDon || []).some(h => h.driveFileId === f.fileId || h.driveFileName === fName);
                 if (!existedHd) {
                   const soHdGuess = (fName.match(/(\d+)\.[^.]+$/) || [])[1] || fName.replace(/^HD_/, "").replace(/\.[^.]+$/, "");
@@ -894,14 +873,11 @@
 
       const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
       if (!tenCT) {
-        if (!isSilent) {
-          Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động.", "warning");
-        }
+        if (!isSilent) Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động.", "warning");
         return null;
       }
       hoSo.tenChuongTrinh = tenCT;
 
-      // Nếu Admin gõ tên chương trình trùng với chương trình đã có trên Sheet thì tự gắn đúng maHD và thư mục Drive
       if (!hoSo.maHD && Array.isArray(allActivitiesList)) {
         const matched = allActivitiesList.find(a =>
           String(a.tenHoatDong || "").trim().toLowerCase() === tenCT.toLowerCase()
@@ -919,21 +895,17 @@
       const maHD = hoSo.maHD || ("HDKP_" + Date.now());
       hoSo.maHD = maHD;
 
-      // Tính tổng thực tế từ Bảng quyết toán (ưu tiên số tiền đối ứng/nhập tay, dự phòng tổng hóa đơn)
       const tongTT = (hoSo.duToanItems || []).reduce((s, it) => s + tinhTienThucTeDongDT(it), 0)
         || (hoSo.danhSachHoaDon || []).reduce((s, h) => s + (Number(h.tongTien) || 0), 0);
 
       if (!isSilent) {
-        Swal.fire({
-          title: "Đang lưu dữ liệu & đồng bộ Google Sheet...",
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading()
-        });
+        Swal.fire({ title: "Đang lưu dữ liệu & đồng bộ Google Sheet...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       }
 
       try {
         const payload = {
           maHD,
+          role: isAdminMode ? "ADMIN" : "USER",
           namTaiChinh: workingYear,
           tenHoatDong: tenCT,
           tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit,
@@ -972,7 +944,6 @@
             }
           }
 
-          // Nếu Admin vừa tạo mới một chương trình trên Sheet, cập nhật lại dropdown danh sách
           if (isAdminMode && !allActivitiesList.some(a => a.maHD === json.record.maHD)) {
             allActivitiesList.unshift(json.record);
             const sel = document.getElementById("select-activity-from-sheet");
@@ -1028,6 +999,7 @@
             year: workingYear,
             data: {
               maHD: hoSo.maHD,
+              role: isAdminMode ? "ADMIN" : "USER",
               namTaiChinh: workingYear,
               tenHoatDong: tenCT,
               tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit,
@@ -1071,9 +1043,7 @@
         })
       });
       const json = await res.json();
-      if (!json.success) {
-        throw new Error(json.message || "Lỗi tải tệp lên Google Drive.");
-      }
+      if (!json.success) throw new Error(json.message || "Lỗi tải tệp lên Google Drive.");
       return { fileId: json.fileId, fileUrl: json.fileUrl, fileName: safeFileName };
     }
 
@@ -1281,7 +1251,6 @@
             const fType = isXml ? "xml" : (isPdf ? "pdf" : "image");
             const pHtml = isXml ? taoHtmlXemTruocXML(hd) : "";
 
-            // Nếu hóa đơn được khôi phục từ Drive và chưa có dữ liệu bóc tách, tự chạy AI đọc file gốc
             if ((!hd.items || hd.items.length === 0) && Number(hd.tongTien || 0) === 0 && !isXml) {
               Swal.fire({ title: "Đang trích xuất dữ liệu từ bản gốc trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
               const parsed = await goiBackendTrichXuatHoaDon(json.base64, blob.type || "application/pdf");
@@ -1461,7 +1430,7 @@
     }
 
     // =========================================================================
-    // ĐỌC FILE DỰ TOÁN (.DOCX / .PDF)
+    // ĐỌC FILE DỰ TOÁN (.DOCX / .XLSX / .PDF)
     // =========================================================================
     function phanTichBangDuToanThongMinh_(rows) {
       let colMap = { noiDung: 1, nhaCungCap: -1, dvt: 2, sl: 3, donGia: 4, thanhTien: 5 };
@@ -1575,7 +1544,6 @@
         hoSo.duToanItems = dsMoi;
         hoSo.duToanToTrinh = dsMoi.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
 
-        // Lưu bản file dự toán vào thư mục "2. Dự toán" trên Drive nếu đã có folderId
         if (hoSo.driveFolderId) {
           try {
             const dataUrl = await docFileThanhDataURL(file);
@@ -1598,7 +1566,7 @@
 
         Swal.close();
         renderAll();
-        luuHoSoQuyetToanLenServer(false, true); // Tự lưu ngầm vào Google Sheet để đồng bộ 2 trang
+        luuHoSoQuyetToanLenServer(false, true);
         Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã nạp & đồng bộ ${dsMoi.length} mục dự toán!`, showConfirmButton: false, timer: 1800 });
       } catch (err) {
         Swal.close();
@@ -1607,7 +1575,7 @@
     }
 
     // =========================================================================
-    // MINH CHỨNG CHUYỂN KHOẢN & VẬT PHẨM
+    // MINH CHỨNG CHUYỂN KHOẢN & DANH SÁCH CHI TIỀN
     // =========================================================================
     async function handleExtraQtFiles(field, event) {
       const files = Array.from(event.target.files || []);
@@ -1631,6 +1599,7 @@
         }
         Swal.close();
         renderExtraQtFileLists();
+        luuHoSoQuyetToanLenServer(false, true);
         Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã lưu minh chứng lên Drive!", showConfirmButton: false, timer: 1600 });
       } catch (e) {
         Swal.close();
@@ -1649,7 +1618,7 @@
           ${f.fileUrl
             ? `<a href="${f.fileUrl}" target="_blank" rel="noopener noreferrer" class="truncate text-sky-700 hover:underline font-semibold"><i class="fa-solid fa-up-right-from-square text-[10px] mr-1"></i>${f.name}</a>`
             : `<span class="truncate"><i class="fa-solid fa-file text-purple-500 mr-1"></i>${f.name}</span>`}
-          <button type="button" onclick="hoSo.quyetToan.minhChungCK.splice(${i},1); renderExtraQtFileLists();" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
+          <button type="button" onclick="hoSo.quyetToan.minhChungCK.splice(${i},1); renderExtraQtFileLists(); luuHoSoQuyetToanLenServer(false, true);" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
         </div>
       `).join("");
     }
@@ -1663,7 +1632,6 @@
         return;
       }
 
-      // Nếu hoạt động này đã tạo sẵn file Sheet trước đó thì mở hiện lại link ngay
       if (hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.sheetUrl) {
         linkEl.href = hoSo.danhSachChiSheet.sheetUrl;
         box.classList.remove("hidden");
@@ -1678,7 +1646,6 @@
 
       Swal.fire({ title: "Đang khởi tạo Google Sheet Danh sách chi tiền trên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        // Đảm bảo hoạt động đã có thư mục Drive
         if (!hoSo.driveFolderId) {
           const u = currentSessionUser || {};
           hoSo.maHD = hoSo.maHD || ("HDKP_" + Date.now());
@@ -1690,6 +1657,7 @@
               year: workingYear,
               data: {
                 maHD: hoSo.maHD,
+                role: isAdminMode ? "ADMIN" : "USER",
                 namTaiChinh: workingYear,
                 tenHoatDong: tenCT,
                 tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || DEFAULT_DON_VI,
@@ -1715,24 +1683,18 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "CREATE_DANH_SACH_CHI_SHEET",
-            data: {
-              folderId: hoSo.driveFolderId,
-              tenHoatDong: tenCT
-            }
+            data: { folderId: hoSo.driveFolderId, tenHoatDong: tenCT }
           })
         });
         const json = await res.json();
         Swal.close();
         if (!json.success) throw new Error(json.message || "Không tạo được file Google Sheet.");
 
-        hoSo.danhSachChiSheet = {
-          sheetId: json.sheetId,
-          sheetUrl: json.sheetUrl,
-          sheetName: json.sheetName
-        };
-
+        hoSo.danhSachChiSheet = { sheetId: json.sheetId, sheetUrl: json.sheetUrl, sheetName: json.sheetName };
         linkEl.href = json.sheetUrl;
         box.classList.remove("hidden");
+        renderBangQuyetToan();
+        luuHoSoQuyetToanLenServer(false, true);
         Swal.fire({ icon: "success", title: "Đã tạo file Danh sách chi tiền!", text: "Bấm nút màu xanh để mở Google Sheet và nhập thông tin.", timer: 2000, showConfirmButton: false });
       } catch (e) {
         Swal.close();
@@ -1776,7 +1738,7 @@
     function renderAll() {
       renderHeaderLists();
       renderExtraQtFileLists();
-      renderDanhSachChiState()
+      renderDanhSachChiState();
       renderBienBan();
       renderDanhSachGDN();
       renderDanhSachBangKe();
@@ -1827,8 +1789,9 @@
       delete invoiceFileCache[id];
       hoSo.danhSachGDN.forEach(g => { g.cacHoaDonDuocChon = (g.cacHoaDonDuocChon || []).filter(hid => hid !== id); });
       hoSo.danhSachBangKe.forEach(b => { b.cacHoaDonDuocChon = (b.cacHoaDonDuocChon || []).filter(hid => hid !== id); });
-      hoSo.duToanItems.forEach(dt => { dt.mappedHoaDonIds = (dt.mappedHoaDonIds || []).filter(hid => hid !== id); });
+      hoSo.duToanItems.forEach(dt => { dt.mappedHoaDonIds = (dt.mappedHoaDonIds || []).filter(hid => !String(hid).startsWith(id)); });
       renderAll();
+      luuHoSoQuyetToanLenServer(false, true);
     }
 
     // TAB 1: BIÊN BẢN
@@ -1969,7 +1932,7 @@
       renderDanhSachGDN();
     }
 
-    // TAB 3: BẢNG KÊ THANH TOÁN (ĐỘC LẬP)
+    // TAB 3: BẢNG KÊ THANH TOÁN
     function themMoiBangKe() {
       hoSo.danhSachBangKe.push({ id: "bk_" + Date.now(), nguoiDeNghi: "Nguyễn Văn Thiên", cacHoaDonDuocChon: [] });
       renderDanhSachBangKe();
@@ -2074,7 +2037,7 @@
       renderDanhSachBangKe();
     }
 
-        // =========================================================================
+    // =========================================================================
     // TAB 4: BẢNG QUYẾT TOÁN (TÁCH TỪNG MÓN TRONG HĐ & TÍCH DANH SÁCH CHI TIỀN)
     // =========================================================================
     function tinhTienThucTeDongDT(item) {
@@ -2083,12 +2046,10 @@
       }
 
       let sum = 0;
-      // 1. Cộng tiền từ Danh sách chi tiền (nếu có tick)
       if (item.useDanhSachChi) {
         sum += Number(item.danhSachChiAmount || 0);
       }
 
-      // 2. Cộng tiền từ các HĐ hoặc từng mặt hàng chi tiết bên trong HĐ (dạng "hdId" hoặc "hdId::itemIdx")
       (item.mappedHoaDonIds || []).forEach(key => {
         const strKey = String(key);
         if (strKey.includes("::")) {
@@ -2157,7 +2118,6 @@
           && ((it.mappedHoaDonIds || []).length > 0 || it.useDanhSachChi);
         const cl = ttDT - ttThucTe;
 
-        // Xây dựng danh sách checkbox đối ứng: nếu HĐ có >= 2 mặt hàng thì hiện từng mặt hàng con để tách đúng khoản chi
         const hdCheckboxesHtml = hoSo.danhSachHoaDon.map(hd => {
           const items = Array.isArray(hd.items) ? hd.items : [];
           if (items.length > 1) {
@@ -2187,7 +2147,6 @@
           }
         }).join("");
 
-        // Checkbox lấy tổng tiền từ Google Sheet Danh sách chi tiền
         const dsChiCheckboxHtml = hasDanhSachChi ? `
           <label class="flex items-center gap-1.5 text-[11px] cursor-pointer p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-bold">
             <input type="checkbox" ${it.useDanhSachChi ? "checked" : ""} onchange="toggleDanhSachChiTrongQuyetToan(${idx}, this.checked)">
@@ -2245,6 +2204,7 @@
       if (!checked) {
         it.danhSachChiAmount = 0;
         renderBangQuyetToan();
+        luuHoSoQuyetToanLenServer(false, true);
         return;
       }
 
@@ -2263,6 +2223,7 @@
 
         it.danhSachChiAmount = Number(json.total || 0);
         renderBangQuyetToan();
+        luuHoSoQuyetToanLenServer(false, true);
         if (it.danhSachChiAmount === 0) {
           Swal.fire("Sheet chưa có số liệu", "Tổng tiền trong file Danh sách chi tiền đang là 0 đ. Hãy mở Sheet nhập dữ liệu rồi tick lại hoặc gõ tay vào ô TT Thực tế.", "info");
         }
@@ -2274,12 +2235,11 @@
       }
     }
 
-
     // =========================================================================
-    // XUẤT WORD & XEM TRƯỚC
+    // XUẤT WORD, LƯU GOOGLE DOCS & XEM TRƯỚC
     // =========================================================================
     function docSoThanhChu(so) {
-      if (!so || so === 0) return "Không đồng.";
+      if (!so || so === 0) return "Không đồng";
       const chuSo = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
       const hang = ["", "nghìn", "triệu", "tỷ"];
       function docBa(n, full) {
@@ -2354,7 +2314,7 @@
             nguoi_de_nghi: gdn.nguoiDeNghi || "Nguyễn Văn Thiên",
             ten_chuong_trinh: ndSach,
             tong_tien: Number(tt).toLocaleString("vi-VN"),
-            tong_chu: docSoThanhChu(tt),
+            tong_chu: docSoThanhChu(tt) + ".",
             nguon_kinh_phi: `Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm ${workingYear}.`,
             ten_thu_huong: gdn.tenThuHuong || "",
             stk: gdn.stk || "",
@@ -2385,7 +2345,7 @@
               ghi_chu: ""
             })),
             tong_tien: tong.toLocaleString("vi-VN"),
-            tong_chu: docSoThanhChu(tong),
+            tong_chu: docSoThanhChu(tong) + ".",
             truong_don_vi: truongDonVi,
             nguoi_de_nghi: bk.nguoiDeNghi || "Nguyễn Văn Thiên"
           }
@@ -2421,7 +2381,7 @@
             tong_du_toan: sumDT.toLocaleString("vi-VN"),
             tong_thuc_te: sumTT.toLocaleString("vi-VN"),
             tong_chenh_lech: (sumCL >= 0 ? "+" : "") + sumCL.toLocaleString("vi-VN"),
-            tong_chu: docSoThanhChu(sumTT)
+            tong_chu: docSoThanhChu(sumTT) + "."
           }
         };
       }
@@ -2445,7 +2405,7 @@
       return { blob, fileName: payload.fileName };
     }
 
-        function blobToBase64Pure_(blob) {
+    function blobToBase64Pure_(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
@@ -2457,7 +2417,6 @@
     async function luuBieuMauVaoDriveDocs_(loaiMau, subId) {
       const { blob, fileName } = await taoBlobWordTuMauDrive(loaiMau, subId);
 
-      // Đảm bảo hoạt động đã có thư mục Drive trên hệ thống
       if (!hoSo.driveFolderId) {
         const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
         if (!tenCT) throw new Error("Vui lòng chọn hoạt động hoặc nhập Tên chương trình trước khi lưu.");
@@ -2473,11 +2432,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "SAVE_SETTLEMENT_GOOGLE_DOC",
-          data: {
-            folderId: hoSo.driveFolderId,
-            docTitle: docTitle,
-            base64Data: base64Data
-          }
+          data: { folderId: hoSo.driveFolderId, docTitle: docTitle, base64Data: base64Data }
         })
       });
       const json = await res.json();
