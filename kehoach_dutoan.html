@@ -146,6 +146,102 @@
       padding-left: 0;
       color: #000000;
     }
+    .kh-rich-toolbar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      margin: 0 auto 14px;
+      max-width: 820px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.12);
+    }
+    .kh-rich-toolbar * {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+    }
+    .kh-tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .kh-tb-btn:hover {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+    .kh-tb-sep {
+      width: 1px;
+      height: 20px;
+      background: #e2e8f0;
+      margin: 0 2px;
+    }
+    .kh-doc-richtext {
+      width: 100%;
+      min-height: 54px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-family: "Times New Roman", Times, serif !important;
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: #000000;
+      outline: none;
+      transition: all 0.15s;
+      white-space: pre-wrap;
+    }
+    .kh-doc-richtext:focus {
+      background: #fffbeb;
+      border: 1.5px solid #0284c7;
+    }
+    .kh-doc-richtext[contenteditable="false"] {
+      background: transparent;
+      border-color: transparent;
+      padding-left: 0;
+      color: #000000;
+    }
+    .kh-doc-richtext p {
+      margin: 0 0 6px 0;
+    }
+    .kh-doc-richtext ul, .kh-doc-richtext ol {
+      margin: 4px 0 6px 0;
+      padding-left: 24px;
+    }
+    .kh-doc-richtext ul { list-style-type: disc; }
+    .kh-doc-richtext ol { list-style-type: decimal; }
+    .kh-doc-richtext table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+    }
+    .kh-doc-richtext th, .kh-doc-richtext td {
+      border: 1px solid #000000;
+      padding: 5px 8px;
+      min-width: 60px;
+      vertical-align: top;
+    }
+    .kh-doc-richtext th {
+      font-weight: bold;
+      text-align: center;
+      background: #f8fafc;
+    }
     @media (max-width: 640px) {
       .kh-a4-canvas { padding: 24px 18px; }
     }
@@ -431,7 +527,29 @@
 
               <!-- TRANG SOẠN THẢO MÔ PHỎNG ĐÚNG MẪU Mau_Ke_hoach_to_chuc_v2.docx -->
               <div id="kh-editor-sheet-wrap" class="kh-editor-sheet">
-                <div class="kh-a4-canvas space-y-3">
+                <!-- THANH CÔNG CỤ ĐỊNH DẠNG (RICH TEXT TOOLBAR) -->
+                <div id="kh-rich-toolbar" class="kh-rich-toolbar">
+                  <button type="button" class="kh-tb-btn" title="In đậm (Ctrl+B)" onmousedown="event.preventDefault(); khFormat('bold')"><b>B</b></button>
+                  <button type="button" class="kh-tb-btn" title="In nghiêng (Ctrl+I)" onmousedown="event.preventDefault(); khFormat('italic')"><i>I</i></button>
+                  <button type="button" class="kh-tb-btn" title="Gạch chân (Ctrl+U)" onmousedown="event.preventDefault(); khFormat('underline')"><u>U</u></button>
+                  <button type="button" class="kh-tb-btn" title="Gạch ngang" onmousedown="event.preventDefault(); khFormat('strikeThrough')"><s>S</s></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Căn trái" onmousedown="event.preventDefault(); khFormat('justifyLeft')"><i class="fa-solid fa-align-left"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn giữa" onmousedown="event.preventDefault(); khFormat('justifyCenter')"><i class="fa-solid fa-align-center"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn phải" onmousedown="event.preventDefault(); khFormat('justifyRight')"><i class="fa-solid fa-align-right"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn đều 2 bên" onmousedown="event.preventDefault(); khFormat('justifyFull')"><i class="fa-solid fa-align-justify"></i></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Danh sách gạch đầu dòng" onmousedown="event.preventDefault(); khFormat('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Danh sách đánh số" onmousedown="event.preventDefault(); khFormat('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn gap-1" title="Chèn bảng mới" onmousedown="event.preventDefault(); khInsertTable()"><i class="fa-solid fa-table"></i><span class="hidden sm:inline">Thêm bảng</span></button>
+                  <button type="button" class="kh-tb-btn" title="Thêm dòng vào bảng đang chọn" onmousedown="event.preventDefault(); khAddTableRow()"><i class="fa-solid fa-plus"></i> Dòng</button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Hoàn tác" onmousedown="event.preventDefault(); khFormat('undo')"><i class="fa-solid fa-rotate-left"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Làm lại" onmousedown="event.preventDefault(); khFormat('redo')"><i class="fa-solid fa-rotate-right"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Xóa định dạng" onmousedown="event.preventDefault(); khFormat('removeFormat')"><i class="fa-solid fa-eraser"></i></button>
+                </div>
+                <div class="kh-a4-canvas space-y-3" spellcheck="false">
 
                   <!-- TIÊU ĐỀ CƠ QUAN BAN HÀNH -->
                   <div class="text-left space-y-0.5">
@@ -462,11 +580,11 @@
                     <div class="pl-4 space-y-1.5">
                       <div>
                         <div class="font-bold">1. Mục đích:</div>
-                        <textarea id="kh_muc_dich" rows="2" class="kh-doc-textarea mt-0.5"></textarea>
+                        <div id="kh_muc_dich" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
                       </div>
                       <div>
                         <div class="font-bold">2. Yêu cầu:</div>
-                        <textarea id="kh_yeu_cau" rows="2" class="kh-doc-textarea mt-0.5"></textarea>
+                        <div id="kh_yeu_cau" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
                       </div>
                     </div>
                   </div>
@@ -489,7 +607,7 @@
                       </div>
                       <div>
                         <div class="font-bold">4. Nội dung:</div>
-                        <textarea id="kh_noi_dung" rows="4" placeholder="- Nhập chi tiết nội dung, hình thức tổ chức chương trình..." class="kh-doc-textarea mt-0.5"></textarea>
+                        <div id="kh_noi_dung" contenteditable="true" spellcheck="false" data-placeholder="- Nhập chi tiết nội dung, hình thức tổ chức chương trình..." class="kh-doc-richtext mt-0.5" style="min-height:96px;"></div>
                       </div>
                     </div>
                   </div>
@@ -508,7 +626,7 @@
                       <div class="space-y-1.5">
                         <div class="font-bold">3. Quyền lợi sinh viên tham gia: <span class="font-normal italic text-[13px]">(Tích chọn mục ĐGRL theo QĐ 1714/QĐ-ĐHYD)</span></div>
                         <div id="kh-quyen-loi-checklist" class="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 max-h-48 overflow-y-auto text-[13px]"></div>
-                        <textarea id="kh_quyen_loi_khac" rows="2" placeholder="- Nhập thêm quyền lợi khác nếu có (mỗi ý 1 dòng)..." class="kh-doc-textarea"></textarea>
+                        <div id="kh_quyen_loi_khac" contenteditable="true" spellcheck="false" data-placeholder="- Nhập thêm quyền lợi khác nếu có..." class="kh-doc-richtext"></div>
                       </div>
                     </div>
                   </div>
@@ -549,7 +667,7 @@
                   <div class="space-y-1">
                     <div class="font-bold">V. TIẾN ĐỘ THỰC HIỆN:</div>
                     <div class="pl-4">
-                      <textarea id="kh_tien_do" rows="3" class="kh-doc-textarea"></textarea>
+                      <div id="kh_tien_do" contenteditable="true" spellcheck="false" class="kh-doc-richtext" style="min-height:74px;"></div>
                     </div>
                   </div>
 
@@ -1773,8 +1891,103 @@
       renderBanToChucKH_();
     }
 
-        function chuanHoaTenChuongTrinhKhongLapToChuc_(rawTen) {
-      return String(rawTen || "").trim().replace(/^tổ chức\s+/i, "");
+    function chuanHoaTenChuongTrinhKhongLapToChuc_(rawTen) {
+      return String(rawTen || "").trim().replace(/^(tổ\s+chức\s+)+/i, "");
+    }
+
+    function khFormat(cmd, value = null) {
+      document.execCommand(cmd, false, value);
+    }
+
+    function khGetActiveRichBox_() {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      let node = sel.anchorNode;
+      while (node) {
+        if (node.nodeType === 1 && node.classList && node.classList.contains("kh-doc-richtext")) {
+          return node;
+        }
+        node = node.parentNode;
+      }
+      return null;
+    }
+
+    async function khInsertTable() {
+      const activeBox = khGetActiveRichBox_() || document.getElementById("kh_noi_dung");
+      if (!activeBox || activeBox.getAttribute("contenteditable") !== "true") {
+        return Swal.fire("Chọn vị trí chèn bảng", "Vui lòng bấm chuột vào ô nội dung (VD: Mục 4. Nội dung) trước khi thêm bảng.", "info");
+      }
+      const { value: dim } = await Swal.fire({
+        title: "Chèn bảng vào Kế hoạch",
+        html: `
+          <div style="display:flex;gap:12px;justify-content:center;align-items:center;font-size:13px;">
+            <label>Số dòng: <input id="sw-tb-rows" type="number" min="2" max="20" value="3" style="width:64px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;"></label>
+            <label>Số cột: <input id="sw-tb-cols" type="number" min="2" max="8" value="3" style="width:64px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;"></label>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Chèn bảng",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#0284c7",
+        preConfirm: () => ({
+          rows: Math.max(1, Math.min(20, Number(document.getElementById("sw-tb-rows").value) || 3)),
+          cols: Math.max(1, Math.min(8, Number(document.getElementById("sw-tb-cols").value) || 3))
+        })
+      });
+      if (!dim) return;
+
+      let tbHtml = `<table><thead><tr>`;
+      for (let c = 0; c < dim.cols; c++) tbHtml += `<th>Tiêu đề ${c + 1}</th>`;
+      tbHtml += `</tr></thead><tbody>`;
+      for (let r = 0; r < Math.max(1, dim.rows - 1); r++) {
+        tbHtml += `<tr>`;
+        for (let c = 0; c < dim.cols; c++) tbHtml += `<td>&nbsp;</td>`;
+        tbHtml += `</tr>`;
+      }
+      tbHtml += `</tbody></table><p><br></p>`;
+
+      activeBox.focus();
+      document.execCommand("insertHTML", false, tbHtml);
+    }
+
+    function khAddTableRow() {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      let node = sel.anchorNode;
+      while (node && node.nodeName !== "TR") node = node.parentNode;
+      if (!node || !node.parentNode) {
+        return Swal.fire("Chưa chọn bảng", "Vui lòng đặt con trỏ chuột vào một ô trong bảng cần thêm dòng.", "info");
+      }
+      const cols = node.children.length || 3;
+      const newTr = document.createElement("tr");
+      for (let c = 0; c < cols; c++) {
+        const td = document.createElement("td");
+        td.innerHTML = "&nbsp;";
+        newTr.appendChild(td);
+      }
+      node.parentNode.insertBefore(newTr, node.nextSibling);
+    }
+
+    function setRichField_(id, htmlVal, plainVal, locked) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (htmlVal && String(htmlVal).trim()) {
+        el.innerHTML = htmlVal;
+      } else {
+        const escaped = String(plainVal || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+        el.innerHTML = escaped;
+      }
+      el.setAttribute("contenteditable", locked ? "false" : "true");
+    }
+
+    function getRichPlain_(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.innerText || "").trim() : "";
+    }
+
+    function getRichHtml_(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.innerHTML || "").trim() : "";
     }
 
     function renderStep2Form() {
@@ -1841,19 +2054,20 @@
         document.getElementById("kh_so_ky_hieu").disabled = locked;
       }
 
-      document.getElementById("kh_dia_diem").value = kh.diaDiem || "";
-      document.getElementById("kh_muc_dich").value = kh.mucDich || "- Thực hiện Chương trình Công tác Hội và phong trào Sinh viên năm học 2025 - 2026.\n- Tạo môi trường giao lưu, học tập và rèn luyện kỹ năng cho sinh viên.";
-      document.getElementById("kh_yeu_cau").value = kh.yeuCau || "- Chương trình nhận được sự hưởng ứng tích cực từ sinh viên các đơn vị.\n- Công tác tổ chức chu đáo, thiết thực, tiết kiệm và đúng quy định.";
-      document.getElementById("kh_noi_dung").value = kh.noiDung || "";
-      document.getElementById("kh_tien_do").value = kh.tienDo || "- Ngày .../..../2026: Ban hành kế hoạch và triển khai công tác chuẩn bị.\n- Ngày .../..../2026: Tổ chức chương trình.\n- Ngày .../..../2026: Họp rút kinh nghiệm và hoàn tất hồ sơ quyết toán.";
-      if (document.getElementById("kh_quyen_loi_khac")) {
-        document.getElementById("kh_quyen_loi_khac").value = kh.quyenLoiKhac || "";
+      const tbEl = document.getElementById("kh-rich-toolbar");
+      if (tbEl) tbEl.style.display = locked ? "none" : "flex";
+
+      const diaDiemEl = document.getElementById("kh_dia_diem");
+      if (diaDiemEl) {
+        diaDiemEl.value = kh.diaDiem || "";
+        diaDiemEl.disabled = locked;
       }
 
-      ["kh_dia_diem", "kh_muc_dich", "kh_yeu_cau", "kh_noi_dung", "kh_tien_do", "kh_quyen_loi_khac"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = locked;
-      });
+      setRichField_("kh_muc_dich", kh.mucDichHtml, kh.mucDich || "- Thực hiện Chương trình Công tác Hội và phong trào Sinh viên năm học 2025 - 2026.\n- Tạo môi trường giao lưu, học tập và rèn luyện kỹ năng cho sinh viên.", locked);
+      setRichField_("kh_yeu_cau", kh.yeuCauHtml, kh.yeuCau || "- Chương trình nhận được sự hưởng ứng tích cực từ sinh viên các đơn vị.\n- Công tác tổ chức chu đáo, thiết thực, tiết kiệm và đúng quy định.", locked);
+      setRichField_("kh_noi_dung", kh.noiDungHtml, kh.noiDung || "", locked);
+      setRichField_("kh_tien_do", kh.tienDoHtml, kh.tienDo || "- Ngày .../..../2026: Ban hành kế hoạch và triển khai công tác chuẩn bị.\n- Ngày .../..../2026: Tổ chức chương trình.\n- Ngày .../..../2026: Họp rút kinh nghiệm và hoàn tất hồ sơ quyết toán.", locked);
+      setRichField_("kh_quyen_loi_khac", kh.quyenLoiKhacHtml, kh.quyenLoiKhac || "", locked);
 
       document.getElementById("badge-step2-locked").classList.toggle("hidden", !locked);
       if (btnKh) {
@@ -1872,7 +2086,7 @@
     function docKeHoachTuForm_() {
       const prevBtc = (hoSo.keHoach && Array.isArray(hoSo.keHoach.banToChuc)) ? hoSo.keHoach.banToChuc : [];
       const checkedCodes = Array.from(document.querySelectorAll("#kh-quyen-loi-checklist input[type='checkbox']:checked")).map(cb => cb.value);
-      const quyenLoiKhac = document.getElementById("kh_quyen_loi_khac")?.value.trim() || "";
+      const quyenLoiKhac = getRichPlain_("kh_quyen_loi_khac");
 
       const quyenLoiLines = checkedCodes
         .map(code => QUYEN_LOI_QD1714_OPTIONS.find(o => o.code === code)?.text)
@@ -1891,13 +2105,18 @@
       hoSo.keHoach = {
         soKyHieu: (hoSo.keHoach && hoSo.keHoach.soKyHieu) || "   /KH-BTK",
         diaDiem: document.getElementById("kh_dia_diem").value.trim(),
-        mucDich: document.getElementById("kh_muc_dich").value.trim(),
-        yeuCau: document.getElementById("kh_yeu_cau").value.trim(),
+        mucDich: getRichPlain_("kh_muc_dich"),
+        mucDichHtml: getRichHtml_("kh_muc_dich"),
+        yeuCau: getRichPlain_("kh_yeu_cau"),
+        yeuCauHtml: getRichHtml_("kh_yeu_cau"),
         doiTuong: `- ${hoSo.doiTuongThamGia || "Toàn thể sinh viên Đại học Y Dược TP. Hồ Chí Minh"}.`,
-        noiDung: document.getElementById("kh_noi_dung").value.trim(),
-        tienDo: document.getElementById("kh_tien_do").value.trim(),
+        noiDung: getRichPlain_("kh_noi_dung"),
+        noiDungHtml: getRichHtml_("kh_noi_dung"),
+        tienDo: getRichPlain_("kh_tien_do"),
+        tienDoHtml: getRichHtml_("kh_tien_do"),
         quyenLoiCodes: checkedCodes,
         quyenLoiKhac,
+        quyenLoiKhacHtml: getRichHtml_("kh_quyen_loi_khac"),
         quyenLoiText: quyenLoiLines.join("\n"),
         nguonKinhPhiText: nguonLines.join("\n"),
         banToChuc: prevBtc
