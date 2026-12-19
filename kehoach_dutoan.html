@@ -565,7 +565,9 @@
                   <!-- DÒNG SỐ KÝ HIỆU & NGÀY THÁNG -->
                   <div class="flex flex-wrap justify-between items-center gap-2 pt-1 text-[13.5px]">
                     <div>
-                      Số: <input type="text" id="kh_so_ky_hieu" value="   /KH-BTK" oninput="if(hoSo.keHoach) hoSo.keHoach.soKyHieu = this.value" class="kh-doc-inline-input w-28 text-center">
+                      Số: <input type="text" id="kh_so_ky_hieu" value="   /KH-BTK" disabled
+                        oninput="if(hoSo.keHoach) hoSo.keHoach.soKyHieu = this.value"
+                        class="kh-doc-inline-input w-28 text-center">
                     </div>
                     <div id="kh-doc-header-ngay" class="italic">TP. Hồ Chí Minh, ngày ... tháng ... năm 2026</div>
                   </div>
@@ -715,7 +717,13 @@
                     <div>- Ban Giám hiệu;</div>
                     <div>- BTV Đoàn ĐHYD;</div>
                     <div>- BTK HSV ĐHYD;</div>
-                    <div>- <span id="kh-doc-noinhan-donvi"></span>;</div>
+                    <div class="flex items-center gap-1">
+                      <span>-</span>
+                      <input type="text" id="kh_noi_nhan_donvi"
+                        placeholder="Nhập tên đơn vị nhận (VD: Đội Cộng tác viên Văn phòng)..."
+                        class="kh-doc-inline-input flex-1 min-w-[220px]">
+                      <span>;</span>
+                    </div>
                     <div>- Lưu: VPHSVNT.</div>
                   </div>
 
@@ -2039,7 +2047,11 @@
       setTxt("kh-doc-title-chuongtrinh", tenCT);
       setTxt("kh-doc-closing-chuongtrinh", tenCT);
       setTxt("kh-doc-closing-donvi", tenDonVi);
-      setTxt("kh-doc-noinhan-donvi", tenDonVi);
+      const nnEl = document.getElementById("kh_noi_nhan_donvi");
+      if (nnEl) {
+        nnEl.value = kh.noiNhanDonVi || tenDonVi;
+        nnEl.disabled = locked;
+      }
 
       const now = new Date();
       setTxt("kh-doc-header-ngay", `TP. Hồ Chí Minh, ngày ${String(now.getDate()).padStart(2, "0")} tháng ${String(now.getMonth() + 1).padStart(2, "0")} năm ${now.getFullYear()}`);
@@ -2056,7 +2068,7 @@
 
       if (document.getElementById("kh_so_ky_hieu")) {
         document.getElementById("kh_so_ky_hieu").value = kh.soKyHieu || "   /KH-BTK";
-        document.getElementById("kh_so_ky_hieu").disabled = locked;
+        document.getElementById("kh_so_ky_hieu").disabled = !isAdminMode || locked;
       }
 
       const tbEl = document.getElementById("kh-rich-toolbar");
@@ -2125,6 +2137,7 @@
         quyenLoiText: quyenLoiLines.join("\n"),
         nguonKinhPhiText: nguonLines.join("\n"),
         banToChuc: prevBtc
+        noiNhanDonVi: document.getElementById("kh_noi_nhan_donvi")?.value.trim() || hoSo.tenDonVi || DEFAULT_DON_VI,
       };
       return hoSo.keHoach;
     }
