@@ -193,7 +193,8 @@
           <p class="text-xs font-semibold text-sky-600 mt-0.5 flex flex-wrap items-center gap-2">
             <span>Phân hệ Quản lý Hoạt động – Kế hoạch – Dự toán kinh phí</span>
             <span id="lbl-role-badge" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold">Đang xác thực...</span>
-            <select id="select-working-year" onchange="doiNamLamViec(this.value)" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs cursor-pointer">
+            <select id="sel-working-year" disabled onchange="doiNamLamViec(this.value)"
+              class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold outline-none cursor-pointer disabled:opacity-70 disabled:cursor-wait transition">
               <option value="">Đang tải năm...</option>
             </select>
             <button id="btn-admin-year-cfg" type="button" onclick="openAdminYearManager()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
@@ -243,7 +244,7 @@
             <input type="text" id="hs_ten_chuong_trinh" placeholder="VD: Chương trình Xuân tình nguyện năm 2026"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); batDauTaoHoSo(); }"
               class="flex-1 p-3.5 rounded-xl input-field text-sm font-bold text-slate-800">
-            <button onclick="batDauTaoHoSo()" class="px-6 py-3.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shrink-0 shadow-sm">
+            <button id="btn-khoi-tao-ho-so" type="button" onclick="batDauTaoHoSo()" disabled class="px-6 py-3.5 bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shrink-0 shadow-sm">
               <span>Khởi tạo hồ sơ</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1052,7 +1053,7 @@
     const DEFAULT_DON_VI = "Đoàn Đại học Y Dược TP. Hồ Chí Minh";
 
     let currentSessionUser = null;
-    let workingYear = new Date().getFullYear();
+    let workingYear = null;
     let currentYearSheetUrl = "";
     let currentDuTruSheetUrl = "";
     let isAdminMode = false;
@@ -1060,12 +1061,25 @@
     let selectedAdminUnitName = "";
     let hoSo = taoHoSoRong_("");
 
-    let systemYearConfigs = JSON.parse(localStorage.getItem("UMP_YEAR_CONFIGS") || '[{"year":"2026","status":"OPEN"},{"year":"2027","status":"OPEN"},{"year":"2028","status":"OPEN"}]');
+    let systemYearConfigs = [];
+    try {
+      const savedYears = JSON.parse(localStorage.getItem("UMP_YEAR_CONFIGS") || "null");
+      if (Array.isArray(savedYears) && savedYears.length) systemYearConfigs = savedYears;
+    } catch (e) {}
 
-    function doiNamLamViec(newYear) {
-      workingYear = Number(newYear) || new Date().getFullYear();
+    function capNhatPlaceholderTheoNam_() {
+      if (!workingYear) return;
       const lblYear = document.getElementById("lbl-table-year");
       if (lblYear) lblYear.innerText = workingYear;
+      const inpTen = document.getElementById("hs_ten_chuong_trinh");
+      if (inpTen) inpTen.placeholder = `VD: Chương trình Xuân tình nguyện năm ${workingYear}`;
+    }
+
+    function doiNamLamViec(newYear) {
+      const y = Number(newYear);
+      if (!y) return;
+      workingYear = y;
+      capNhatPlaceholderTheoNam_();
       taiDuLieuHoatDongKinhPhi();
     }
 
@@ -1172,7 +1186,6 @@
       const params = new URLSearchParams(window.location.search);
       const fromParam = (params.get("from") || "").toLowerCase();
       const urlYear = params.get("year");
-      if (urlYear) workingYear = Number(urlYear) || workingYear;
 
       try {
         currentSessionUser = JSON.parse(sessionStorage.getItem("ump_admin_user") || sessionStorage.getItem("ump_user") || "null");
@@ -1194,20 +1207,16 @@
         document.getElementById("user-section").classList.remove("hidden");
       }
 
-      const selYear = document.getElementById("select-working-year");
-      if (selYear) {
-        if (!Array.from(selYear.options).some(o => Number(o.value) === workingYear)) {
-          const opt = document.createElement("option");
-          opt.value = workingYear;
-          opt.textContent = `Năm ${workingYear}`;
-          selYear.prepend(opt);
-        }
-        selYear.value = String(workingYear);
+      // Ưu tiên lấy năm đang mở từ cache localStorage (nếu có) để tránh chớp năm 2026 đã khóa
+      if (urlYear) {
+        const yNum = Number(urlYear);
+        if (yNum) workingYear = yNum;
+      }
+      if (systemYearConfigs.length) {
+        syncYearDropdown(systemYearConfigs);
       }
 
-      const lblYear = document.getElementById("lbl-table-year");
-      if (lblYear) lblYear.innerText = workingYear;
-
+      capNhatPlaceholderTheoNam_();
       taiDuLieuHoatDongKinhPhi();
     });
 
@@ -1224,10 +1233,11 @@
       }
 
       const u = currentSessionUser || {};
+      const requestYear = workingYear || new Date().getFullYear();
       const roleKey = isAdminMode ? "ADMIN" : ("USER_" + (u.username || u.tenDonVi || u.hoTen || "GUEST"));
-      const cacheKey = "UMP_ACT_CACHE_" + String(workingYear) + "_" + roleKey;
+      const cacheKey = "UMP_ACT_CACHE_" + String(requestYear) + "_" + roleKey;
 
-      const cachedRaw = sessionStorage.getItem(cacheKey);
+      const cachedRaw = workingYear ? sessionStorage.getItem(cacheKey) : null;
       if (cachedRaw) {
         try {
           const cachedData = JSON.parse(cachedRaw);
@@ -1249,7 +1259,7 @@
       try {
         const qs = new URLSearchParams({
           action: "GET_ALL_HOAT_DONG_KINH_PHI",
-          year: workingYear,
+          year: requestYear,
           role: isAdminMode ? "ADMIN" : "USER",
           username: u.username || "",
           tenDonVi: u.tenDonVi || u.hoTen || ""
@@ -1261,8 +1271,9 @@
           if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
           if (data.duTruSheetUrl) currentDuTruSheetUrl = data.duTruSheetUrl;
           if (Array.isArray(data.yearConfigs)) {
-            const yearChanged = syncYearDropdown(data.yearConfigs);
-            if (yearChanged) {
+            const prevReqYear = Number(requestYear);
+            syncYearDropdown(data.yearConfigs);
+            if (workingYear && Number(workingYear) !== prevReqYear) {
               return taiDuLieuHoatDongKinhPhi(btnEl);
             }
           }
@@ -1368,6 +1379,9 @@
     }
 
     function batDauTaoHoSo() {
+      if (!workingYear) {
+        return Swal.fire("Đang tải năm làm việc", "Vui lòng chờ hệ thống tải xong danh sách năm đang mở.", "info");
+      }
       const inp = document.getElementById("hs_ten_chuong_trinh");
       const ten = inp.value.trim();
       if (!ten) return Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động trước khi khởi tạo.", "warning");
@@ -1963,14 +1977,6 @@
 
     async function luuBuoc2TuPreview() {
       const kh = docKeHoachTuForm_();
-      const getText = (id) => (document.getElementById(id)?.innerText || "").trim();
-
-      kh.mucDich = getText("word_edit_muc_dich") || kh.mucDich;
-      kh.yeuCau = getText("word_edit_yeu_cau") || kh.yeuCau;
-      kh.diaDiem = getText("word_edit_dia_diem") || kh.diaDiem;
-      kh.noiDung = getText("word_edit_noi_dung") || kh.noiDung;
-      kh.quyenLoiText = getText("word_edit_quyen_loi") || kh.quyenLoiText;
-      kh.tienDo = getText("word_edit_tien_do") || kh.tienDo;
 
       const confirm = await Swal.fire({
         icon: "question",
@@ -3308,14 +3314,18 @@
     function syncYearDropdown(configs) {
       if (Array.isArray(configs) && configs.length) {
         systemYearConfigs = configs;
-        localStorage.setItem("UMP_YEAR_CONFIGS", JSON.stringify(configs));
+        try { localStorage.setItem("UMP_YEAR_CONFIGS", JSON.stringify(configs)); } catch (e) {}
       }
       const visible = getVisibleYearConfigs_();
-      const yearSelect = document.getElementById("select-working-year");
+      const yearSelect = document.getElementById("sel-working-year");
+      const btnInit = document.getElementById("btn-khoi-tao-ho-so");
       if (!yearSelect) return false;
 
       if (!visible.length) {
-        yearSelect.innerHTML = `<option value="">Hiện không có năm nào đang mở</option>`;
+        workingYear = null;
+        yearSelect.innerHTML = `<option value="">Chưa có năm mở</option>`;
+        yearSelect.disabled = true;
+        if (btnInit) btnInit.disabled = true;
         return false;
       }
 
@@ -3324,17 +3334,18 @@
         return `<option value="${c.year}">Năm ${c.year}${isLocked ? " (Đã khóa)" : ""}</option>`;
       }).join("");
 
-      const prevYear = Number(workingYear);
-      if (!visible.some(c => String(c.year) === String(workingYear))) {
+      const prevYear = workingYear ? Number(workingYear) : null;
+      if (!workingYear || !visible.some(c => String(c.year) === String(workingYear))) {
         workingYear = Number(visible[0].year);
       }
       yearSelect.value = String(workingYear);
+      yearSelect.disabled = false;
+      if (btnInit) btnInit.disabled = false;
 
-      const lblYear = document.getElementById("lbl-table-year");
-      if (lblYear) lblYear.innerText = workingYear;
+      capNhatPlaceholderTheoNam_();
 
       // Trả về true nếu năm vừa bị tự động chuyển sang năm đang mở khác
-      return prevYear !== Number(workingYear);
+      return prevYear !== null && prevYear !== Number(workingYear);
     }
 
     function openAdminYearManager() {
