@@ -2136,8 +2136,8 @@
         quyenLoiKhacHtml: getRichHtml_("kh_quyen_loi_khac"),
         quyenLoiText: quyenLoiLines.join("\n"),
         nguonKinhPhiText: nguonLines.join("\n"),
-        banToChuc: prevBtc
-        noiNhanDonVi: document.getElementById("kh_noi_nhan_donvi")?.value.trim() || hoSo.tenDonVi || DEFAULT_DON_VI,
+        banToChuc: prevBtc, // <-- thêm dấu phẩy vào đây
+        noiNhanDonVi: document.getElementById("kh_noi_nhan_donvi")?.value.trim() || hoSo.tenDonVi || DEFAULT_DON_VI
       };
       return hoSo.keHoach;
     }
