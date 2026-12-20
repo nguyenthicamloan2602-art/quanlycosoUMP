@@ -1796,6 +1796,32 @@
         return Swal.fire("Chưa chọn nguồn kinh phí", "Vui lòng tích chọn ít nhất một nguồn kinh phí cho hoạt động.", "warning");
       }
 
+      // Chặn bỏ trống hoặc bằng 0đ nếu có xin kinh phí Đoàn - Hội / BGH phê duyệt
+      const srcBGH = activeSources.find(
+        s => String(s.loai || "").includes("Đoàn - Hội") || String(s.loai || "").includes("Ban Giám hiệu")
+      );
+      if (srcBGH) {
+        const validItems = (srcBGH.chiTietItems || []).filter(
+          r => String(r.noiDung || "").trim() && (Number(r.soLuong) || 0) > 0 && (Number(r.donGia) || 0) > 0
+        );
+        const totalBGH = validItems.reduce(
+          (sum, r) => sum + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)),
+          0
+        );
+
+        if (!validItems.length || totalBGH <= 0) {
+          return Swal.fire(
+            "Thiếu dự trù kinh phí BGH",
+            "Bạn đã tích chọn nguồn Kinh phí Đoàn – Hội (BGH phê duyệt). Vui lòng nhập đầy đủ Nội dung chi, Số lượng và Đơn giá (> 0đ) trước khi lưu.",
+            "warning"
+          );
+        }
+
+        // Loại bỏ các dòng trống thừa cho gọn dữ liệu trước khi lưu
+        srcBGH.chiTietItems = validItems;
+        srcBGH.soTien = totalBGH;
+      }
+
       const confirm = await Swal.fire({
         icon: "question",
         title: "Xác nhận lưu thông tin hoạt động?",
@@ -2136,7 +2162,7 @@
         quyenLoiKhacHtml: getRichHtml_("kh_quyen_loi_khac"),
         quyenLoiText: quyenLoiLines.join("\n"),
         nguonKinhPhiText: nguonLines.join("\n"),
-        banToChuc: prevBtc, // <-- thêm dấu phẩy vào đây
+        banToChuc: prevBtc,
         noiNhanDonVi: document.getElementById("kh_noi_nhan_donvi")?.value.trim() || hoSo.tenDonVi || DEFAULT_DON_VI
       };
       return hoSo.keHoach;
@@ -3016,8 +3042,33 @@
       quayVeDanhSachHoatDongUser();
     }
 
+    function hasNguonBGH_(item) {
+      return Boolean(
+        item &&
+        Array.isArray(item.nguonKinhPhi) &&
+        item.nguonKinhPhi.some(
+          n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu"))
+        )
+      );
+    }
+
+    function getKinhPhiBGH_(item) {
+      if (!item || !Array.isArray(item.nguonKinhPhi)) return 0;
+      const src = item.nguonKinhPhi.find(
+        n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu"))
+      );
+      if (!src) return 0;
+      if (Array.isArray(src.chiTietItems) && src.chiTietItems.length) {
+        return src.chiTietItems.reduce(
+          (s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)),
+          0
+        );
+      }
+      return Number(src.soTien || 0);
+    }
+
     function renderAdminAll() {
-      const tongDTDK = danhSachHoatDongKinhPhi.reduce((s, x) => s + Number(x.duToanDauNam || 0), 0);
+      const tongDTDK = danhSachHoatDongKinhPhi.reduce((s, x) => s + getKinhPhiBGH_(x), 0);
       const tongDTDuyet = danhSachHoatDongKinhPhi.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
       const tongThucTe = danhSachHoatDongKinhPhi.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
       const tongChenhLech = danhSachHoatDongKinhPhi.reduce((s, x) => s + (Number(x.duToanToTrinh || 0) - Number(x.thanhToanThucTe || 0)), 0);
@@ -3048,7 +3099,7 @@
 
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
         if (dvFilter !== "ALL" && String(item.tenDonVi || "Đơn vị").trim() !== dvFilter) return false;
-        const chuaNop = (!item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0);
+        const chuaNop = (hasNguonBGH_(item) && !item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0);
         if (stFilter === "CHUA_NOP" && !chuaNop) return false;
         if (stFilter === "DA_QT" && !item.chkThanhToan) return false;
         if (kw && !(`${item.tenDonVi} ${item.tenHoatDong} ${item.vphsvPhuTrach}`).toLowerCase().includes(kw)) return false;
@@ -3072,13 +3123,14 @@
         const uName = String(item.tenDonVi || "Đơn vị").trim();
         if (uName !== lastUnit) { unitCounter += 1; lastUnit = uName; }
 
-        const dtDauNam = Number(item.duToanDauNam || 0);
+        const coXinBGH = hasNguonBGH_(item);
+        const dtDauNam = getKinhPhiBGH_(item);
         const dtToTrinh = Number(item.duToanToTrinh || 0);
         const ttThucTe = Number(item.thanhToanThucTe || 0);
         const chenhLech = dtToTrinh - ttThucTe;
         sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
 
-        const chuaNop = (!item.chkToTrinh && dtToTrinh === 0);
+        const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0);
         const rowBg = item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50");
 
         const st1 = Boolean(item.chkKeHoach || item.bghPheDuyet);
@@ -3110,7 +3162,7 @@
             <td class="px-2.5 py-2.5 text-slate-600 whitespace-nowrap">${item.thoiGianToChuc || "---"}</td>
             <td class="px-2.5 py-2.5 text-right font-mono text-[11px] space-y-0.5 whitespace-nowrap">
               <div class="flex justify-between gap-2 text-slate-500"><span>Đầu năm:</span><span class="font-bold text-slate-700">${dtDauNam.toLocaleString("vi-VN")}</span></div>
-              <div class="flex justify-between gap-2 text-sky-700"><span>Tờ trình:</span><span class="font-bold">${chuaNop ? "<i class='text-rose-600 font-sans'>Chưa nộp</i>" : dtToTrinh.toLocaleString("vi-VN")}</span></div>
+              <div class="flex justify-between gap-2 text-sky-700"><span>Tờ trình:</span><span class="font-bold">${!coXinBGH ? "<i class='text-slate-400 font-sans'>Không xin BGH</i>" : (chuaNop ? "<i class='text-rose-600 font-sans'>Chưa nộp</i>" : dtToTrinh.toLocaleString("vi-VN"))}</span></div>
               <div class="flex justify-between gap-2 text-emerald-700"><span>Thực tế:</span><span class="font-bold">${ttThucTe.toLocaleString("vi-VN")}</span></div>
             </td>
             <td class="px-2.5 py-2.5 text-right whitespace-nowrap">
