@@ -254,14 +254,6 @@
                 class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
                 <i class="fa-solid fa-magnifying-glass-check"></i> Kiểm tra STK trong Sheet
               </button>
-              <button type="button" onclick="xemTruocGiayDeNghiCK_DS()"
-                class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
-                <i class="fa-solid fa-eye"></i> Xem trước GĐN CK (DS chi)
-              </button>
-              <button type="button" onclick="xuatGiayDeNghiCK_DS()"
-                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
-                <i class="fa-brands fa-google-drive"></i> Xuất GĐN CK (DS chi) lên Drive
-              </button>
               <p class="text-[11px] text-emerald-800 font-medium leading-relaxed">
                 <i class="fa-solid fa-circle-check mr-1"></i> Đã tạo file Sheet theo mẫu trong thư mục <b>3. Hóa đơn &amp; Quyết toán</b>. Bấm vào nút trên để điền thông tin trực tiếp.
               </p>
@@ -388,7 +380,7 @@
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-4 border-b border-slate-100">
         <div>
           <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Giấy đề nghị chuyển khoản</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Phiếu chuyển khoản, tick chọn hóa đơn tương ứng rồi xem trước hoặc lưu Google Docs.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tạo độc lập từng Phiếu chuyển khoản, tick chọn hóa đơn hoặc Danh sách chi tiền tương ứng rồi xem trước hoặc lưu Google Docs.</p>
         </div>
         <button onclick="themMoiGiayDeNghiCK()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
           <i class="fa-solid fa-plus"></i> Thêm Phiếu đề nghị
@@ -1836,7 +1828,7 @@
     // =========================================================================
     // GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN CHO DANH SÁCH CHI TIỀN (MẪU RIÊNG)
     // =========================================================================
-    async function layPayloadGiayDeNghiCK_DS_() {
+    async function layPayloadGiayDeNghiCK_DS_(gdnObj = null) {
       if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
         throw new Error("Chưa có file Google Sheet Danh sách chi tiền. Vui lòng tick chọn 'Có danh sách chi tiền' trước.");
       }
@@ -1852,6 +1844,9 @@
         }
       } catch (e) {}
 
+      if (gdnObj && gdnObj.soTienTuNhap !== undefined && gdnObj.soTienTuNhap !== null && Number(gdnObj.soTienTuNhap) > 0) {
+        tongDS = Number(gdnObj.soTienTuNhap);
+      }
       if (!tongDS) {
         tongDS = Number(hoSo.danhSachChiSheet.tongTien || 0);
       }
@@ -1864,8 +1859,10 @@
       const now = new Date();
       const tenCT = (document.getElementById("inp_ten_chuong_trinh")?.value || "").trim() || hoSo.tenChuongTrinh || "";
       const truongDV = (document.getElementById("bb_truong_don_vi")?.value || "").trim() || "Nguyễn Ngọc Tú";
-      const firstGDN = (Array.isArray(hoSo.danhSachGDN) && hoSo.danhSachGDN[0]) ? hoSo.danhSachGDN[0] : {};
-      const nguoiDeNghi = (firstGDN.nguoiDeNghi || (currentSessionUser && currentSessionUser.hoTen) || "Nguyễn Văn Thiên").trim();
+      const targetGDN = gdnObj || ((Array.isArray(hoSo.danhSachGDN) && hoSo.danhSachGDN[0]) ? hoSo.danhSachGDN[0] : {});
+      const nguoiDeNghi = (targetGDN.nguoiDeNghi || (currentSessionUser && currentSessionUser.hoTen) || "Nguyễn Văn Thiên").trim();
+      const ndRaw = (targetGDN.noiDungCk || "").trim();
+      const noiDungCK = ndRaw || `kinh phí ${tenCT || "theo danh sách đính kèm"}`;
 
       return {
         folderId: hoSo.driveFolderId || "",
@@ -1874,19 +1871,19 @@
         thang: String(now.getMonth() + 1).padStart(2, "0"),
         nam: String(now.getFullYear()),
         nguoiDeNghi,
-        truongDonVi: truongDV,
+        truongDonVi: targetGDN.truongDonVi || truongDV,
         tenChuongTrinh: tenCT,
         tongTien: tongDS,
         tongChu: tongDS > 0 ? (docSoThanhChu(tongDS) + ".") : "",
         nguonKinhPhi: `Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm ${workingYear}.`,
-        noiDungCK: `kinh phí ${tenCT || "theo danh sách đính kèm"}`
+        noiDungCK
       };
     }
 
-    async function xemTruocGiayDeNghiCK_DS() {
+    async function xemTruocGiayDeNghiCK_DS(gdnObj = null) {
       Swal.fire({ title: "Đang dựng bản xem trước Giấy đề nghị CK (DS chi)...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const data = await layPayloadGiayDeNghiCK_DS_();
+        const data = await layPayloadGiayDeNghiCK_DS_(gdnObj);
         if (!data.tongTien || data.tongTien <= 0) {
           Swal.close();
           return Swal.fire("Chưa có tổng tiền DS chi", "Tổng tiền trong Google Sheet Danh sách chi tiền đang bằng 0 đ. Vui lòng nhập số liệu vào Sheet trước.", "warning");
@@ -1917,10 +1914,10 @@
       }
     }
 
-    async function xuatGiayDeNghiCK_DS() {
+    async function xuatGiayDeNghiCK_DS(gdnObj = null) {
       Swal.fire({ title: "Đang tạo & lưu Giấy đề nghị CK (DS chi) lên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const data = await layPayloadGiayDeNghiCK_DS_();
+        const data = await layPayloadGiayDeNghiCK_DS_(gdnObj);
         if (!data.tongTien || data.tongTien <= 0) {
           Swal.close();
           return Swal.fire("Chưa có tổng tiền DS chi", "Tổng tiền trong Google Sheet Danh sách chi tiền đang bằng 0 đ. Vui lòng nhập số liệu vào Sheet trước.", "warning");
@@ -2092,18 +2089,25 @@
       }
 
       container.innerHTML = hoSo.danhSachGDN.map((gdn, idx) => {
-        const ttTinh = (gdn.cacHoaDonDuocChon || []).reduce((s, id) => {
-          const hd = hoSo.danhSachHoaDon.find(x => x.id === id);
-          return s + (hd ? hd.tongTien : 0);
-        }, 0);
+        const hasDSChi = Boolean(hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.sheetUrl);
+        const dsChiTong = Number((hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.tongTien) || 0);
+        const isDSChi = Boolean(gdn.useDanhSachChi);
+
+        const ttTinh = isDSChi
+          ? dsChiTong
+          : (gdn.cacHoaDonDuocChon || []).reduce((s, id) => {
+              const hd = hoSo.danhSachHoaDon.find(x => x.id === id);
+              return s + (hd ? hd.tongTien : 0);
+            }, 0);
         const soTien = (gdn.soTienTuNhap !== undefined && gdn.soTienTuNhap !== null) ? gdn.soTienTuNhap : ttTinh;
 
         return `
-          <div class="p-5 rounded-2xl border border-slate-200 bg-white space-y-4 text-xs">
+          <div class="p-5 rounded-2xl border ${isDSChi ? "border-amber-300" : "border-slate-200"} bg-white space-y-4 text-xs">
             <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-sky-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span class="w-6 h-6 rounded-full ${isDSChi ? "bg-amber-600" : "bg-sky-600"} text-white font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
                 <span class="font-extrabold text-sm text-slate-800">Phiếu đề nghị #${idx + 1}</span>
+                ${isDSChi ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Mẫu Danh sách chi tiền</span>` : ""}
               </div>
               <div class="flex gap-1.5">
                 <button onclick="moXemTruoc('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem GĐN</button>
@@ -2113,12 +2117,18 @@
             </div>
 
             <div class="flex flex-wrap gap-2 items-center">
-              <span class="font-bold text-slate-500">Hóa đơn thuộc phiếu này:</span>
-              ${!hoSo.danhSachHoaDon.length ? '<span class="text-slate-400 italic">Chưa có hóa đơn</span>' : ""}
+              <span class="font-bold text-slate-500">Chứng từ thuộc phiếu này:</span>
+              ${!hoSo.danhSachHoaDon.length && !hasDSChi ? '<span class="text-slate-400 italic">Chưa có hóa đơn hoặc danh sách chi tiền</span>' : ""}
               ${hoSo.danhSachHoaDon.map(hd => {
-                const checked = (gdn.cacHoaDonDuocChon || []).includes(hd.id);
+                const checked = !isDSChi && (gdn.cacHoaDonDuocChon || []).includes(hd.id);
                 return `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${checked ? "bg-sky-50 border-sky-400 font-bold text-sky-900" : "bg-slate-50 border-slate-200"}"><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongGDN(${idx}, '${hd.id}', this.checked)"><span>HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")} đ)</span></label>`;
               }).join("")}
+              ${hasDSChi ? `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border cursor-pointer ${isDSChi ? "bg-amber-50 border-amber-400 font-bold text-amber-950" : "bg-slate-50 border-slate-200"}">
+                  <input type="checkbox" ${isDSChi ? "checked" : ""} onchange="toggleDanhSachChiTrongGDN(${idx}, this.checked)">
+                  <span><i class="fa-solid fa-table-list text-amber-600 mr-1"></i>Danh sách chi tiền${dsChiTong > 0 ? ` (${dsChiTong.toLocaleString("vi-VN")} đ)` : ""}</span>
+                </label>
+              ` : ""}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2144,6 +2154,7 @@
 
     function toggleHoaDonTrongGDN(gdnIdx, hdId, checked) {
       const gdn = hoSo.danhSachGDN[gdnIdx];
+      gdn.useDanhSachChi = false;
       gdn.soTienTuNhap = null;
       if (!gdn.cacHoaDonDuocChon) gdn.cacHoaDonDuocChon = [];
       if (checked && !gdn.cacHoaDonDuocChon.includes(hdId)) gdn.cacHoaDonDuocChon.push(hdId);
@@ -2155,6 +2166,37 @@
         gdn.tenThuHuong = first.donViBan;
         gdn.stk = `${first.stk}${first.nganHang ? " - " + first.nganHang : ""}`;
         gdn.diaChi = first.diaChi || "TP. Hồ Chí Minh";
+      }
+      renderDanhSachGDN();
+    }
+
+
+    async function toggleDanhSachChiTrongGDN(gdnIdx, checked) {
+      const gdn = hoSo.danhSachGDN[gdnIdx];
+      if (!gdn) return;
+      gdn.useDanhSachChi = checked;
+      gdn.soTienTuNhap = null;
+
+      if (!checked) {
+        renderDanhSachGDN();
+        return;
+      }
+
+      // Chuyển sang dùng mẫu Danh sách chi tiền nên bỏ chọn hóa đơn lẻ trong phiếu này
+      gdn.cacHoaDonDuocChon = [];
+      gdn.tenThuHuong = "Các cá nhân theo danh sách đính kèm";
+      gdn.stk = "Theo danh sách đính kèm";
+
+      if (hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.sheetId) {
+        Swal.fire({ title: "Đang kéo tổng tiền từ Sheet Danh sách chi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+          const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DANH_SACH_CHI_TOTAL&sheetId=${encodeURIComponent(hoSo.danhSachChiSheet.sheetId)}&t=${Date.now()}`);
+          const json = await res.json();
+          if (json && json.success) {
+            hoSo.danhSachChiSheet.tongTien = Number(json.total || 0);
+          }
+        } catch (e) {}
+        Swal.close();
       }
       renderDanhSachGDN();
     }
@@ -2670,6 +2712,12 @@
     }
 
     async function moXemTruoc(loaiMau, subId) {
+      if (loaiMau === "GDN") {
+        const gdn = (hoSo.danhSachGDN || []).find(x => x.id === subId);
+        if (gdn && gdn.useDanhSachChi) {
+          return xemTruocGiayDeNghiCK_DS(gdn);
+        }
+      }
       Swal.fire({ title: "Đang dựng bản xem trước biểu mẫu...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const { blob, fileName } = await taoBlobWordTuMauDrive(loaiMau, subId);
@@ -2692,6 +2740,12 @@
     }
 
     async function taiFileWord(loaiMau, subId) {
+      if (loaiMau === "GDN") {
+        const gdn = (hoSo.danhSachGDN || []).find(x => x.id === subId);
+        if (gdn && gdn.useDanhSachChi) {
+          return xuatGiayDeNghiCK_DS(gdn);
+        }
+      }
       Swal.fire({
         title: "Đang tạo file Google Docs & lưu vào thư mục hóa đơn...",
         allowOutsideClick: false,
