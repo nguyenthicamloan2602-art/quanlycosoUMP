@@ -2371,9 +2371,105 @@
       capNhatTongFooterQuyetToan();
     }
 
+    function tinhTrangThaiSuDungHoaDon_(excludeRowIdx = -1) {
+      const usageMap = {};
+      (hoSo.danhSachHoaDon || []).forEach(hd => {
+        usageMap[hd.id] = { used: 0, total: Math.round(Number(hd.tongTien) || 0) };
+      });
+
+      (hoSo.duToanItems || []).forEach((it, rIdx) => {
+        if (rIdx === excludeRowIdx) return;
+        const rawKeys = Array.isArray(it.mappedHoaDonIds) ? it.mappedHoaDonIds : [];
+        const uniqueHdIds = [];
+        rawKeys.forEach(k => {
+          const baseId = String(k).split("::")[0];
+          if (usageMap[baseId] && !uniqueHdIds.includes(baseId)) uniqueHdIds.push(baseId);
+        });
+        if (!uniqueHdIds.length) return;
+
+        const hasManual = (it.tienThucTeTuNhap !== undefined && it.tienThucTeTuNhap !== null && it.tienThucTeTuNhap !== "");
+        const dsAmt = it.useDanhSachChi ? (Number(it.danhSachChiAmount) || 0) : 0;
+
+        if (hasManual) {
+          let leftover = Math.max(0, (Number(it.tienThucTeTuNhap) || 0) - dsAmt);
+          if (uniqueHdIds.length === 1) {
+            usageMap[uniqueHdIds[0]].used += leftover;
+          } else {
+            uniqueHdIds.forEach((hid, i) => {
+              if (i === uniqueHdIds.length - 1) {
+                usageMap[hid].used += leftover;
+              } else {
+                const cap = Math.max(0, usageMap[hid].total - usageMap[hid].used);
+                const take = Math.min(cap > 0 ? cap : usageMap[hid].total, leftover);
+                usageMap[hid].used += take;
+                leftover = Math.max(0, leftover - take);
+              }
+            });
+          }
+        } else {
+          rawKeys.forEach(k => {
+            const strKey = String(k);
+            if (strKey.includes("::")) {
+              const [hdId, idxStr] = strKey.split("::");
+              const hd = (hoSo.danhSachHoaDon || []).find(x => x.id === hdId);
+              const subIt = hd && Array.isArray(hd.items) ? hd.items[Number(idxStr)] : null;
+              if (subIt && usageMap[hdId]) usageMap[hdId].used += Math.round(Number(subIt.thanhTien) || 0);
+            } else if (usageMap[strKey]) {
+              usageMap[strKey].used += usageMap[strKey].total;
+            }
+          });
+        }
+      });
+
+      Object.keys(usageMap).forEach(hid => {
+        usageMap[hid].used = Math.round(usageMap[hid].used);
+        usageMap[hid].remaining = usageMap[hid].total - usageMap[hid].used;
+      });
+      return usageMap;
+    }
+
+    function capNhatTrangThaiKhoaHoaDonUI_() {
+      const usageMap = tinhTrangThaiSuDungHoaDon_(-1);
+      const wraps = document.querySelectorAll('[data-qt-hd-wrap="1"]');
+      wraps.forEach(wrap => {
+        const hdId = wrap.getAttribute("data-hd-id");
+        const info = usageMap[hdId];
+        if (!info) return;
+
+        const cb = wrap.querySelector(".qt-hd-cb");
+        const lbl = wrap.querySelector(".qt-hd-label");
+        const statusEl = wrap.querySelector(".qt-hd-status");
+        const isChecked = Boolean(cb && cb.checked);
+        const isFullyUsed = info.total > 0 && info.remaining <= 0;
+        const isOver = info.total > 0 && info.remaining < 0;
+        const shouldLock = isFullyUsed && !isChecked;
+
+        if (cb) cb.disabled = shouldLock;
+        if (lbl) {
+          lbl.classList.toggle("line-through", shouldLock);
+          lbl.classList.toggle("text-slate-400", shouldLock);
+          lbl.classList.toggle("opacity-60", shouldLock);
+          lbl.classList.toggle("cursor-not-allowed", shouldLock);
+          lbl.classList.toggle("cursor-pointer", !shouldLock);
+        }
+        if (statusEl) {
+          if (isOver) {
+            statusEl.innerHTML = `<span class="text-[10px] font-bold text-rose-600 ml-1">Vượt ${formatMoneyDisplay(Math.abs(info.remaining))} đ</span>`;
+          } else if (isFullyUsed) {
+            statusEl.innerHTML = `<span class="text-[10px] font-bold text-emerald-700 ml-1">Đã đủ</span>`;
+          } else if (info.used > 0) {
+            statusEl.innerHTML = `<span class="text-[10px] font-bold text-amber-700 ml-1">Còn ${formatMoneyDisplay(info.remaining)} đ</span>`;
+          } else {
+            statusEl.innerHTML = "";
+          }
+        }
+      });
+    }
+
     function capNhatTienThucTeTuNhap(idx, rawVal) {
       hoSo.duToanItems[idx].tienThucTeTuNhap = parseMoneyVN(rawVal);
       capNhatDongQuyetToan(idx);
+      capNhatTrangThaiKhoaHoaDonUI_();
     }
 
     function capNhatTongFooterQuyetToan() {
@@ -2397,6 +2493,7 @@
       }
 
       const hasDanhSachChi = !!(hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.sheetUrl);
+      const usageMap = tinhTrangThaiSuDungHoaDon_(-1);
 
       tbody.innerHTML = hoSo.duToanItems.map((it, idx) => {
         const ttDT = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
@@ -2407,12 +2504,27 @@
         const cl = ttDT - ttThucTe;
 
         const hdCheckboxesHtml = hoSo.danhSachHoaDon.map(hd => {
-          const checked = (it.mappedHoaDonIds || []).includes(hd.id);
+          const checked = (it.mappedHoaDonIds || []).some(k => String(k) === hd.id || String(k).startsWith(hd.id + "::"));
+          const info = usageMap[hd.id] || { used: 0, total: Math.round(Number(hd.tongTien) || 0), remaining: Math.round(Number(hd.tongTien) || 0) };
+          const isFullyUsed = info.total > 0 && info.remaining <= 0;
+          const isOver = info.total > 0 && info.remaining < 0;
+          const shouldLock = isFullyUsed && !checked;
+
+          let statusHtml = "";
+          if (isOver) {
+            statusHtml = `<span class="text-[10px] font-bold text-rose-600 ml-1">Vượt ${formatMoneyDisplay(Math.abs(info.remaining))} đ</span>`;
+          } else if (isFullyUsed) {
+            statusHtml = `<span class="text-[10px] font-bold text-emerald-700 ml-1">Đã đủ</span>`;
+          } else if (info.used > 0) {
+            statusHtml = `<span class="text-[10px] font-bold text-amber-700 ml-1">Còn ${formatMoneyDisplay(info.remaining)} đ</span>`;
+          }
+
           return `
-            <div class="inline-flex items-center gap-1.5 text-[11px]">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)">
+            <div data-qt-hd-wrap="1" data-row-idx="${idx}" data-hd-id="${hd.id}" class="inline-flex items-center gap-1.5 text-[11px]">
+              <label class="qt-hd-label inline-flex items-center gap-1.5 ${shouldLock ? "line-through text-slate-400 opacity-60 cursor-not-allowed" : "cursor-pointer"}">
+                <input type="checkbox" class="qt-hd-cb" ${checked ? "checked" : ""} ${shouldLock ? "disabled" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)">
                 <span class="truncate">HĐ ${hd.soHD} <b class="text-sky-700">(${Number(hd.tongTien).toLocaleString("vi-VN")} đ)</b></span>
+                <span class="qt-hd-status">${statusHtml}</span>
               </label>
               <button type="button" onclick="xemNhanhMatHangHD('${hd.id}')" title="Xem nhanh các mặt hàng trong HĐ ${hd.soHD}" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-bold transition shrink-0">
                 <i class="fa-solid fa-eye"></i>
@@ -2515,10 +2627,35 @@
 
     function toggleHoaDonTrongQuyetToan(dtIdx, mapKey, checked) {
       const it = hoSo.duToanItems[dtIdx];
-      it.tienThucTeTuNhap = null;
       if (!it.mappedHoaDonIds) it.mappedHoaDonIds = [];
-      if (checked && !it.mappedHoaDonIds.includes(mapKey)) it.mappedHoaDonIds.push(mapKey);
-      else if (!checked) it.mappedHoaDonIds = it.mappedHoaDonIds.filter(x => x !== mapKey);
+
+      const otherUsage = tinhTrangThaiSuDungHoaDon_(dtIdx);
+
+      if (checked) {
+        if (!it.mappedHoaDonIds.includes(mapKey)) it.mappedHoaDonIds.push(mapKey);
+      } else {
+        it.mappedHoaDonIds = it.mappedHoaDonIds.filter(x => String(x) !== mapKey && !String(x).startsWith(mapKey + "::"));
+      }
+
+      // Nếu có hóa đơn đã được dùng một phần ở dòng khác -> tự điền sẵn số tiền còn lại
+      const hasPartialOther = it.mappedHoaDonIds.some(k => {
+        const baseId = String(k).split("::")[0];
+        const u = otherUsage[baseId];
+        return u && u.used > 0 && u.remaining > 0 && u.remaining < u.total;
+      });
+
+      if (hasPartialOther && it.mappedHoaDonIds.length > 0) {
+        let sumAvail = it.useDanhSachChi ? (Number(it.danhSachChiAmount) || 0) : 0;
+        it.mappedHoaDonIds.forEach(k => {
+          const baseId = String(k).split("::")[0];
+          const u = otherUsage[baseId];
+          if (u) sumAvail += Math.max(0, u.remaining);
+        });
+        it.tienThucTeTuNhap = Math.round(sumAvail);
+      } else {
+        it.tienThucTeTuNhap = null;
+      }
+
       renderBangQuyetToan();
     }
 
