@@ -1144,6 +1144,8 @@
 
     const NGUON_KINH_PHI_OPTIONS = [
       "Dự toán kinh phí hoạt động Đoàn - Hội được Ban Giám hiệu phê duyệt.",
+      "Quỹ tập huấn cán bộ Đoàn - Hội (Ban Giám hiệu phê duyệt)",
+      "Nguồn kinh phí khác được Ban Giám hiệu phê duyệt",
       "Từ quỹ hoạt động của Câu Lạc bộ/ Đội/ Trung tâm",
       "Vận động từ các nguồn tài trợ",
       "Hoạt động gây quỹ của các thành viên trong Câu Lạc bộ/Đội/Trung tâm"
@@ -1744,7 +1746,7 @@
         const lblSub = document.getElementById(`lbl-sub-nguon-${sIdx}`);
         if (lblSub) lblSub.innerText = `${subTotal.toLocaleString("vi-VN")} đ`;
         totalAll += subTotal;
-        if (String(src.loai || "").includes("Đoàn - Hội")) totalTruong += subTotal;
+        if (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").includes("Ban Giám hiệu")) totalTruong += subTotal;
       });
       hoSo.duToanDauNam = totalAll;
       document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${totalAll.toLocaleString("vi-VN")} đ`;
@@ -1875,6 +1877,20 @@
         return Swal.fire("Chưa chọn nguồn kinh phí", "Vui lòng tích chọn ít nhất một nguồn kinh phí hoặc tick 'Hoạt động thay thế / Phát sinh'.", "warning");
       }
 
+      // Tự động phân loại nguồn BGH theo ô đã tích chọn
+      const isCLBSource = activeSources.some(s => String(s.loai || "").includes("Dự toán kinh phí hoạt động Đoàn - Hội"));
+      const isOtherBGHSource = activeSources.some(s => String(s.loai || "").includes("tập huấn") || String(s.loai || "").includes("Nguồn kinh phí khác được Ban Giám hiệu"));
+      if (isCLBSource) {
+        hoSo.loaiNguonBGH = "BGH_CLB_DOAN_HOI";
+        hoSo.tinhVaoNguonCLB = true;
+      } else if (isOtherBGHSource) {
+        hoSo.loaiNguonBGH = "BGH_NGUON_KHAC";
+        hoSo.tinhVaoNguonCLB = false;
+      } else {
+        hoSo.loaiNguonBGH = "KHONG_TINH_BGH";
+        hoSo.tinhVaoNguonCLB = false;
+      }
+
       // Chặn bỏ trống hoặc bằng 0đ nếu có xin kinh phí Đoàn - Hội / BGH phê duyệt (trừ hoạt động thay thế/phát sinh)
       const srcBGH = activeSources.find(
         s => String(s.loai || "").includes("Đoàn - Hội") || String(s.loai || "").includes("Ban Giám hiệu")
@@ -1935,6 +1951,8 @@
           soLuongThamGia: hoSo.soLuongThamGia,
           nguonKinhPhi: hoSo.nguonKinhPhi,
           duToanDauNam: hoSo.duToanDauNam,
+          loaiNguonBGH: hoSo.loaiNguonBGH,
+          tinhVaoNguonCLB: hoSo.tinhVaoNguonCLB,
           isHoatDongThayThe: Boolean(hoSo.isHoatDongThayThe),
           khongCoKinhPhiDauNam: Boolean(hoSo.khongCoKinhPhiDauNam),
           step1Locked: true,
@@ -2379,8 +2397,8 @@
     // DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ (TỰ ĐỘNG ĐỔ TỪ BƯỚC 1 + WORD/EXCEL)
     // =========================================================================
     function isDuToanUnlocked_() {
-      const hasDoanHoi = (hoSo.nguonKinhPhi || []).some(n => n.selected && String(n.loai || "").includes("Đoàn - Hội"));
-      return Boolean(hasDoanHoi && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
+      const hasBGH = (hoSo.nguonKinhPhi || []).some(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu")));
+      return Boolean(hasBGH && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
     }
 
     function isStep3Locked_() {
@@ -2409,7 +2427,7 @@
       }
 
       if (!Array.isArray(hoSo.duToanItems) || !hoSo.duToanItems.length) {
-        const nguonDoanHoi = (hoSo.nguonKinhPhi || []).find(n => n.selected && String(n.loai || "").includes("Đoàn - Hội"));
+        const nguonDoanHoi = (hoSo.nguonKinhPhi || []).find(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu")));
         const itemsTuBuoc1 = (nguonDoanHoi && Array.isArray(nguonDoanHoi.chiTietItems))
           ? nguonDoanHoi.chiTietItems.filter(x => String(x.noiDung || "").trim())
           : [];

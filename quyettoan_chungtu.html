@@ -2407,32 +2407,13 @@
         const cl = ttDT - ttThucTe;
 
         const hdCheckboxesHtml = hoSo.danhSachHoaDon.map(hd => {
-          const items = Array.isArray(hd.items) ? hd.items : [];
-          if (items.length > 1) {
-            return `
-              <div class="p-1.5 rounded bg-slate-50 border border-slate-200/80 space-y-1">
-                <div class="text-[10px] font-extrabold text-slate-600">HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")} đ):</div>
-                ${items.map((sub, subIdx) => {
-                  const key = `${hd.id}::${subIdx}`;
-                  const checked = (it.mappedHoaDonIds || []).includes(key);
-                  return `
-                    <label class="flex items-start gap-1.5 text-[11px] cursor-pointer pl-1">
-                      <input type="checkbox" class="mt-0.5 shrink-0" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${key}', this.checked)">
-                      <span class="leading-tight">${sub.tenHang} <b class="text-sky-700">(${Number(sub.thanhTien).toLocaleString("vi-VN")})</b></span>
-                    </label>
-                  `;
-                }).join("")}
-              </div>
-            `;
-          } else {
-            const checked = (it.mappedHoaDonIds || []).includes(hd.id);
-            return `
-              <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
-                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)">
-                <span class="truncate">HĐ ${hd.soHD} (${Number(hd.tongTien).toLocaleString("vi-VN")})</span>
-              </label>
-            `;
-          }
+          const checked = (it.mappedHoaDonIds || []).includes(hd.id);
+          return `
+            <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHoaDonTrongQuyetToan(${idx}, '${hd.id}', this.checked)">
+              <span class="truncate">HĐ ${hd.soHD} <b class="text-sky-700">(${Number(hd.tongTien).toLocaleString("vi-VN")} đ)</b></span>
+            </label>
+          `;
         }).join("");
 
         const dsChiCheckboxHtml = hasDanhSachChi ? `
