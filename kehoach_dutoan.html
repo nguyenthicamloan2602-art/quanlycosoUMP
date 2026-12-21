@@ -1493,7 +1493,8 @@
         !payloadObj.username
       );
 
-      if (isAdminRecord && !showToast && (payloadObj.duToanItems || payloadObj.nguonKinhPhi || payloadObj.duToanToTrinh || payloadObj.thanhToanThucTe)) {
+      if (isAdminRecord && !showToast && !payloadObj.loaiNguonBGH && (payloadObj.duToanItems || payloadObj.duToanToTrinh || payloadObj.thanhToanThucTe)) {
+        if (Swal.isVisible()) Swal.close();
         const askBucket = await Swal.fire({
           icon: "question",
           title: "Phân loại nguồn kinh phí BGH phê duyệt",
@@ -1523,9 +1524,9 @@
         namTaiChinh: workingYear,
         username: userToSave,
         tenDonVi: unitToSave,
+        ...payloadObj,
         loaiNguonBGH,
-        tinhVaoNguonCLB,
-        ...payloadObj
+        tinhVaoNguonCLB
       };
       const res = await fetch(GEMINI_BACKEND_URL, {
         method: "POST",
