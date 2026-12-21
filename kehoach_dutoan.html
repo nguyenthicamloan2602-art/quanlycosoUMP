@@ -1493,6 +1493,33 @@
         !payloadObj.username
       );
 
+      if (isAdminRecord && !showToast && !payloadObj.loaiNguonBGH && (payloadObj.duToanItems || payloadObj.duToanToTrinh || payloadObj.thanhToanThucTe)) {
+        if (Swal.isVisible()) Swal.close();
+        const askBucket = await Swal.fire({
+          icon: "question",
+          title: "Phân loại nguồn kinh phí BGH phê duyệt",
+          text: "Hồ sơ của Văn phòng / Admin thuộc nhóm nguồn nào khi ghi vào Sheet?",
+          input: "radio",
+          inputOptions: {
+            "BGH_CLB_DOAN_HOI": "Nguồn BGH duyệt cho CLB / Đoàn - Hội (tính gộp vào cột CLB)",
+            "BGH_NGUON_KHAC": "Nguồn BGH duyệt khác / Chuyên đề riêng (tách riêng, không gộp CLB)",
+            "KHONG_TINH_BGH": "Không tính vào nguồn BGH phê duyệt"
+          },
+          inputValue: loaiNguonBGH,
+          showCancelButton: true,
+          confirmButtonText: "Xác nhận",
+          cancelButtonText: "Hủy",
+          confirmButtonColor: "#0284c7"
+        });
+        if (!askBucket.isConfirmed) {
+          throw new Error("Đã hủy lưu do chưa chọn phân loại nguồn BGH.");
+        }
+        loaiNguonBGH = askBucket.value || "BGH_CLB_DOAN_HOI";
+        tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
+        hoSo.loaiNguonBGH = loaiNguonBGH;
+        hoSo.tinhVaoNguonCLB = tinhVaoNguonCLB;
+      }
+
       const body = {
         namTaiChinh: workingYear,
         username: userToSave,
@@ -3147,11 +3174,19 @@
       return Number(src.soTien || 0);
     }
 
+    function isNguonCLB_(item) {
+      if (!item) return false;
+      if (item.loaiNguonBGH && item.loaiNguonBGH !== "BGH_CLB_DOAN_HOI") return false;
+      if (item.tinhVaoNguonCLB === false) return false;
+      return true;
+    }
+
     function renderAdminAll() {
-      const tongDTDK = danhSachHoatDongKinhPhi.reduce((s, x) => s + getKinhPhiBGH_(x), 0);
-      const tongDTDuyet = danhSachHoatDongKinhPhi.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
-      const tongThucTe = danhSachHoatDongKinhPhi.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
-      const tongChenhLech = danhSachHoatDongKinhPhi.reduce((s, x) => s + (Number(x.duToanToTrinh || 0) - Number(x.thanhToanThucTe || 0)), 0);
+      const clbList = danhSachHoatDongKinhPhi.filter(isNguonCLB_);
+      const tongDTDK = clbList.reduce((s, x) => s + getKinhPhiBGH_(x), 0);
+      const tongDTDuyet = clbList.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
+      const tongThucTe = clbList.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
+      const tongChenhLech = clbList.reduce((s, x) => s + (Number(x.duToanToTrinh || 0) - Number(x.thanhToanThucTe || 0)), 0);
 
       document.getElementById("adm-stat-dtdk").innerText = `${tongDTDK.toLocaleString("vi-VN")} đ`;
       document.getElementById("adm-stat-dtduyet").innerText = `${tongDTDuyet.toLocaleString("vi-VN")} đ`;
@@ -3203,12 +3238,15 @@
         const uName = String(item.tenDonVi || "Đơn vị").trim();
         if (uName !== lastUnit) { unitCounter += 1; lastUnit = uName; }
 
+        const isCLB = isNguonCLB_(item);
         const coXinBGH = hasNguonBGH_(item);
         const dtDauNam = getKinhPhiBGH_(item);
         const dtToTrinh = Number(item.duToanToTrinh || 0);
         const ttThucTe = Number(item.thanhToanThucTe || 0);
         const chenhLech = dtToTrinh - ttThucTe;
-        sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
+        if (isCLB) {
+          sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
+        }
 
         const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0);
         const rowBg = item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50");
