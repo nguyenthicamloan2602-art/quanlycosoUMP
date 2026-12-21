@@ -696,12 +696,31 @@
     }
 
     function quayLaiTrangTruoc() {
+      // Nếu đang mở modal xem trước / đối soát / QR -> đóng modal trước, không thoát trang
+      const modals = ["modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
+      for (const id of modals) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) {
+          el.classList.add("hidden");
+          return;
+        }
+      }
+
       const params = new URLSearchParams(window.location.search);
       const from = (params.get("from") || "").toLowerCase();
-      if (from === "kehoach") { window.location.href = `kehoach_dutoan.html?year=${workingYear}`; return; }
+      const maHD = params.get("maHD") || (hoSo && hoSo.maHD) || "";
+
+      if (from === "kehoach") {
+        const qs = new URLSearchParams({ year: String(workingYear), ...(maHD ? { maHD } : {}) });
+        window.location.href = `kehoach_dutoan.html?${qs.toString()}`;
+        return;
+      }
       if (from === "admin") { window.location.href = "portal-admin.html"; return; }
       if (from === "user") { window.location.href = "portal-user.html"; return; }
-      if (window.history.length > 1) { window.history.back(); return; }
+      if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) {
+        window.history.back();
+        return;
+      }
       window.location.href = "portal-user.html";
     }
 

@@ -448,9 +448,15 @@
               </div>
 
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
-                <div>
-                  <span class="font-extrabold text-slate-800 uppercase block">Nguồn kinh phí thực hiện (Tích chọn các nguồn sử dụng)</span>
-                  <span class="text-[11px] text-slate-500">Các nội dung chi từ nguồn Kinh phí Đoàn – Hội sẽ tự động chuyển sang Bảng dự toán ở Bước 3.</span>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span class="font-extrabold text-slate-800 uppercase block">Nguồn kinh phí thực hiện (Tích chọn các nguồn sử dụng)</span>
+                    <span class="text-[11px] text-slate-500">Các nội dung chi từ nguồn Kinh phí Đoàn – Hội sẽ tự động chuyển sang Bảng dự toán ở Bước 3.</span>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold cursor-pointer select-none">
+                    <input type="checkbox" id="chk-hoat-dong-thay-the" onchange="toggleHoatDongThayThe_(this.checked)" class="w-4 h-4 rounded text-amber-600">
+                    <span>Hoạt động thay thế / Phát sinh (không có kinh phí đầu năm)</span>
+                  </label>
                 </div>
 
                 <div id="container-nguon-kinh-phi-checkboxes" class="space-y-3"></div>
@@ -1307,10 +1313,30 @@
     }
 
     function quayLaiPortalChinh() {
+      // Nếu đang mở workspace chi tiết của 1 hoạt động (ở User hoặc tab Hồ sơ của Văn phòng ở Admin) -> quay lại danh sách hoạt động trước
+      const ws = document.getElementById("workspace-container");
+      const initCard = document.getElementById("step-init-folder");
+      const userSec = document.getElementById("user-section");
+      const admSec = document.getElementById("admin-section");
+
+      if (ws && !ws.classList.contains("hidden")) {
+        quayVeDanhSachHoatDongUser();
+        return;
+      }
+      if (isAdminMode && admSec && !admSec.classList.contains("hidden") && userSec && !userSec.classList.contains("hidden") && initCard && initCard.classList.contains("hidden")) {
+        quayVeDanhSachHoatDongUser();
+        return;
+      }
+
       const params = new URLSearchParams(window.location.search);
       const from = (params.get("from") || "").toLowerCase();
-      if (from === "admin" || isAdminMode) { window.location.href = "portal-admin.html"; return; }
-      window.location.href = "portal-user.html";
+      const targetPortal = (from === "admin" || isAdminMode) ? "portal-admin.html" : "portal-user.html";
+
+      if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) {
+        window.history.back();
+        return;
+      }
+      window.location.href = targetPortal;
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1455,10 +1481,48 @@
       const unitToSave = payloadObj.tenDonVi || hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit;
       const userToSave = payloadObj.username || hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : "");
 
+      let loaiNguonBGH = payloadObj.loaiNguonBGH || hoSo.loaiNguonBGH || "BGH_CLB_DOAN_HOI";
+      let tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
+
+      const isAdminRecord = isAdminMode && (
+        String(payloadObj.role || "").toUpperCase() === "ADMIN" ||
+        String(unitToSave || "").toLowerCase().includes("văn phòng") ||
+        String(unitToSave || "").toLowerCase().includes("đoàn - hội") ||
+        !payloadObj.username
+      );
+
+      if (isAdminRecord && !showToast && (payloadObj.duToanItems || payloadObj.nguonKinhPhi || payloadObj.duToanToTrinh || payloadObj.thanhToanThucTe)) {
+        const askBucket = await Swal.fire({
+          icon: "question",
+          title: "Phân loại nguồn kinh phí BGH phê duyệt",
+          text: "Hồ sơ của Văn phòng / Admin thuộc nhóm nguồn nào khi ghi vào Sheet?",
+          input: "radio",
+          inputOptions: {
+            "BGH_CLB_DOAN_HOI": "Nguồn BGH duyệt cho CLB / Đoàn - Hội (tính gộp vào cột CLB)",
+            "BGH_NGUON_KHAC": "Nguồn BGH duyệt khác / Chuyên đề riêng (tách riêng, không gộp CLB)",
+            "KHONG_TINH_BGH": "Không tính vào nguồn BGH phê duyệt"
+          },
+          inputValue: loaiNguonBGH,
+          showCancelButton: true,
+          confirmButtonText: "Xác nhận",
+          cancelButtonText: "Hủy",
+          confirmButtonColor: "#0284c7"
+        });
+        if (!askBucket.isConfirmed) {
+          throw new Error("Đã hủy lưu do chưa chọn phân loại nguồn BGH.");
+        }
+        loaiNguonBGH = askBucket.value || "BGH_CLB_DOAN_HOI";
+        tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
+        hoSo.loaiNguonBGH = loaiNguonBGH;
+        hoSo.tinhVaoNguonCLB = tinhVaoNguonCLB;
+      }
+
       const body = {
         namTaiChinh: workingYear,
         username: userToSave,
         tenDonVi: unitToSave,
+        loaiNguonBGH,
+        tinhVaoNguonCLB,
         ...payloadObj
       };
       const res = await fetch(GEMINI_BACKEND_URL, {
@@ -1656,6 +1720,11 @@
         if (el) el.disabled = locked;
       });
 
+      const chkThayThe = document.getElementById("chk-hoat-dong-thay-the");
+      if (chkThayThe) {
+        chkThayThe.checked = Boolean(hoSo.isHoatDongThayThe || hoSo.khongCoKinhPhiDauNam);
+        chkThayThe.disabled = locked;
+      }
       document.getElementById("badge-step1-locked").classList.toggle("hidden", !locked);
       document.getElementById("wrap-btn-luu-buoc1").classList.toggle("hidden", locked);
       renderNguonKinhPhiCheckboxes();
@@ -1779,6 +1848,12 @@
       capNhatTongNguonKinhPhiLabel();
     }
 
+    function toggleHoatDongThayThe_(checked) {
+      if (isStep1Locked_()) return;
+      hoSo.isHoatDongThayThe = Boolean(checked);
+      hoSo.khongCoKinhPhiDauNam = Boolean(checked);
+    }
+
     let isSavingStep1 = false;
     async function luuBuoc1() {
       if (isStep1Locked_() || isSavingStep1) return;
@@ -1791,16 +1866,20 @@
         return Swal.fire("Thiếu thông tin", "Vui lòng nhập đầy đủ Tên chương trình và Thời gian tổ chức dự kiến.", "warning");
       }
 
+      const isThayThe = Boolean(document.getElementById("chk-hoat-dong-thay-the")?.checked);
+      hoSo.isHoatDongThayThe = isThayThe;
+      hoSo.khongCoKinhPhiDauNam = isThayThe;
+
       const activeSources = (hoSo.nguonKinhPhi || []).filter(s => s.selected);
-      if (!activeSources.length) {
-        return Swal.fire("Chưa chọn nguồn kinh phí", "Vui lòng tích chọn ít nhất một nguồn kinh phí cho hoạt động.", "warning");
+      if (!activeSources.length && !isThayThe) {
+        return Swal.fire("Chưa chọn nguồn kinh phí", "Vui lòng tích chọn ít nhất một nguồn kinh phí hoặc tick 'Hoạt động thay thế / Phát sinh'.", "warning");
       }
 
-      // Chặn bỏ trống hoặc bằng 0đ nếu có xin kinh phí Đoàn - Hội / BGH phê duyệt
+      // Chặn bỏ trống hoặc bằng 0đ nếu có xin kinh phí Đoàn - Hội / BGH phê duyệt (trừ hoạt động thay thế/phát sinh)
       const srcBGH = activeSources.find(
         s => String(s.loai || "").includes("Đoàn - Hội") || String(s.loai || "").includes("Ban Giám hiệu")
       );
-      if (srcBGH) {
+      if (srcBGH && !isThayThe) {
         const validItems = (srcBGH.chiTietItems || []).filter(
           r => String(r.noiDung || "").trim() && (Number(r.soLuong) || 0) > 0 && (Number(r.donGia) || 0) > 0
         );
@@ -1812,7 +1891,7 @@
         if (!validItems.length || totalBGH <= 0) {
           return Swal.fire(
             "Thiếu dự trù kinh phí BGH",
-            "Bạn đã tích chọn nguồn Kinh phí Đoàn – Hội (BGH phê duyệt). Vui lòng nhập đầy đủ Nội dung chi, Số lượng và Đơn giá (> 0đ) trước khi lưu.",
+            "Bạn đã tích chọn nguồn Kinh phí Đoàn – Hội (BGH phê duyệt). Vui lòng nhập đầy đủ Nội dung chi, Số lượng và Đơn giá (> 0đ) trước khi lưu (hoặc tick 'Hoạt động thay thế / Phát sinh' nếu chưa có kinh phí đầu năm).",
             "warning"
           );
         }
@@ -1820,6 +1899,10 @@
         // Loại bỏ các dòng trống thừa cho gọn dữ liệu trước khi lưu
         srcBGH.chiTietItems = validItems;
         srcBGH.soTien = totalBGH;
+      } else if (srcBGH && isThayThe) {
+        const filtered = (srcBGH.chiTietItems || []).filter(r => String(r.noiDung || "").trim());
+        srcBGH.chiTietItems = filtered;
+        srcBGH.soTien = filtered.reduce((sum, r) => sum + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0);
       }
 
       const confirm = await Swal.fire({
@@ -1852,6 +1935,8 @@
           soLuongThamGia: hoSo.soLuongThamGia,
           nguonKinhPhi: hoSo.nguonKinhPhi,
           duToanDauNam: hoSo.duToanDauNam,
+          isHoatDongThayThe: Boolean(hoSo.isHoatDongThayThe),
+          khongCoKinhPhiDauNam: Boolean(hoSo.khongCoKinhPhiDauNam),
           step1Locked: true,
           chkKeHoach: Boolean(hoSo.chkKeHoach),
           chkToTrinh: Boolean(hoSo.chkToTrinh),
@@ -3053,7 +3138,10 @@
     }
 
     function getKinhPhiBGH_(item) {
-      if (!item || !Array.isArray(item.nguonKinhPhi)) return 0;
+      if (!item) return 0;
+      if (item.loaiNguonBGH && item.loaiNguonBGH !== "BGH_CLB_DOAN_HOI") return 0;
+      if (item.tinhVaoNguonCLB === false) return 0;
+      if (!Array.isArray(item.nguonKinhPhi)) return 0;
       const src = item.nguonKinhPhi.find(
         n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu"))
       );
@@ -3155,7 +3243,11 @@
           <tr class="${rowBg} transition align-top">
             <td class="px-2 py-2.5 text-center font-bold text-slate-500">${unitCounter}</td>
             <td class="px-2.5 py-2.5">
-              <div class="text-[10.5px] font-extrabold text-sky-700 uppercase tracking-tight">${uName}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10.5px] font-extrabold text-sky-700 uppercase tracking-tight">${uName}</span>
+                ${item.loaiNguonBGH === "BGH_NGUON_KHAC" ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">Nguồn BGH khác</span>` : ""}
+                ${item.loaiNguonBGH === "KHONG_TINH_BGH" ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-extrabold">Ngoài BGH</span>` : ""}
+              </div>
               <div class="font-bold text-slate-800 text-xs leading-snug mt-0.5">${item.tenHoatDong}</div>
               ${driveLinkHtml}
             </td>
