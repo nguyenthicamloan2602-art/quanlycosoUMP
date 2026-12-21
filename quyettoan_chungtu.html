@@ -254,6 +254,14 @@
                 class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
                 <i class="fa-solid fa-magnifying-glass-check"></i> Kiểm tra STK trong Sheet
               </button>
+              <button type="button" onclick="xemTruocGiayDeNghiCK_DS()"
+                class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
+                <i class="fa-solid fa-eye"></i> Xem trước GĐN CK (DS chi)
+              </button>
+              <button type="button" onclick="xuatGiayDeNghiCK_DS()"
+                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
+                <i class="fa-brands fa-google-drive"></i> Xuất GĐN CK (DS chi) lên Drive
+              </button>
               <p class="text-[11px] text-emerald-800 font-medium leading-relaxed">
                 <i class="fa-solid fa-circle-check mr-1"></i> Đã tạo file Sheet theo mẫu trong thư mục <b>3. Hóa đơn &amp; Quyết toán</b>. Bấm vào nút trên để điền thông tin trực tiếp.
               </p>
@@ -577,6 +585,7 @@
     const TEMPLATE_DRIVE_IDS = {
       BIEN_BAN: "1sWxTRw37ZXbEHC5ttbM7fs2Ge_9Ef4Uv",
       GDN: "1te_IWYcO_NeMlb44gTKm71Vg_MiFHgU0",
+      GDN_DS: "1d0oWkKqCmDoTx9oCwqKHevTq3KE68PU7-DXV7gS5sj4",
       BANG_KE: "1l7qGp3nHHf_Bqsfsrb1PCN3LmJ_Rjd0W",
       QUYET_TOAN: "1DI12xciinRZoP-7ef4N3JZYYG-x-45Pn"
     };
@@ -1825,6 +1834,119 @@
     }
 
     // =========================================================================
+    // GIẤY ĐỀ NGHỊ CHUYỂN KHOẢN CHO DANH SÁCH CHI TIỀN (MẪU RIÊNG)
+    // =========================================================================
+    async function layPayloadGiayDeNghiCK_DS_() {
+      if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
+        throw new Error("Chưa có file Google Sheet Danh sách chi tiền. Vui lòng tick chọn 'Có danh sách chi tiền' trước.");
+      }
+
+      // Luôn ưu tiên kéo tổng tiền mới nhất trực tiếp từ Google Sheet
+      let tongDS = 0;
+      try {
+        const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DANH_SACH_CHI_TOTAL&sheetId=${encodeURIComponent(hoSo.danhSachChiSheet.sheetId)}&t=${Date.now()}`);
+        const json = await res.json();
+        if (json && json.success) {
+          tongDS = Number(json.total || 0);
+          hoSo.danhSachChiSheet.tongTien = tongDS;
+        }
+      } catch (e) {}
+
+      if (!tongDS) {
+        tongDS = Number(hoSo.danhSachChiSheet.tongTien || 0);
+      }
+      if (!tongDS && Array.isArray(hoSo.duToanItems)) {
+        tongDS = hoSo.duToanItems
+          .filter(it => it.useDanhSachChi)
+          .reduce((s, it) => s + Number(it.danhSachChiAmount || 0), 0);
+      }
+
+      const now = new Date();
+      const tenCT = (document.getElementById("inp_ten_chuong_trinh")?.value || "").trim() || hoSo.tenChuongTrinh || "";
+      const truongDV = (document.getElementById("bb_truong_don_vi")?.value || "").trim() || "Nguyễn Ngọc Tú";
+      const firstGDN = (Array.isArray(hoSo.danhSachGDN) && hoSo.danhSachGDN[0]) ? hoSo.danhSachGDN[0] : {};
+      const nguoiDeNghi = (firstGDN.nguoiDeNghi || (currentSessionUser && currentSessionUser.hoTen) || "Nguyễn Văn Thiên").trim();
+
+      return {
+        folderId: hoSo.driveFolderId || "",
+        donVi: hoSo.tenDonVi || DEFAULT_DON_VI,
+        ngay: String(now.getDate()).padStart(2, "0"),
+        thang: String(now.getMonth() + 1).padStart(2, "0"),
+        nam: String(now.getFullYear()),
+        nguoiDeNghi,
+        truongDonVi: truongDV,
+        tenChuongTrinh: tenCT,
+        tongTien: tongDS,
+        tongChu: tongDS > 0 ? (docSoThanhChu(tongDS) + ".") : "",
+        nguonKinhPhi: `Dự toán kinh phí hoạt động Đoàn - Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh năm ${workingYear}.`,
+        noiDungCK: `kinh phí ${tenCT || "theo danh sách đính kèm"}`
+      };
+    }
+
+    async function xemTruocGiayDeNghiCK_DS() {
+      Swal.fire({ title: "Đang dựng bản xem trước Giấy đề nghị CK (DS chi)...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const data = await layPayloadGiayDeNghiCK_DS_();
+        if (!data.tongTien || data.tongTien <= 0) {
+          Swal.close();
+          return Swal.fire("Chưa có tổng tiền DS chi", "Tổng tiền trong Google Sheet Danh sách chi tiền đang bằng 0 đ. Vui lòng nhập số liệu vào Sheet trước.", "warning");
+        }
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "PREVIEW_GDCK_DS", data })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success || !json.pdfBase64) throw new Error(json.message || "Không tạo được bản xem trước.");
+
+        const byteChars = atob(json.pdfBase64);
+        const bytes = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+        const pdfUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+
+        Swal.fire({
+          title: "Xem trước Giấy đề nghị CK (DS chi tiền)",
+          html: `<iframe src="${pdfUrl}#toolbar=1&view=FitH" style="width:100%;height:70vh;border:0;border-radius:8px;"></iframe>`,
+          width: 900,
+          confirmButtonText: "Đóng"
+        });
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi xem trước", e.message, "error");
+      }
+    }
+
+    async function xuatGiayDeNghiCK_DS() {
+      Swal.fire({ title: "Đang tạo & lưu Giấy đề nghị CK (DS chi) lên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const data = await layPayloadGiayDeNghiCK_DS_();
+        if (!data.tongTien || data.tongTien <= 0) {
+          Swal.close();
+          return Swal.fire("Chưa có tổng tiền DS chi", "Tổng tiền trong Google Sheet Danh sách chi tiền đang bằng 0 đ. Vui lòng nhập số liệu vào Sheet trước.", "warning");
+        }
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "EXPORT_GDCK_DS", data })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success || !json.docUrl) throw new Error(json.message || "Không thể xuất Google Docs.");
+
+        Swal.fire({
+          icon: "success",
+          title: "Đã tạo Giấy đề nghị CK (DS chi)!",
+          html: `<p style="font-size:12px;color:#475569;margin-bottom:8px;">Đã lưu vào thư mục <b>3. Hóa đơn &amp; Quyết toán</b> trên Google Drive.</p><a href="${json.docUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700;text-decoration:underline;">Mở file Google Docs vừa tạo</a>`,
+          confirmButtonText: "Đóng"
+        });
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi xuất file", e.message, "error");
+      }
+    }
+
+    // =========================================================================
     // RENDER GIAO DIỆN 4 TAB
     // =========================================================================
     function chuyenTab(tabIndex) {
@@ -2327,6 +2449,7 @@
         if (!json.success) throw new Error(json.message || "Không đọc được tổng tiền từ Sheet.");
 
         it.danhSachChiAmount = Number(json.total || 0);
+        if (hoSo.danhSachChiSheet) hoSo.danhSachChiSheet.tongTien = it.danhSachChiAmount;
         renderBangQuyetToan();
         luuHoSoQuyetToanLenServer(false, true);
         if (it.danhSachChiAmount === 0) {
