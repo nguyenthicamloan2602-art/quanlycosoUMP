@@ -939,7 +939,17 @@
           <!-- 1. BẢNG THEO DÕI HOẠT ĐỘNG -->
           <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
-              <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi tổng hợp hoạt động &amp; kinh phí (<span id="lbl-table-year">2026</span>)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-extrabold text-sm uppercase text-slate-800 mr-1">Bảng theo dõi (<span id="lbl-table-year">2026</span>)</h3>
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+                  <button type="button" id="adm-fund-tab-clb" onclick="switchAdminFundTab('CLB')" class="px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition">
+                    Nguồn CLB (<span id="cnt-fund-clb">0</span>)
+                  </button>
+                  <button type="button" id="adm-fund-tab-other" onclick="switchAdminFundTab('OTHER')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    Nguồn BGH khác (<span id="cnt-fund-other">0</span>)
+                  </button>
+                </div>
+              </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div class="relative">
                   <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -3207,12 +3217,40 @@
       renderAdminTheoDoiTable();
     }
 
+    let activeAdminFundTab = "CLB";
+
+    function switchAdminFundTab(tab) {
+      activeAdminFundTab = tab;
+      const btnClb = document.getElementById("adm-fund-tab-clb");
+      const btnOther = document.getElementById("adm-fund-tab-other");
+      if (btnClb && btnOther) {
+        if (tab === "CLB") {
+          btnClb.className = "px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition";
+          btnOther.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        } else {
+          btnClb.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+          btnOther.className = "px-3 py-1 rounded-lg bg-indigo-600 text-white shadow-2xs transition";
+        }
+      }
+      renderAdminTheoDoiTable();
+    }
+
     function renderAdminTheoDoiTable() {
+      const cntClb = danhSachHoatDongKinhPhi.filter(isNguonCLB_).length;
+      const cntOther = danhSachHoatDongKinhPhi.length - cntClb;
+      const elCntClb = document.getElementById("cnt-fund-clb");
+      const elCntOther = document.getElementById("cnt-fund-other");
+      if (elCntClb) elCntClb.innerText = cntClb;
+      if (elCntOther) elCntOther.innerText = cntOther;
+
       const kw = (document.getElementById("flt-search-all").value || "").toLowerCase().trim();
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
 
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
+        const isCLB = isNguonCLB_(item);
+        if (activeAdminFundTab === "CLB" && !isCLB) return false;
+        if (activeAdminFundTab === "OTHER" && isCLB) return false;
         if (dvFilter !== "ALL" && String(item.tenDonVi || "Đơn vị").trim() !== dvFilter) return false;
         const chuaNop = (hasNguonBGH_(item) && !item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0);
         if (stFilter === "CHUA_NOP" && !chuaNop) return false;
@@ -3240,13 +3278,11 @@
 
         const isCLB = isNguonCLB_(item);
         const coXinBGH = hasNguonBGH_(item);
-        const dtDauNam = getKinhPhiBGH_(item);
+        const dtDauNam = isCLB ? getKinhPhiBGH_(item) : Number(item.duToanDauNam || 0);
         const dtToTrinh = Number(item.duToanToTrinh || 0);
         const ttThucTe = Number(item.thanhToanThucTe || 0);
         const chenhLech = dtToTrinh - ttThucTe;
-        if (isCLB) {
-          sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
-        }
+        sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
 
         const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0);
         const rowBg = item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50");
