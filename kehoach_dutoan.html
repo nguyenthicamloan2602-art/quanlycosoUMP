@@ -980,8 +980,8 @@
                 <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
                     <th class="px-2 py-2.5 w-10 text-center">STT</th>
-                    <th class="px-2.5 py-2.5">Đơn vị / Tên hoạt động</th>
-                    <th class="px-2.5 py-2.5 w-24">Thời gian</th>
+                    <th class="px-2.5 py-2.5 min-w-[210px]">Đơn vị / Tên hoạt động</th>
+                    <th class="px-2.5 py-2.5 w-28">Thời gian</th>
                     <th class="px-2.5 py-2.5 w-44 text-right">Kinh phí (VNĐ)</th>
                     <th class="px-2.5 py-2.5 w-28 text-right whitespace-nowrap">Chênh lệch</th>
                     <th class="px-2.5 py-2.5 w-52 text-center">Tiến độ hồ sơ</th>
@@ -3334,7 +3334,7 @@
               <div class="font-bold text-slate-800 text-xs leading-snug mt-0.5">${item.tenHoatDong}</div>
               ${driveLinkHtml}
             </td>
-            <td class="px-2.5 py-2.5 text-slate-600 whitespace-nowrap">${item.thoiGianToChuc || "---"}</td>
+            <td class="px-2.5 py-2.5 text-slate-600 w-28 max-w-[115px] whitespace-normal break-words leading-snug">${item.thoiGianToChuc || "---"}</td>
             <td class="px-2.5 py-2.5 text-right font-mono text-[11px] space-y-0.5 whitespace-nowrap">
               <div class="flex justify-between gap-2 text-slate-500"><span>Đầu năm:</span><span class="font-bold text-slate-700">${dtDauNam.toLocaleString("vi-VN")}</span></div>
               <div class="flex justify-between gap-2 text-sky-700"><span>Tờ trình:</span><span class="font-bold">${!coXinBGH ? "<i class='text-slate-400 font-sans'>Không xin BGH</i>" : (chuaNop ? "<i class='text-rose-600 font-sans'>Chưa nộp</i>" : dtToTrinh.toLocaleString("vi-VN"))}</span></div>
