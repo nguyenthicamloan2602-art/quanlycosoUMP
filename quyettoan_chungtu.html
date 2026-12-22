@@ -83,44 +83,6 @@
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
       margin: 0 auto !important;
     }
-    .a4-print-page {
-      width: 210mm;
-      min-height: 297mm;
-      padding: 12mm;
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-      margin: 0 auto 16px auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8mm;
-      page-break-after: always;
-      break-after: page;
-    }
-    .a4-print-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body * { visibility: hidden !important; }
-      #a4-print-area, #a4-print-area * { visibility: visible !important; }
-      #a4-print-area {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .a4-print-page {
-        width: 100% !important;
-        min-height: 277mm !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-      }
-    }
   </style>
 </head>
 
@@ -150,9 +112,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="moModalGhepInA4()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-print"></i> Ghép ảnh A4 &amp; In
-        </button>
         <button onclick="luuHoSoQuyetToanLenServer(false)" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
           <i class="fa-solid fa-floppy-disk text-sky-600"></i> Lưu nháp
         </button>
@@ -601,41 +560,6 @@
     </div>
   </div>
 
-  <!-- MODAL GHÉP MINH CHỨNG HÌNH & CHUYỂN KHOẢN VÀO TRANG A4 ĐỂ IN -->
-  <div id="modal-ghep-in-a4" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
-        <div>
-          <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-print text-purple-600"></i> Ghép Minh chứng Hình ảnh &amp; Chuyển khoản (Khổ A4)
-          </h4>
-          <p class="text-[11px] text-slate-500">Chọn nhóm ảnh và bố cục rồi bấm <b>In / Lưu PDF A4</b> để in trực tiếp ra máy in hoặc lưu file PDF.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="chk-a4-inc-ck" checked onchange="renderTrangInA4_()" class="rounded text-purple-600">
-            <span>Minh chứng CK</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="chk-a4-inc-img" checked onchange="renderTrangInA4_()" class="rounded text-rose-600">
-            <span>Hình chương trình</span>
-          </label>
-          <select id="sel-a4-layout" onchange="renderTrangInA4_()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-700">
-            <option value="2">2 ảnh / trang A4</option>
-            <option value="4" selected>4 ảnh / trang A4</option>
-          </select>
-          <button type="button" onclick="window.print()" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-print"></i> In / Lưu PDF A4
-          </button>
-          <button type="button" onclick="document.getElementById('modal-ghep-in-a4').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      </div>
-      <div class="p-5 overflow-y-auto bg-slate-200/80 flex-1">
-        <div id="a4-print-area"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL XEM & COPY MINH CHỨNG CHUYỂN KHOẢN (CÓ TIẾN / LÙI) -->
   <div id="modal-xem-ck" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
@@ -825,7 +749,7 @@
 
     function quayLaiTrangTruoc() {
       // Nếu đang mở modal xem trước / đối soát / QR -> đóng modal trước, không thoát trang
-      const modals = ["modal-ghep-in-a4", "modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
+      const modals = ["modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
       for (const id of modals) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) {
@@ -2013,93 +1937,6 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); chuyenMinhChungCK(1); }
       else if (e.key === "Escape") { e.preventDefault(); dongModalXemCK(); }
     });
-
-    let cachedA4Images = [];
-
-    async function moModalGhepInA4() {
-      const qt = hoSo.quyetToan || {};
-      const ckFiles = Array.isArray(qt.minhChungCK) ? qt.minhChungCK : [];
-      const ctFiles = Array.isArray(qt.hinhAnhChuongTrinh) ? qt.hinhAnhChuongTrinh : [];
-      const allFiles = [
-        ...ckFiles.map(f => ({ ...f, group: "CK", groupLabel: "Minh chứng chuyển khoản" })),
-        ...ctFiles.map(f => ({ ...f, group: "IMG", groupLabel: "Hình ảnh chương trình" }))
-      ].filter(f => f.fileId && !String(f.name || "").toLowerCase().endsWith(".pdf"));
-
-      if (!allFiles.length) {
-        return Swal.fire("Chưa có hình ảnh", "Vui lòng tải lên ít nhất 01 ảnh Minh chứng chuyển khoản hoặc Hình ảnh chương trình trước khi ghép trang A4.", "warning");
-      }
-
-      Swal.fire({ title: `Đang tải ${allFiles.length} hình ảnh để ghép trang A4...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      const loaded = [];
-      for (const f of allFiles) {
-        try {
-          const cached = await taiFileCkVaoCache_(f);
-          if (cached && cached.base64 && !String(cached.mimeType || "").includes("pdf")) {
-            loaded.push({
-              name: f.name,
-              group: f.group,
-              groupLabel: f.groupLabel,
-              dataUrl: `data:${cached.mimeType};base64,${cached.base64}`
-            });
-          }
-        } catch (e) {}
-      }
-      Swal.close();
-
-      if (!loaded.length) {
-        return Swal.fire("Không tải được ảnh", "Không có tệp hình ảnh hợp lệ để ghép in A4.", "error");
-      }
-
-      cachedA4Images = loaded;
-      renderTrangInA4_();
-      document.getElementById("modal-ghep-in-a4").classList.remove("hidden");
-    }
-
-    function renderTrangInA4_() {
-      const area = document.getElementById("a4-print-area");
-      if (!area) return;
-      const incCk = document.getElementById("chk-a4-inc-ck")?.checked !== false;
-      const incImg = document.getElementById("chk-a4-inc-img")?.checked !== false;
-      const perPage = Number(document.getElementById("sel-a4-layout")?.value) || 4;
-      const tenCT = (document.getElementById("inp_ten_chuong_trinh")?.value || hoSo.tenChuongTrinh || "").trim();
-
-      const imgs = cachedA4Images.filter(x => (x.group === "CK" && incCk) || (x.group === "IMG" && incImg));
-      if (!imgs.length) {
-        area.innerHTML = `<div class="p-10 text-center text-xs text-slate-500 bg-white rounded-xl">Không có hình ảnh nào được chọn để in.</div>`;
-        return;
-      }
-
-      const pagesHtml = [];
-      for (let i = 0; i < imgs.length; i += perPage) {
-        const chunk = imgs.slice(i, i + perPage);
-        const gridCls = perPage === 2
-          ? "grid grid-cols-1 gap-4 flex-1"
-          : "grid grid-cols-2 gap-3 flex-1";
-        const imgMaxH = perPage === 2 ? "max-h-[115mm]" : "max-h-[112mm]";
-
-        pagesHtml.push(`
-          <div class="a4-print-page">
-            <div class="text-center border-b border-slate-300 pb-2">
-              <div class="text-[11px] font-bold uppercase text-slate-600">MINH CHỨNG HỒ SƠ QUYẾT TOÁN — TRANG ${Math.floor(i / perPage) + 1}</div>
-              <div class="text-xs font-extrabold text-slate-900 mt-0.5">${tenCT}</div>
-            </div>
-            <div class="${gridCls}">
-              ${chunk.map(item => `
-                <div class="border border-slate-300 rounded-lg p-2 flex flex-col items-center justify-between bg-white">
-                  <div class="flex-1 flex items-center justify-center w-full overflow-hidden">
-                    <img src="${item.dataUrl}" alt="${item.name}" class="max-w-full ${imgMaxH} object-contain" />
-                  </div>
-                  <div class="text-[10px] font-bold text-slate-600 mt-1.5 text-center truncate w-full">${item.groupLabel}: ${item.name}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `);
-      }
-
-      area.innerHTML = pagesHtml.join("");
-    }
-
 
     async function xuLyTickDanhSachChiTien(checked) {
       const box = document.getElementById("box-link-sheet-danh-sach-chi");
