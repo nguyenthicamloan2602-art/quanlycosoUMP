@@ -551,6 +551,49 @@
     </div>
   </div>
 
+  <!-- MODAL XEM & COPY MINH CHỨNG CHUYỂN KHOẢN (CÓ TIẾN / LÙI) -->
+  <div id="modal-xem-ck" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="ck-modal-counter" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-extrabold shrink-0">1 / 1</span>
+            <h4 id="ck-modal-title" class="font-extrabold text-sm text-slate-800 truncate">Minh chứng chuyển khoản</h4>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btn-ck-prev" onclick="chuyenMinhChungCK(-1)" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+            <i class="fa-solid fa-chevron-left"></i> Lùi lại
+          </button>
+          <button type="button" id="btn-ck-next" onclick="chuyenMinhChungCK(1)" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+            Tiến tới <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button type="button" id="btn-ck-copy" onclick="copyHinhMinhChungCK(this)" class="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
+            <i class="fa-regular fa-copy"></i> <span>Copy hình ảnh (Ctrl+V)</span>
+          </button>
+          <a id="btn-ck-drive" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold inline-flex items-center gap-1">
+            <i class="fa-solid fa-up-right-from-square"></i> Drive
+          </a>
+          <button type="button" onclick="dongModalXemCK()" class="text-slate-400 hover:text-slate-700 text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 flex-1 overflow-auto flex flex-col items-center justify-center relative min-h-[60vh]">
+        <div id="ck-modal-loading" class="hidden flex flex-col items-center gap-2 text-slate-500 text-xs font-bold py-12">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-purple-600"></i>
+          <span>Đang tải tệp từ Drive...</span>
+        </div>
+        <img id="ck-modal-img" src="" alt="Minh chứng chuyển khoản" class="hidden max-w-full max-h-[72vh] object-contain rounded-xl shadow-md bg-white" />
+        <iframe id="ck-modal-pdf" src="" class="hidden w-full h-[72vh] border border-slate-200 rounded-xl bg-white"></iframe>
+      </div>
+
+      <div class="px-5 py-2.5 border-t border-slate-200 bg-white flex flex-wrap justify-between items-center gap-2 text-[11px] text-slate-500">
+        <span>Mẹo: Bấm <b>Copy hình ảnh</b> (không đóng cửa sổ) rồi dán <b>Ctrl+V</b> vào Word, sau đó bấm <b>Tiến tới</b> hoặc dùng phím mũi tên <b>&larr; / &rarr;</b>.</span>
+        <span id="ck-modal-copy-msg" class="font-bold text-emerald-600 hidden"></span>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL KIỂM TRA STK & QUÉT MÃ QR CHUYỂN TIỀN -->
   <div id="modal-qr-danh-sach-chi" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
@@ -697,7 +740,7 @@
 
     function quayLaiTrangTruoc() {
       // Nếu đang mở modal xem trước / đối soát / QR -> đóng modal trước, không thoát trang
-      const modals = ["modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
+      const modals = ["modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
       for (const id of modals) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) {
@@ -1668,10 +1711,42 @@
       `).join("");
     }
 
-    async function copyHinhMinhChungCK(dataUrl) {
+    let currentCkIndex = 0;
+
+    function dongModalXemCK() {
+      document.getElementById("modal-xem-ck").classList.add("hidden");
+    }
+
+    function chuyenMinhChungCK(delta) {
+      const listCk = (hoSo.quyetToan && hoSo.quyetToan.minhChungCK) || [];
+      if (!listCk.length) return;
+      const nextIdx = currentCkIndex + delta;
+      if (nextIdx < 0 || nextIdx >= listCk.length) return;
+      xemMinhChungCK(nextIdx);
+    }
+
+    async function taiFileCkVaoCache_(f) {
+      if (!f || !f.fileId) return null;
+      if (ckFilePreviewCache[f.fileId]) return ckFilePreviewCache[f.fileId];
+      const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DRIVE_FILE_BASE64&fileId=${encodeURIComponent(f.fileId)}&t=${Date.now()}`);
+      const json = await res.json();
+      if (!json.success || !json.base64) throw new Error(json.message || "Không tải được tệp từ Drive.");
+      const cached = {
+        base64: json.base64,
+        mimeType: json.mimeType || "image/jpeg",
+        fileName: json.fileName || f.name
+      };
+      ckFilePreviewCache[f.fileId] = cached;
+      return cached;
+    }
+
+    async function copyHinhMinhChungCK(btnEl) {
+      const dataUrl = window.__currentCkCopyDataUrl;
+      const msgEl = document.getElementById("ck-modal-copy-msg");
+      if (!dataUrl) return;
       try {
         if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
-          throw new Error("Trình duyệt không hỗ trợ copy tự động. Hãy click chuột phải vào ảnh -> Sao chép hình ảnh.");
+          throw new Error("Trình duyệt không hỗ trợ copy tự động — hãy click chuột phải vào ảnh → Sao chép hình ảnh.");
         }
         const img = new Image();
         img.crossOrigin = "anonymous";
@@ -1687,23 +1762,28 @@
         const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!pngBlob) throw new Error("Không tạo được ảnh PNG.");
         await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
-        Swal.fire({
-          toast: true,
-          position: "top-end",
-          icon: "success",
-          title: "Đã copy hình! Bạn có thể Ctrl+V ngay.",
-          showConfirmButton: false,
-          timer: 1800
-        });
+
+        if (btnEl) {
+          btnEl.classList.remove("bg-purple-600", "hover:bg-purple-700");
+          btnEl.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+          btnEl.innerHTML = `<i class="fa-solid fa-check"></i> <span>Đã copy! (Ctrl+V)</span>`;
+          setTimeout(() => {
+            btnEl.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+            btnEl.classList.add("bg-purple-600", "hover:bg-purple-700");
+            btnEl.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copy hình ảnh (Ctrl+V)</span>`;
+          }, 1800);
+        }
+        if (msgEl) {
+          msgEl.className = "font-bold text-emerald-600";
+          msgEl.innerText = "✓ Đã copy vào bộ nhớ tạm — bạn có thể Ctrl+V vào Word ngay!";
+          msgEl.classList.remove("hidden");
+        }
       } catch (err) {
-        Swal.fire({
-          toast: true,
-          position: "top-end",
-          icon: "warning",
-          title: err.message || "Hãy click chuột phải vào ảnh -> Sao chép hình ảnh.",
-          showConfirmButton: false,
-          timer: 2600
-        });
+        if (msgEl) {
+          msgEl.className = "font-bold text-amber-700";
+          msgEl.innerText = err.message || "Hãy click chuột phải vào ảnh → Sao chép hình ảnh.";
+          msgEl.classList.remove("hidden");
+        }
       }
     }
 
@@ -1717,74 +1797,81 @@
         return;
       }
 
-      let cached = ckFilePreviewCache[f.fileId];
-      if (!cached) {
-        Swal.fire({ title: "Đang tải hình minh chứng...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        try {
-          const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DRIVE_FILE_BASE64&fileId=${encodeURIComponent(f.fileId)}&t=${Date.now()}`);
-          const json = await res.json();
-          Swal.close();
-          if (!json.success || !json.base64) throw new Error(json.message || "Không tải được tệp từ Drive.");
-          cached = {
-            base64: json.base64,
-            mimeType: json.mimeType || "image/jpeg",
-            fileName: json.fileName || f.name
-          };
-          ckFilePreviewCache[f.fileId] = cached;
-        } catch (e) {
-          Swal.close();
-          if (f.fileUrl) {
-            window.open(f.fileUrl, "_blank", "noopener,noreferrer");
-            return;
-          }
-          return Swal.fire("Lỗi tải tệp", e.message, "error");
+      currentCkIndex = idx;
+      const modal = document.getElementById("modal-xem-ck");
+      const titleEl = document.getElementById("ck-modal-title");
+      const counterEl = document.getElementById("ck-modal-counter");
+      const btnPrev = document.getElementById("btn-ck-prev");
+      const btnNext = document.getElementById("btn-ck-next");
+      const btnCopy = document.getElementById("btn-ck-copy");
+      const btnDrive = document.getElementById("btn-ck-drive");
+      const loadingEl = document.getElementById("ck-modal-loading");
+      const imgEl = document.getElementById("ck-modal-img");
+      const pdfEl = document.getElementById("ck-modal-pdf");
+      const msgEl = document.getElementById("ck-modal-copy-msg");
+
+      modal.classList.remove("hidden");
+      titleEl.innerText = f.name || "Minh chứng chuyển khoản";
+      counterEl.innerText = `${idx + 1} / ${listCk.length}`;
+      btnPrev.disabled = idx <= 0;
+      btnNext.disabled = idx >= listCk.length - 1;
+      if (msgEl) msgEl.classList.add("hidden");
+
+      if (f.fileUrl) {
+        btnDrive.href = f.fileUrl;
+        btnDrive.classList.remove("hidden");
+      } else {
+        btnDrive.classList.add("hidden");
+      }
+
+      imgEl.classList.add("hidden");
+      pdfEl.classList.add("hidden");
+      btnCopy.classList.add("hidden");
+      loadingEl.classList.remove("hidden");
+
+      try {
+        const cached = await taiFileCkVaoCache_(f);
+        if (currentCkIndex !== idx) return; // người dùng đã bấm chuyển sang ảnh khác
+        loadingEl.classList.add("hidden");
+
+        const lowerName = String(cached.fileName || f.name || "").toLowerCase();
+        const isPdf = String(cached.mimeType || "").includes("pdf") || lowerName.endsWith(".pdf");
+        const dataUrl = `data:${cached.mimeType};base64,${cached.base64}`;
+
+        if (isPdf) {
+          window.__currentCkCopyDataUrl = "";
+          const bytes = Uint8Array.from(atob(cached.base64), c => c.charCodeAt(0));
+          pdfEl.src = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })) + "#toolbar=1&view=FitH";
+          pdfEl.classList.remove("hidden");
+        } else {
+          window.__currentCkCopyDataUrl = dataUrl;
+          imgEl.src = dataUrl;
+          imgEl.alt = f.name || "";
+          imgEl.classList.remove("hidden");
+          btnCopy.classList.remove("hidden");
+        }
+
+        // Tải trước ngầm tệp kế tiếp để bấm "Tiến tới" mở tức thì
+        if (idx + 1 < listCk.length && listCk[idx + 1].fileId && !ckFilePreviewCache[listCk[idx + 1].fileId]) {
+          taiFileCkVaoCache_(listCk[idx + 1]).catch(() => {});
+        }
+      } catch (e) {
+        loadingEl.classList.add("hidden");
+        if (msgEl) {
+          msgEl.className = "font-bold text-rose-600";
+          msgEl.innerText = "Lỗi tải tệp: " + e.message;
+          msgEl.classList.remove("hidden");
         }
       }
-
-      const lowerName = String(cached.fileName || f.name || "").toLowerCase();
-      const isPdf = String(cached.mimeType || "").includes("pdf") || lowerName.endsWith(".pdf");
-      const dataUrl = `data:${cached.mimeType};base64,${cached.base64}`;
-
-      if (isPdf) {
-        const bytes = Uint8Array.from(atob(cached.base64), c => c.charCodeAt(0));
-        const pdfUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-        Swal.fire({
-          title: f.name,
-          html: `
-            <div class="space-y-3 text-xs">
-              <iframe src="${pdfUrl}#toolbar=1&view=FitH" class="w-full h-[70vh] border border-slate-200 rounded-xl"></iframe>
-              ${f.fileUrl ? `<div class="flex justify-end"><a href="${f.fileUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold"><i class="fa-solid fa-up-right-from-square mr-1"></i> Mở trên Drive</a></div>` : ""}
-            </div>
-          `,
-          width: 860,
-          confirmButtonText: "Đóng",
-          confirmButtonColor: "#64748b"
-        });
-      } else {
-        window.__currentCkCopyDataUrl = dataUrl;
-        Swal.fire({
-          title: `<span class="text-sm font-extrabold">${f.name}</span>`,
-          html: `
-            <div class="space-y-3 text-xs">
-              <div class="flex flex-wrap justify-center gap-2">
-                <button type="button" onclick="copyHinhMinhChungCK(window.__currentCkCopyDataUrl)" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-extrabold shadow-xs flex items-center gap-1.5">
-                  <i class="fa-regular fa-copy"></i> Copy hình ảnh (Ctrl+V)
-                </button>
-                ${f.fileUrl ? `<a href="${f.fileUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold inline-flex items-center gap-1.5"><i class="fa-solid fa-up-right-from-square"></i> Mở trên Drive</a>` : ""}
-              </div>
-              <div class="bg-slate-100 rounded-xl p-2 border border-slate-200 max-h-[70vh] overflow-auto flex justify-center">
-                <img src="${dataUrl}" alt="${f.name}" class="max-w-full max-h-[66vh] object-contain rounded-lg shadow-sm bg-white" />
-              </div>
-              <p class="text-[11px] text-slate-500">Mẹo: Bấm nút <b>Copy hình ảnh</b> ở trên hoặc click chuột phải trực tiếp vào ảnh &rarr; <b>Sao chép hình ảnh</b>.</p>
-            </div>
-          `,
-          width: 820,
-          showConfirmButton: true,
-          confirmButtonText: "Đóng",
-          confirmButtonColor: "#64748b"
-        });
-      }
     }
+
+    window.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("modal-xem-ck");
+      if (!modal || modal.classList.contains("hidden")) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); chuyenMinhChungCK(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); chuyenMinhChungCK(1); }
+      else if (e.key === "Escape") { e.preventDefault(); dongModalXemCK(); }
+    });
 
     async function xuLyTickDanhSachChiTien(checked) {
       const box = document.getElementById("box-link-sheet-danh-sach-chi");
