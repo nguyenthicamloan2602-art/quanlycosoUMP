@@ -455,7 +455,7 @@
                   </div>
                   <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold cursor-pointer select-none">
                     <input type="checkbox" id="chk-hoat-dong-thay-the" onchange="toggleHoatDongThayThe_(this.checked)" class="w-4 h-4 rounded text-amber-600">
-                    <span>Hoạt động thay thế / Phát sinh (không có kinh phí đầu năm)</span>
+                    <span>Hoạt động không có đăng ký đầu năm học (Phát sinh thêm)</span>
                   </label>
                 </div>
 
@@ -922,6 +922,9 @@
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span> Vàng: Đang trình ký
               </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900">
+                <span class="w-2 h-2 rounded-full bg-violet-500"></span> Tím: Hoạt động phát sinh thêm
+              </span>
             </div>
             <button id="btn-open-tracking-sheet" onclick="dongBoVaMoGoogleSheet()" class="w-full mt-1 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
               <i class="fa-solid fa-table"></i>
@@ -941,12 +944,15 @@
             <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-extrabold text-sm uppercase text-slate-800 mr-1">Bảng theo dõi (<span id="lbl-table-year">2026</span>)</h3>
-                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+                <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold gap-0.5">
                   <button type="button" id="adm-fund-tab-clb" onclick="switchAdminFundTab('CLB')" class="px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition">
                     Nguồn CLB (<span id="cnt-fund-clb">0</span>)
                   </button>
                   <button type="button" id="adm-fund-tab-other" onclick="switchAdminFundTab('OTHER')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                    Nguồn BGH khác (<span id="cnt-fund-other">0</span>)
+                    Nguồn khác (<span id="cnt-fund-other">0</span>)
+                  </button>
+                  <button type="button" id="adm-fund-tab-nofund" onclick="switchAdminFundTab('NO_FUND')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    Không xin kinh phí (<span id="cnt-fund-nofund">0</span>)
                   </button>
                 </div>
               </div>
@@ -1153,12 +1159,10 @@
     };
 
     const NGUON_KINH_PHI_OPTIONS = [
-      "Dự toán kinh phí hoạt động Đoàn - Hội được Ban Giám hiệu phê duyệt.",
-      "Quỹ tập huấn cán bộ Đoàn - Hội (Ban Giám hiệu phê duyệt)",
-      "Nguồn kinh phí khác được Ban Giám hiệu phê duyệt",
-      "Từ quỹ hoạt động của Câu Lạc bộ/ Đội/ Trung tâm",
-      "Vận động từ các nguồn tài trợ",
-      "Hoạt động gây quỹ của các thành viên trong Câu Lạc bộ/Đội/Trung tâm"
+      "Nguồn kinh phí Câu lạc bộ được Ban giám hiệu phê duyệt",
+      "Nguồn kinh phí khác được Ban giám hiệu phê duyệt",
+      "Nguồn quỹ hoạt động thường niên của đơn vị",
+      "Vận động tài trợ riêng (Không gửi hợp đồng, kinh phí về trường)"
     ];
 
     const QUYEN_LOI_QD1714_OPTIONS = [
@@ -1611,8 +1615,16 @@
         }
         return defaults;
       }
+      const mapOldToNew_ = (rawLoai) => {
+        const s = String(rawLoai || "").trim().toLowerCase();
+        if (s.includes("câu lạc bộ được ban giám hiệu") || s.includes("dự toán kinh phí hoạt động đoàn - hội")) return NGUON_KINH_PHI_OPTIONS[0];
+        if (s.includes("tập huấn") || s.includes("nguồn kinh phí khác được ban giám hiệu")) return NGUON_KINH_PHI_OPTIONS[1];
+        if (s.includes("quỹ hoạt động") || s.includes("gây quỹ")) return NGUON_KINH_PHI_OPTIONS[2];
+        if (s.includes("tài trợ")) return NGUON_KINH_PHI_OPTIONS[3];
+        return rawLoai;
+      };
       return defaults.map(def => {
-        const matched = savedArr.find(x => String(x.loai || "").trim() === def.loai);
+        const matched = savedArr.find(x => mapOldToNew_(x.loai) === def.loai);
         if (!matched) return { ...def, selected: false };
         const isSel = (matched.selected !== undefined) ? Boolean(matched.selected) : (Number(matched.soTien) > 0 || (Array.isArray(matched.chiTietItems) && matched.chiTietItems.length > 0));
         const cItems = (Array.isArray(matched.chiTietItems) && matched.chiTietItems.length)
@@ -1757,7 +1769,7 @@
         const lblSub = document.getElementById(`lbl-sub-nguon-${sIdx}`);
         if (lblSub) lblSub.innerText = `${subTotal.toLocaleString("vi-VN")} đ`;
         totalAll += subTotal;
-        if (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").includes("Ban Giám hiệu")) totalTruong += subTotal;
+        if (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").toLowerCase().includes("ban giám hiệu")) totalTruong += subTotal;
       });
       hoSo.duToanDauNam = totalAll;
       document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${totalAll.toLocaleString("vi-VN")} đ`;
@@ -1889,8 +1901,14 @@
       }
 
       // Tự động phân loại nguồn BGH theo ô đã tích chọn
-      const isCLBSource = activeSources.some(s => String(s.loai || "").includes("Dự toán kinh phí hoạt động Đoàn - Hội"));
-      const isOtherBGHSource = activeSources.some(s => String(s.loai || "").includes("tập huấn") || String(s.loai || "").includes("Nguồn kinh phí khác được Ban Giám hiệu"));
+      const isCLBSource = activeSources.some(s => {
+        const t = String(s.loai || "").toLowerCase();
+        return t.includes("câu lạc bộ được ban giám hiệu") || t.includes("dự toán kinh phí hoạt động đoàn - hội");
+      });
+      const isOtherBGHSource = activeSources.some(s => {
+        const t = String(s.loai || "").toLowerCase();
+        return t.includes("tập huấn") || t.includes("nguồn kinh phí khác được ban giám hiệu");
+      });
       if (isCLBSource) {
         hoSo.loaiNguonBGH = "BGH_CLB_DOAN_HOI";
         hoSo.tinhVaoNguonCLB = true;
@@ -1904,7 +1922,7 @@
 
       // Chặn bỏ trống hoặc bằng 0đ nếu có xin kinh phí Đoàn - Hội / BGH phê duyệt (trừ hoạt động thay thế/phát sinh)
       const srcBGH = activeSources.find(
-        s => String(s.loai || "").includes("Đoàn - Hội") || String(s.loai || "").includes("Ban Giám hiệu")
+        s => String(s.loai || "").includes("Đoàn - Hội") || String(s.loai || "").toLowerCase().includes("ban giám hiệu")
       );
       if (srcBGH && !isThayThe) {
         const validItems = (srcBGH.chiTietItems || []).filter(
@@ -2408,7 +2426,7 @@
     // DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ (TỰ ĐỘNG ĐỔ TỪ BƯỚC 1 + WORD/EXCEL)
     // =========================================================================
     function isDuToanUnlocked_() {
-      const hasBGH = (hoSo.nguonKinhPhi || []).some(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu")));
+      const hasBGH = (hoSo.nguonKinhPhi || []).some(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu")));
       return Boolean(hasBGH && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
     }
 
@@ -2438,7 +2456,7 @@
       }
 
       if (!Array.isArray(hoSo.duToanItems) || !hoSo.duToanItems.length) {
-        const nguonDoanHoi = (hoSo.nguonKinhPhi || []).find(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu")));
+        const nguonDoanHoi = (hoSo.nguonKinhPhi || []).find(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu")));
         const itemsTuBuoc1 = (nguonDoanHoi && Array.isArray(nguonDoanHoi.chiTietItems))
           ? nguonDoanHoi.chiTietItems.filter(x => String(x.noiDung || "").trim())
           : [];
@@ -3161,7 +3179,7 @@
         item &&
         Array.isArray(item.nguonKinhPhi) &&
         item.nguonKinhPhi.some(
-          n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu"))
+          n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu"))
         )
       );
     }
@@ -3172,7 +3190,7 @@
       if (item.tinhVaoNguonCLB === false) return 0;
       if (!Array.isArray(item.nguonKinhPhi)) return 0;
       const src = item.nguonKinhPhi.find(
-        n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").includes("Ban Giám hiệu"))
+        n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu"))
       );
       if (!src) return 0;
       if (Array.isArray(src.chiTietItems) && src.chiTietItems.length) {
@@ -3184,11 +3202,37 @@
       return Number(src.soTien || 0);
     }
 
+    function getAdminFundBucket_(item) {
+      if (!item) return "NO_FUND";
+      if (item.loaiNguonBGH === "BGH_CLB_DOAN_HOI") return "CLB";
+      if (item.loaiNguonBGH === "BGH_NGUON_KHAC") return "OTHER";
+      if (item.loaiNguonBGH === "KHONG_TINH_BGH") return "NO_FUND";
+
+      const arr = Array.isArray(item.nguonKinhPhi) ? item.nguonKinhPhi : [];
+      const hasCLB = arr.some(n => {
+        if (!n || !n.selected) return false;
+        const s = String(n.loai || "").toLowerCase();
+        return s.includes("câu lạc bộ được ban giám hiệu") || s.includes("dự toán kinh phí hoạt động đoàn - hội");
+      });
+      if (hasCLB) return "CLB";
+
+      const hasOtherBGH = arr.some(n => {
+        if (!n || !n.selected) return false;
+        const s = String(n.loai || "").toLowerCase();
+        return s.includes("tập huấn") || s.includes("nguồn kinh phí khác được ban giám hiệu");
+      });
+      if (hasOtherBGH) return "OTHER";
+
+      if (item.tinhVaoNguonCLB === false) return "NO_FUND";
+      return hasNguonBGH_(item) ? "CLB" : "NO_FUND";
+    }
+
+    function isNguonBghKhac_(item) {
+      return getAdminFundBucket_(item) === "OTHER";
+    }
+
     function isNguonCLB_(item) {
-      if (!item) return false;
-      if (item.loaiNguonBGH && item.loaiNguonBGH !== "BGH_CLB_DOAN_HOI") return false;
-      if (item.tinhVaoNguonCLB === false) return false;
-      return true;
+      return getAdminFundBucket_(item) === "CLB";
     }
 
     function renderAdminAll() {
@@ -3221,36 +3265,37 @@
 
     function switchAdminFundTab(tab) {
       activeAdminFundTab = tab;
-      const btnClb = document.getElementById("adm-fund-tab-clb");
-      const btnOther = document.getElementById("adm-fund-tab-other");
-      if (btnClb && btnOther) {
-        if (tab === "CLB") {
-          btnClb.className = "px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition";
-          btnOther.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
-        } else {
-          btnClb.className = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
-          btnOther.className = "px-3 py-1 rounded-lg bg-indigo-600 text-white shadow-2xs transition";
-        }
-      }
+      const inactiveCls = "px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      const map = {
+        CLB: { id: "adm-fund-tab-clb", activeCls: "px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition" },
+        OTHER: { id: "adm-fund-tab-other", activeCls: "px-3 py-1 rounded-lg bg-indigo-600 text-white shadow-2xs transition" },
+        NO_FUND: { id: "adm-fund-tab-nofund", activeCls: "px-3 py-1 rounded-lg bg-slate-700 text-white shadow-2xs transition" }
+      };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k].id);
+        if (el) el.className = (k === tab) ? map[k].activeCls : inactiveCls;
+      });
       renderAdminTheoDoiTable();
     }
 
     function renderAdminTheoDoiTable() {
-      const cntClb = danhSachHoatDongKinhPhi.filter(isNguonCLB_).length;
-      const cntOther = danhSachHoatDongKinhPhi.length - cntClb;
+      const cntClb = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) === "CLB").length;
+      const cntOther = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) === "OTHER").length;
+      const cntNoFund = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) === "NO_FUND").length;
       const elCntClb = document.getElementById("cnt-fund-clb");
       const elCntOther = document.getElementById("cnt-fund-other");
+      const elCntNoFund = document.getElementById("cnt-fund-nofund");
       if (elCntClb) elCntClb.innerText = cntClb;
       if (elCntOther) elCntOther.innerText = cntOther;
+      if (elCntNoFund) elCntNoFund.innerText = cntNoFund;
 
       const kw = (document.getElementById("flt-search-all").value || "").toLowerCase().trim();
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
 
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
-        const isCLB = isNguonCLB_(item);
-        if (activeAdminFundTab === "CLB" && !isCLB) return false;
-        if (activeAdminFundTab === "OTHER" && isCLB) return false;
+        const bucket = getAdminFundBucket_(item);
+        if (activeAdminFundTab !== bucket) return false;
         if (dvFilter !== "ALL" && String(item.tenDonVi || "Đơn vị").trim() !== dvFilter) return false;
         const chuaNop = (hasNguonBGH_(item) && !item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0);
         if (stFilter === "CHUA_NOP" && !chuaNop) return false;
@@ -3284,8 +3329,11 @@
         const chenhLech = dtToTrinh - ttThucTe;
         sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
 
+        const isPhatSinh = Boolean(item.isHoatDongThayThe || item.khongCoKinhPhiDauNam);
         const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0);
-        const rowBg = item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50");
+        const rowBg = isPhatSinh
+          ? "bg-violet-50/90 hover:bg-violet-100/70"
+          : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50"));
 
         const st1 = Boolean(item.chkKeHoach || item.bghPheDuyet);
         const st2 = Boolean(item.chkToTrinh || item.duToanDaDuyet);
@@ -3311,8 +3359,9 @@
             <td class="px-2.5 py-2.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10.5px] font-extrabold text-sky-700 uppercase tracking-tight">${uName}</span>
+                ${isPhatSinh ? `<span class="px-1.5 py-0.5 rounded bg-violet-200 text-violet-900 text-[9.5px] font-extrabold">Phát sinh thêm</span>` : ""}
                 ${item.loaiNguonBGH === "BGH_NGUON_KHAC" ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">Nguồn BGH khác</span>` : ""}
-                ${item.loaiNguonBGH === "KHONG_TINH_BGH" ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-extrabold">Ngoài BGH</span>` : ""}
+                ${item.loaiNguonBGH === "KHONG_TINH_BGH" ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-extrabold">Không xin KP</span>` : ""}
               </div>
               <div class="font-bold text-slate-800 text-xs leading-snug mt-0.5">${item.tenHoatDong}</div>
               ${driveLinkHtml}
