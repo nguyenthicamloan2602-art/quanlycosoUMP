@@ -1500,39 +1500,7 @@
       let loaiNguonBGH = payloadObj.loaiNguonBGH || hoSo.loaiNguonBGH || "BGH_CLB_DOAN_HOI";
       let tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
 
-      const isAdminRecord = isAdminMode && (
-        String(payloadObj.role || "").toUpperCase() === "ADMIN" ||
-        String(unitToSave || "").toLowerCase().includes("văn phòng") ||
-        String(unitToSave || "").toLowerCase().includes("đoàn - hội") ||
-        !payloadObj.username
-      );
 
-      if (isAdminRecord && !showToast && !payloadObj.loaiNguonBGH && (payloadObj.duToanItems || payloadObj.duToanToTrinh || payloadObj.thanhToanThucTe)) {
-        if (Swal.isVisible()) Swal.close();
-        const askBucket = await Swal.fire({
-          icon: "question",
-          title: "Phân loại nguồn kinh phí BGH phê duyệt",
-          text: "Hồ sơ của Văn phòng / Admin thuộc nhóm nguồn nào khi ghi vào Sheet?",
-          input: "radio",
-          inputOptions: {
-            "BGH_CLB_DOAN_HOI": "Nguồn BGH duyệt cho CLB / Đoàn - Hội (tính gộp vào cột CLB)",
-            "BGH_NGUON_KHAC": "Nguồn BGH duyệt khác / Chuyên đề riêng (tách riêng, không gộp CLB)",
-            "KHONG_TINH_BGH": "Không tính vào nguồn BGH phê duyệt"
-          },
-          inputValue: loaiNguonBGH,
-          showCancelButton: true,
-          confirmButtonText: "Xác nhận",
-          cancelButtonText: "Hủy",
-          confirmButtonColor: "#0284c7"
-        });
-        if (!askBucket.isConfirmed) {
-          throw new Error("Đã hủy lưu do chưa chọn phân loại nguồn BGH.");
-        }
-        loaiNguonBGH = askBucket.value || "BGH_CLB_DOAN_HOI";
-        tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
-        hoSo.loaiNguonBGH = loaiNguonBGH;
-        hoSo.tinhVaoNguonCLB = tinhVaoNguonCLB;
-      }
 
       const body = {
         namTaiChinh: workingYear,
