@@ -1029,21 +1029,25 @@
           }
         }
         const rawList = (data && data.success && Array.isArray(data.list)) ? data.list : [];
-        const isLienQuanBGH_ = (item) => {
-          if (!item) return false;
-          if (item.loaiNguonBGH === "KHONG_TINH_BGH") return false;
+        const duDieuKienQuyetToan_ = (item) => {
+          if (!item || !String(item.tenHoatDong || item.tenChuongTrinh || "").trim()) return false;
+          // 1. Đã có BGH duyệt kế hoạch / dự toán hoặc đã có hóa đơn quyết toán -> luôn hiển thị
+          if (item.bghPheDuyet || item.duToanDaDuyet || item.chkKeHoach || item.chkToTrinh) return true;
+          if ((Array.isArray(item.danhSachHoaDon) && item.danhSachHoaDon.length > 0) || Number(item.thanhToanThucTe || 0) > 0) return true;
+          // 2. Có chọn nguồn kinh phí BGH / Đoàn - Hội / CLB / Trường / Tập huấn -> luôn hiển thị (kể cả chưa có dự toán đầu năm)
           if (item.loaiNguonBGH === "BGH_CLB_DOAN_HOI" || item.loaiNguonBGH === "BGH_NGUON_KHAC") return true;
           const arr = Array.isArray(item.nguonKinhPhi) ? item.nguonKinhPhi : [];
-          if (arr.length > 0) {
-            return arr.some(n => {
-              if (!n || !n.selected) return false;
-              const s = String(n.loai || "").toLowerCase();
-              return s.includes("ban giám hiệu") || s.includes("đoàn - hội") || s.includes("tập huấn");
-            });
-          }
-          return Number(item.duToanToTrinh || 0) > 0 || Number(item.duToanDauNam || 0) > 0;
+          if (arr.some(n => {
+            if (!n || !n.selected) return false;
+            const s = String(n.loai || "").toLowerCase();
+            return s.includes("ban giám hiệu") || s.includes("đoàn - hội") || s.includes("tập huấn") || s.includes("clb") || s.includes("câu lạc bộ") || s.includes("trường");
+          })) return true;
+          // 3. Có dự toán tờ trình hoặc dự toán đầu năm > 0
+          if (Number(item.duToanToTrinh || 0) > 0 || Number(item.duToanDauNam || 0) > 0) return true;
+          // Chỉ ẩn nếu bị gắn cờ KHONG_TINH_BGH và hoàn toàn không có BGH duyệt
+          return item.loaiNguonBGH !== "KHONG_TINH_BGH";
         };
-        allActivitiesList = rawList.filter(isLienQuanBGH_);
+        allActivitiesList = rawList.filter(duDieuKienQuyetToan_);
 
         if (isAdminMode) {
           sel.innerHTML = `<option value="">-- Tạo mới / Nhập tự do (Dành cho QTV) --</option>` +
