@@ -701,6 +701,19 @@
       return Math.round(Number(num) || 0).toLocaleString("vi-VN");
     }
 
+    function formatUnitPriceDisplay(num) {
+      const n = Number(num) || 0;
+      if (Number.isInteger(n)) return n.toLocaleString("vi-VN");
+      return n.toLocaleString("vi-VN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function parseDecimalVN(val) {
+      if (typeof val === "number") return val;
+      const s = String(val || "").trim().replace(/\./g, "").replace(",", ".");
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
     function parseMoneyVN(val) {
       if (typeof val === "number") return Math.round(val);
       return Number(String(val || "").replace(/[^\d-]/g, "")) || 0;
@@ -1441,18 +1454,18 @@
         const tSuatStr = getTagText(node, ["TSuat", "ThueSuat"]);
         if (tSuatStr && tSuatStr.includes("%")) thueSuat = parseFloat(tSuatStr.replace("%", "")) || 0;
         let thanhTien = thTienCoThue > 0 ? thTienCoThue : (thueSuat > 0 && thTienChuaThue > 0 ? Math.round(thTienChuaThue * (1 + thueSuat / 100)) : (thTienChuaThue || Math.round(soLuong * donGia)));
-        const donGiaSauThue = soLuong > 0 ? Math.round(thanhTien / soLuong) : donGia;
+        const donGiaSauThue = soLuong > 0 ? Math.round((thanhTien / soLuong) * 100) / 100 : donGia;
         if (tenHang) items.push({ tenHang, dvt, soLuong, donGia: donGiaSauThue, thanhTien });
       }
       const tongTienXML = chuanHoaSoTienVN(getTagText(tToanNode, ["TgTTTBSo", "TongTienThanhToan", "TotalAmountWithVAT"]));
       const tongItems = items.reduce((s, x) => s + x.thanhTien, 0);
-      if (tongTienXML > 0 && tongItems > 0 && Math.abs(tongTienXML - tongItems) > 5 && items.length > 0) {
+      if (tongTienXML > 0 && tongItems > 0 && Math.abs(tongTienXML - tongItems) > 0 && items.length > 0) {
         const ratio = tongTienXML / tongItems;
         let acc = 0;
         items.forEach((it, idx) => {
           if (idx === items.length - 1) it.thanhTien = tongTienXML - acc;
           else { it.thanhTien = Math.round(it.thanhTien * ratio); acc += it.thanhTien; }
-          it.donGia = it.soLuong > 0 ? Math.round(it.thanhTien / it.soLuong) : it.thanhTien;
+          it.donGia = it.soLuong > 0 ? Math.round((it.thanhTien / it.soLuong) * 100) / 100 : it.thanhTien;
         });
       }
       return { donViBan, mst, diaChi, soHD, ngayHD, stk, nganHang, items, tongTien: tongTienXML || tongItems };
@@ -1614,30 +1627,49 @@
       await renderPdfPageWithScale();
     }
 
+    function capNhatTongTienReview() {
+      const total = currentReviewItems.reduce((s, x) => s + (Number(x.thanhTien) || 0), 0);
+      document.getElementById("rv_tong_tien").value = formatMoneyDisplay(total);
+    }
+
     function capNhatDongReview(idx) {
       const it = currentReviewItems[idx];
       if (!it) return;
       const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
       it.thanhTien = tt;
-      const cell = document.getElementById(`rv-item-tt-${idx}`);
-      if (cell) cell.innerText = formatMoneyDisplay(tt);
-      const total = currentReviewItems.reduce((s, x) => s + (Number(x.thanhTien) || 0), 0);
-      document.getElementById("rv_tong_tien").value = formatMoneyDisplay(total);
+      const inpTt = document.getElementById(`rv-item-tt-${idx}`);
+      if (inpTt) inpTt.value = formatMoneyDisplay(tt);
+      capNhatTongTienReview();
+    }
+
+    function capNhatThanhTienReview(idx, rawVal) {
+      const it = currentReviewItems[idx];
+      if (!it) return;
+      const tt = parseMoneyVN(rawVal);
+      it.thanhTien = tt;
+      const sl = Number(it.soLuong) || 0;
+      if (sl > 0) {
+        it.donGia = Math.round((tt / sl) * 100) / 100;
+        const inpDg = document.getElementById(`rv-item-dg-${idx}`);
+        if (inpDg) inpDg.value = formatUnitPriceDisplay(it.donGia);
+      }
+      capNhatTongTienReview();
     }
 
     function renderReviewItemsTable() {
       const tbody = document.getElementById("rv_tbody_items");
       tbody.innerHTML = currentReviewItems.map((it, idx) => {
-        const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
+        const hasExistingTt = it.thanhTien !== undefined && it.thanhTien !== null && Number(it.thanhTien) > 0;
+        const tt = hasExistingTt ? Math.round(Number(it.thanhTien)) : Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
         it.thanhTien = tt;
         return `
           <tr>
             <td class="p-1.5"><input type="text" value="${(it.tenHang || "").replace(/"/g, "&quot;")}" oninput="currentReviewItems[${idx}].tenHang = this.value" class="w-full p-1 border rounded auto-fill-field font-medium"></td>
             <td class="p-1.5"><input type="text" value="${(it.dvt || "").replace(/"/g, "&quot;")}" oninput="currentReviewItems[${idx}].dvt = this.value" class="w-12 p-1 border rounded auto-fill-field text-center"></td>
             <td class="p-1.5"><input type="number" step="any" value="${it.soLuong || 1}" oninput="currentReviewItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongReview(${idx});" class="w-12 p-1 border rounded auto-fill-field text-right font-bold"></td>
-            <td class="p-1.5"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" oninput="formatInputMoneyLive(this); currentReviewItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongReview(${idx});" class="w-24 p-1 border rounded auto-fill-field money-input font-bold"></td>
-            <td id="rv-item-tt-${idx}" class="p-1.5 text-right font-bold text-slate-700">${formatMoneyDisplay(tt)}</td>
-            <td class="p-1.5 text-center"><button onclick="currentReviewItems.splice(${idx},1); renderReviewItemsTable();" class="text-rose-500 font-bold">&times;</button></td>
+            <td class="p-1.5"><input id="rv-item-dg-${idx}" type="text" value="${formatUnitPriceDisplay(it.donGia)}" oninput="currentReviewItems[${idx}].donGia = parseDecimalVN(this.value); capNhatDongReview(${idx});" class="w-24 p-1 border rounded auto-fill-field money-input font-bold"></td>
+            <td class="p-1.5"><input id="rv-item-tt-${idx}" type="text" inputmode="numeric" value="${formatMoneyDisplay(tt)}" oninput="formatInputMoneyLive(this); capNhatThanhTienReview(${idx}, this.value);" class="w-24 p-1 border rounded auto-fill-field money-input font-bold text-slate-800"></td>
+            <td class="p-1.5 text-center"><button onclick="currentReviewItems.splice(${idx},1); renderReviewItemsTable(); capNhatTongTienReview();" class="text-rose-500 font-bold">&times;</button></td>
           </tr>
         `;
       }).join("");
@@ -2532,7 +2564,7 @@
       document.getElementById("bb_nguoi_nhan").value = hd.nguoiNhan || "Nguyễn Văn Thiên";
       document.getElementById("bb_chuc_vu_nhan").value = hd.chucVuNhan || "Ủy viên Ban Thường trực Hội Sinh viên Trường";
       document.getElementById("tbody-bien-ban").innerHTML = (hd.items || []).map((it, idx) => `
-        <tr><td class="p-3 text-center text-slate-400">${idx + 1}</td><td class="p-3 font-medium">${it.tenHang}</td><td class="p-3 text-center">${it.dvt}</td><td class="p-3 text-center font-bold">${it.soLuong}</td><td class="p-3 text-right">${Number(it.donGia).toLocaleString("vi-VN")} đ</td><td class="p-3 text-right font-bold text-sky-700">${Number(it.thanhTien).toLocaleString("vi-VN")} đ</td></tr>
+        <tr><td class="p-3 text-center text-slate-400">${idx + 1}</td><td class="p-3 font-medium">${it.tenHang}</td><td class="p-3 text-center">${it.dvt}</td><td class="p-3 text-center font-bold">${it.soLuong}</td><td class="p-3 text-right">${formatUnitPriceDisplay(it.donGia)} đ</td><td class="p-3 text-right font-bold text-sky-700">${Number(it.thanhTien).toLocaleString("vi-VN")} đ</td></tr>
       `).join("");
       document.getElementById("bb-tong-tien").innerText = `${Number(hd.tongTien).toLocaleString("vi-VN")} đ`;
       const bbDocUrl = (hoSo.savedDocs && hoSo.savedDocs.BIEN_BAN && hoSo.savedDocs.BIEN_BAN[hd.id]) || "";
@@ -3296,7 +3328,7 @@
               nuoc_sx: "Việt Nam",
               dvt: it.dvt,
               so_luong: it.soLuong,
-              don_gia: Number(it.donGia).toLocaleString("vi-VN"),
+              don_gia: formatUnitPriceDisplay(it.donGia),
               thanh_tien: Number(it.thanhTien).toLocaleString("vi-VN")
             }))
           }
@@ -3374,7 +3406,7 @@
             noi_dung: it.noiDung,
             dvt: it.dvt,
             so_luong: it.soLuong,
-            don_gia: Number(it.donGia).toLocaleString("vi-VN"),
+            don_gia: formatUnitPriceDisplay(it.donGia),
             tt_du_toan: ttDT.toLocaleString("vi-VN"),
             tt_thuc_te: ttTT.toLocaleString("vi-VN"),
             chenh_lech: (cl >= 0 ? "+" : "") + cl.toLocaleString("vi-VN")
