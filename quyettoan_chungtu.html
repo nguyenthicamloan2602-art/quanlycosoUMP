@@ -692,6 +692,24 @@
     let currentReviewMeta = { fileType: "xml", rawFile: null, previewHtml: "", driveFileId: "", driveFileUrl: "", driveFileName: "" };
     const invoiceFileCache = {};
 
+
+    function chuanHoaKhopTongTienHoaDon_(hd) {
+      if (!hd || !Array.isArray(hd.items) || !hd.items.length) return;
+      const tongHD = Math.round(Number(hd.tongTien) || 0);
+      if (tongHD <= 0) return;
+      const sumItems = hd.items.reduce((s, it) => s + Math.round(Number(it.thanhTien) || 0), 0);
+      const diff = tongHD - sumItems;
+      // Nếu lệch nhỏ do làm tròn (<= 500đ) hoặc chỉ có 1 dòng hàng -> tự khớp đúng về tongTien hóa đơn
+      if (diff !== 0 && (hd.items.length === 1 || Math.abs(diff) <= 500)) {
+        const last = hd.items[hd.items.length - 1];
+        last.thanhTien = Math.round(Number(last.thanhTien) || 0) + diff;
+        const sl = Number(last.soLuong) || 0;
+        if (sl > 0) {
+          last.donGia = Math.round((last.thanhTien / sl) * 100) / 100;
+        }
+      }
+    }
+
     function taoHoSoRong_(ten) {
       return {
         maHD: null,
@@ -1073,7 +1091,7 @@
         ...found,
         tenChuongTrinh: found.tenHoatDong,
         duToanItems: Array.isArray(found.duToanItems) ? found.duToanItems : [],
-        danhSachHoaDon: Array.isArray(found.danhSachHoaDon) ? found.danhSachHoaDon : [],
+        danhSachHoaDon: (Array.isArray(found.danhSachHoaDon) ? found.danhSachHoaDon : []).map(h => { chuanHoaKhopTongTienHoaDon_(h); return h; }),
         danhSachGDN: (Array.isArray(found.danhSachGDN) && found.danhSachGDN.length) ? found.danhSachGDN : base.danhSachGDN,
         danhSachBangKe: (Array.isArray(found.danhSachBangKe) && found.danhSachBangKe.length) ? found.danhSachBangKe : base.danhSachBangKe,
         quyetToan: { minhChungCK: [], hinhAnhChuongTrinh: [], hoaDonVatPham: [], ...(found.quyetToan || {}) },
@@ -1776,6 +1794,7 @@
     }
 
     function dongModalReviewHD() {
+      (hoSo.danhSachHoaDon || []).forEach(chuanHoaKhopTongTienHoaDon_);
       document.getElementById("modal-review-hd").classList.add("hidden");
       pendingReviewQueue = [];
       editingHoaDonId = null;
