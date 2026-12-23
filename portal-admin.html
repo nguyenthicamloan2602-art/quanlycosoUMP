@@ -1647,7 +1647,7 @@
         showConfirmButton: false,
         showCloseButton: true,
         focusConfirm: false,
-                didOpen: () => {
+        didOpen: () => {
           if (document.activeElement) document.activeElement.blur();
           const popup = Swal.getPopup();
           if (popup) {
@@ -1658,7 +1658,6 @@
             }, true);
           }
         }
-
       });
     }
 

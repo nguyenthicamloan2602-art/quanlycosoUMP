@@ -1493,7 +1493,10 @@
 
     async function guiLenServerHoatDong_(payloadObj, showToast = true) {
       const u = currentSessionUser || {};
-      const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
+      if (!isAdminMode && !(payloadObj.tenDonVi || hoSo.tenDonVi || u.tenDonVi || u.hoTen)) {
+        throw new Error("Phiên đăng nhập đơn vị đã hết hạn. Vui lòng quay lại cổng chính và đăng nhập lại trước khi lưu.");
+      }
+      const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : "";
       const unitToSave = payloadObj.tenDonVi || hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit;
       const userToSave = payloadObj.username || hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : "");
 
@@ -3223,8 +3226,11 @@
 
       const selHd = document.getElementById("adm-select-hd-dutoan");
       const prevHd = selHd.value;
-      selHd.innerHTML = danhSachHoatDongKinhPhi.map(x => `<option value="${x.maHD}">[${x.tenDonVi || "Đơn vị"}] ${x.tenHoatDong}</option>`).join("");
-      if (danhSachHoatDongKinhPhi.some(x => x.maHD === prevHd)) selHd.value = prevHd;
+      const bghActivities = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) !== "NO_FUND");
+      selHd.innerHTML = bghActivities.length
+        ? bghActivities.map(x => `<option value="${x.maHD}">[${x.tenDonVi || "Đơn vị"}] ${x.tenHoatDong}</option>`).join("")
+        : `<option value="">-- Chưa có hoạt động nào xin kinh phí BGH --</option>`;
+      if (bghActivities.some(x => x.maHD === prevHd)) selHd.value = prevHd;
 
       renderAdminTheoDoiTable();
     }
@@ -3707,7 +3713,7 @@
       const detailBox = document.getElementById("adm-unit-detail-panel");
 
       const grouped = {};
-      danhSachHoatDongKinhPhi.forEach(item => {
+      danhSachHoatDongKinhPhi.filter(item => getAdminFundBucket_(item) !== "NO_FUND").forEach(item => {
         const u = String(item.tenDonVi || "Đơn vị").trim();
         if (!grouped[u]) grouped[u] = [];
         grouped[u].push(item);

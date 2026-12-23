@@ -259,6 +259,10 @@
                 class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
                 <i class="fa-solid fa-file-excel"></i> Mở Google Sheet nhập danh sách
               </a>
+              <button type="button" onclick="copyLinkFormDanhSachChi()"
+                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
+                <i class="fa-solid fa-link"></i> Copy link Form cho sinh viên
+              </button>
               <button type="button" onclick="kiemTraStkDanhSachChi()"
                 class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-2xs transition">
                 <i class="fa-solid fa-magnifying-glass-check"></i> Kiểm tra STK trong Sheet
@@ -309,7 +313,10 @@
           <button onclick="moXemTruoc('BIEN_BAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
             <i class="fa-solid fa-eye"></i> Xem trước
           </button>
-          <button onclick="taiFileWord('BIEN_BAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
+          <a id="btn-open-doc-bb" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold rounded-xl transition items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i> Mở Docs
+          </a>
+          <button id="btn-save-doc-bb" onclick="taiFileWord('BIEN_BAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
             <i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive
           </button>
         </div>
@@ -426,7 +433,10 @@
           <button onclick="moXemTruoc('QUYET_TOAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
             <i class="fa-solid fa-eye"></i> Xem trước
           </button>
-          <button onclick="taiFileWord('QUYET_TOAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
+          <a id="btn-open-doc-qt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold rounded-xl transition items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i> Mở Docs
+          </a>
+          <button id="btn-save-doc-qt" onclick="taiFileWord('QUYET_TOAN')" class="px-3.5 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
             <i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive
           </button>
         </div>
@@ -517,7 +527,10 @@
         <!-- Cột phải: Dữ liệu -->
         <div class="bg-white flex flex-col h-full overflow-hidden">
           <div class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
-            <div><label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label><input type="text" id="rv_don_vi_ban" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label><input type="text" id="rv_don_vi_ban" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">Mã số thuế (MST)</label><input type="text" id="rv_mst" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
+            </div>
             <div><label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label><input type="text" id="rv_dia_chi" class="w-full p-2 rounded-lg border auto-fill-field"></div>
             <div class="grid grid-cols-2 gap-3">
               <div><label class="block font-bold text-slate-700 mb-1">Số hóa đơn *</label><input type="text" id="rv_so_hd" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
@@ -676,7 +689,8 @@
         }],
         quyetToan: { minhChungCK: [], hinhAnhChuongTrinh: [] },
         linkHinhAnh: "",
-        danhSachChiSheet: null
+        danhSachChiSheet: null,
+        savedDocs: { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" }
       };
     }
 
@@ -747,7 +761,58 @@
       return String(cv || "").trim();
     }
 
-    function quayLaiTrangTruoc() {
+    let isDirtyQT = false;
+    let lastSelectedMaHD = "";
+
+    function markDirtyQT_() {
+      isDirtyQT = true;
+    }
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isDirtyQT) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.closest("main") && e.target.id !== "select-activity-from-sheet") {
+        isDirtyQT = true;
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.closest("main") && e.target.id !== "select-activity-from-sheet" && e.target.id !== "select-hd-bien-ban") {
+        isDirtyQT = true;
+      }
+    });
+
+    async function xacNhanTruocKhiRoiTrang_() {
+      if (!isDirtyQT) return true;
+      const ans = await Swal.fire({
+        icon: "warning",
+        title: "Bạn có thay đổi chưa lưu nháp!",
+        text: "Bạn muốn lưu nháp hồ sơ quyết toán hiện tại trước khi rời đi không?",
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: '<i class="fa-solid fa-floppy-disk mr-1"></i> Lưu nháp &amp; Tiếp tục',
+        denyButtonText: "Thoát không lưu",
+        cancelButtonText: "Ở lại",
+        confirmButtonColor: "#0284c7",
+        denyButtonColor: "#dc2626"
+      });
+      if (ans.isConfirmed) {
+        const rec = await luuHoSoQuyetToanLenServer(false, false);
+        return Boolean(rec);
+      }
+      if (ans.isDenied) {
+        isDirtyQT = false;
+        return true;
+      }
+      return false;
+    }
+
+    async function quayLaiTrangTruoc() {
       // Nếu đang mở modal xem trước / đối soát / QR -> đóng modal trước, không thoát trang
       const modals = ["modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
       for (const id of modals) {
@@ -757,6 +822,9 @@
           return;
         }
       }
+
+      const okLeave = await xacNhanTruocKhiRoiTrang_();
+      if (!okLeave) return;
 
       const params = new URLSearchParams(window.location.search);
       const from = (params.get("from") || "").toLowerCase();
@@ -798,8 +866,15 @@
     });
 
     async function doiNamTaiChinh(y) {
+      const ok = await xacNhanTruocKhiRoiTrang_();
+      if (!ok) {
+        const selYear = document.getElementById("select-year-qt");
+        if (selYear) selYear.value = String(workingYear);
+        return;
+      }
       workingYear = Number(y) || new Date().getFullYear();
       await taiDanhSachHoatDongTuSheet(null);
+      isDirtyQT = false;
       renderAll();
     }
 
@@ -844,7 +919,7 @@
 
           if (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD)) {
             sel.value = autoSelectMaHD;
-            await chonHoatDongTuDanhSach(autoSelectMaHD);
+            await chonHoatDongTuDanhSach(autoSelectMaHD, true);
           }
         } else {
           if (!allActivitiesList.length) {
@@ -862,7 +937,7 @@
             ? autoSelectMaHD
             : allActivitiesList[0].maHD;
           sel.value = targetMaHD;
-          await chonHoatDongTuDanhSach(targetMaHD);
+          await chonHoatDongTuDanhSach(targetMaHD, true);
         }
       } catch (e) {
         sel.innerHTML = isAdminMode
@@ -871,7 +946,17 @@
       }
     }
 
-    async function chonHoatDongTuDanhSach(maHD) {
+    async function chonHoatDongTuDanhSach(maHD, skipDirtyCheck = false) {
+      if (!skipDirtyCheck && isDirtyQT && maHD !== lastSelectedMaHD) {
+        const ok = await xacNhanTruocKhiRoiTrang_();
+        if (!ok) {
+          const sel = document.getElementById("select-activity-from-sheet");
+          if (sel) sel.value = lastSelectedMaHD;
+          return;
+        }
+      }
+      lastSelectedMaHD = maHD || "";
+      isDirtyQT = false;
       if (!maHD) {
         hoSo = taoHoSoRong_(document.getElementById("inp_ten_chuong_trinh").value.trim());
         document.getElementById("btn-open-drive-folder").classList.add("hidden");
@@ -891,7 +976,8 @@
         danhSachHoaDon: Array.isArray(found.danhSachHoaDon) ? found.danhSachHoaDon : [],
         danhSachGDN: (Array.isArray(found.danhSachGDN) && found.danhSachGDN.length) ? found.danhSachGDN : base.danhSachGDN,
         danhSachBangKe: (Array.isArray(found.danhSachBangKe) && found.danhSachBangKe.length) ? found.danhSachBangKe : base.danhSachBangKe,
-        quyetToan: { minhChungCK: [], hinhAnhChuongTrinh: [], hoaDonVatPham: [], ...(found.quyetToan || {}) }
+        quyetToan: { minhChungCK: [], hinhAnhChuongTrinh: [], hoaDonVatPham: [], ...(found.quyetToan || {}) },
+        savedDocs: { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "", ...(found.savedDocs || {}) }
       };
 
       document.getElementById("inp_link_hinh_anh").value = hoSo.linkHinhAnh || "";
@@ -1020,7 +1106,11 @@
       }
 
       const u = currentSessionUser || {};
-      const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI;
+      if (!isAdminMode && !(hoSo.tenDonVi || u.tenDonVi || u.hoTen)) {
+        if (!isSilent) Swal.fire("Hết phiên đăng nhập", "Phiên đăng nhập đơn vị đã hết hạn. Vui lòng quay lại cổng chính và đăng nhập lại.", "warning");
+        return null;
+      }
+      const defaultUnit = isAdminMode ? "Văn phòng Đoàn - Hội" : "";
       const maHD = hoSo.maHD || ("HDKP_" + Date.now());
       hoSo.maHD = maHD;
 
@@ -1047,6 +1137,7 @@
           thanhToanThucTe: tongTT,
           linkHinhAnh: document.getElementById("inp_link_hinh_anh").value.trim(),
           danhSachChiSheet: hoSo.danhSachChiSheet || null,
+          savedDocs: hoSo.savedDocs || { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" },
           ...(isSubmitFinal ? { chkThanhToan: true, trangThaiBuoc: "DA_QUYET_TOAN" } : {})
         };
 
@@ -1084,6 +1175,7 @@
           }
         }
 
+        isDirtyQT = false;
         if (!isSilent) {
           Swal.fire({
             icon: "success",
@@ -1251,6 +1343,7 @@
       const tongTien = chuanHoaSoTienVN(inv.tongTien) || parsedItems.reduce((s, x) => s + x.thanhTien, 0);
       return {
         donViBan: String(inv.donViBan || "").trim(),
+        mst: String(inv.mst || inv.maSoThue || "").trim(),
         diaChi: String(inv.diaChi || "").trim(),
         soHD: String(inv.soHD || inv.soHoaDon || "").trim(),
         ngayHD: inv.ngayHD || inv.ngayHoaDon || getNgayLapISO(),
@@ -1275,6 +1368,7 @@
       const tTChungNode = xmlDoc.getElementsByTagName("TTChung")[0] || xmlDoc;
       const tToanNode = xmlDoc.getElementsByTagName("TToan")[0] || xmlDoc;
       const donViBan = getTagText(nBanNode, ["Ten", "TenDVBan", "SellerLegalName"]);
+      const mst = getTagText(nBanNode, ["MST", "MaSoThue", "SellerTaxCode"]);
       const diaChi = getTagText(nBanNode, ["DChi", "DiaChi", "SellerAddressLine"]);
       const stk = getTagText(nBanNode, ["STKNHang", "TKhoan", "SellerBankAccount"]);
       const nganHang = getTagText(nBanNode, ["TNHang", "NganHang", "SellerBankName"]);
@@ -1308,7 +1402,7 @@
           it.donGia = it.soLuong > 0 ? Math.round(it.thanhTien / it.soLuong) : it.thanhTien;
         });
       }
-      return { donViBan, diaChi, soHD, ngayHD, stk, nganHang, items, tongTien: tongTienXML || tongItems };
+      return { donViBan, mst, diaChi, soHD, ngayHD, stk, nganHang, items, tongTien: tongTienXML || tongItems };
     }
 
     function taoHtmlXemTruocXML(hd) {
@@ -1410,6 +1504,7 @@
 
     async function hienThiModalReviewVoiDuLieu(data, fileType, rawFile, previewHtml) {
       document.getElementById("rv_don_vi_ban").value = data.donViBan || "";
+      if (document.getElementById("rv_mst")) document.getElementById("rv_mst").value = data.mst || "";
       document.getElementById("rv_dia_chi").value = data.diaChi || "TP. Hồ Chí Minh";
       document.getElementById("rv_so_hd").value = data.soHD || "";
       document.getElementById("rv_ngay_hd").value = (data.ngayHD || getNgayLapISO()).split("T")[0];
@@ -1519,6 +1614,7 @@
           hoSo.danhSachHoaDon[idx] = {
             ...hoSo.danhSachHoaDon[idx],
             donViBan,
+            mst: (document.getElementById("rv_mst")?.value || "").trim(),
             diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
             soHD,
             ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
@@ -1534,6 +1630,7 @@
         hoSo.danhSachHoaDon.push({
           id: newId,
           donViBan,
+          mst: (document.getElementById("rv_mst")?.value || "").trim(),
           diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
           soHD,
           ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
@@ -2034,6 +2131,35 @@
       }
     }
 
+
+    async function copyLinkFormDanhSachChi() {
+      if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
+        return Swal.fire("Chưa có danh sách", "Vui lòng tick chọn 'Có danh sách chi tiền' trước.", "warning");
+      }
+      const baseUrl = window.location.href.split("?")[0].replace(/[^/]+$/, "nhap_danh_sach_chi.html");
+      const qs = new URLSearchParams({
+        sheetId: hoSo.danhSachChiSheet.sheetId,
+        maHD: hoSo.maHD || "",
+        year: String(workingYear)
+      });
+      const fullLink = `${baseUrl}?${qs.toString()}`;
+      try {
+        await navigator.clipboard.writeText(fullLink);
+        Swal.fire({
+          icon: "success",
+          title: "Đã copy link Form cho sinh viên!",
+          html: `<div class="text-xs text-slate-600 break-all bg-slate-50 p-2.5 rounded-xl border border-slate-200 mt-2">${fullLink}</div>`,
+          confirmButtonColor: "#4f46e5"
+        });
+      } catch (e) {
+        Swal.fire({
+          title: "Link Form nhập Danh sách chi tiền",
+          html: `<input type="text" readonly value="${fullLink}" onclick="this.select()" class="w-full p-2 border rounded text-xs font-mono">`,
+          confirmButtonText: "Đóng"
+        });
+      }
+    }
+
     async function kiemTraStkDanhSachChi() {
       if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
         return Swal.fire("Chưa có file Sheet", "Vui lòng tick chọn 'Có danh sách chi tiền' để tạo file trước.", "warning");
@@ -2222,6 +2348,13 @@
         Swal.close();
         if (!json.success || !json.docUrl) throw new Error(json.message || "Không thể xuất Google Docs.");
 
+        if (gdnObj && gdnObj.id) {
+          if (!hoSo.savedDocs) hoSo.savedDocs = { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" };
+          hoSo.savedDocs.GDN[gdnObj.id] = json.docUrl;
+          renderDanhSachGDN();
+          luuHoSoQuyetToanLenServer(false, true);
+        }
+
         Swal.fire({
           icon: "success",
           title: "Đã tạo Giấy đề nghị CK (DS chi)!",
@@ -2333,6 +2466,18 @@
         <tr><td class="p-3 text-center text-slate-400">${idx + 1}</td><td class="p-3 font-medium">${it.tenHang}</td><td class="p-3 text-center">${it.dvt}</td><td class="p-3 text-center font-bold">${it.soLuong}</td><td class="p-3 text-right">${Number(it.donGia).toLocaleString("vi-VN")} đ</td><td class="p-3 text-right font-bold text-sky-700">${Number(it.thanhTien).toLocaleString("vi-VN")} đ</td></tr>
       `).join("");
       document.getElementById("bb-tong-tien").innerText = `${Number(hd.tongTien).toLocaleString("vi-VN")} đ`;
+      const bbDocUrl = (hoSo.savedDocs && hoSo.savedDocs.BIEN_BAN && hoSo.savedDocs.BIEN_BAN[hd.id]) || "";
+      const openBbBtn = document.getElementById("btn-open-doc-bb");
+      const saveBbBtn = document.getElementById("btn-save-doc-bb");
+      if (openBbBtn) {
+        if (bbDocUrl) { openBbBtn.href = bbDocUrl; openBbBtn.classList.remove("hidden"); openBbBtn.classList.add("inline-flex"); }
+        else { openBbBtn.classList.add("hidden"); openBbBtn.classList.remove("inline-flex"); }
+      }
+      if (saveBbBtn) {
+        saveBbBtn.innerHTML = bbDocUrl
+          ? `<i class="fa-brands fa-google-drive"></i> Cập nhật Docs`
+          : `<i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive`;
+      }
     }
 
     function capNhatThongTinBienBanHienTai() {
@@ -2402,7 +2547,8 @@
               </div>
               <div class="flex gap-1.5">
                 <button onclick="moXemTruoc('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem GĐN</button>
-                <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> Lưu Docs</button>
+                ${(hoSo.savedDocs && hoSo.savedDocs.GDN && hoSo.savedDocs.GDN[gdn.id]) ? `<a href="${hoSo.savedDocs.GDN[gdn.id]}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-solid fa-up-right-from-square"></i> Mở Docs</a>` : ""}
+                <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> ${(hoSo.savedDocs && hoSo.savedDocs.GDN && hoSo.savedDocs.GDN[gdn.id]) ? "Cập nhật Docs" : "Lưu Docs"}</button>
                 <button onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
@@ -2539,7 +2685,8 @@
               </div>
               <div class="flex gap-1.5">
                 <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem Bảng kê</button>
-                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> Lưu Docs</button>
+                ${(hoSo.savedDocs && hoSo.savedDocs.BANG_KE && hoSo.savedDocs.BANG_KE[bk.id]) ? `<a href="${hoSo.savedDocs.BANG_KE[bk.id]}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-solid fa-up-right-from-square"></i> Mở Docs</a>` : ""}
+                <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> ${(hoSo.savedDocs && hoSo.savedDocs.BANG_KE && hoSo.savedDocs.BANG_KE[bk.id]) ? "Cập nhật Docs" : "Lưu Docs"}</button>
                 <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
@@ -2795,6 +2942,18 @@
       document.getElementById("qt-tong-dt").innerText = `${sumDT.toLocaleString("vi-VN")} đ`;
       document.getElementById("qt-tong-tt").innerText = `${sumTT.toLocaleString("vi-VN")} đ`;
       document.getElementById("qt-tong-cl").innerText = `${sumCL.toLocaleString("vi-VN")} đ`;
+      const qtDocUrl = (hoSo.savedDocs && hoSo.savedDocs.QUYET_TOAN) || "";
+      const openQtBtn = document.getElementById("btn-open-doc-qt");
+      const saveQtBtn = document.getElementById("btn-save-doc-qt");
+      if (openQtBtn) {
+        if (qtDocUrl) { openQtBtn.href = qtDocUrl; openQtBtn.classList.remove("hidden"); openQtBtn.classList.add("inline-flex"); }
+        else { openQtBtn.classList.add("hidden"); openQtBtn.classList.remove("inline-flex"); }
+      }
+      if (saveQtBtn) {
+        saveQtBtn.innerHTML = qtDocUrl
+          ? `<i class="fa-brands fa-google-drive"></i> Cập nhật Docs`
+          : `<i class="fa-brands fa-google-drive"></i> Lưu Docs vào Drive`;
+      }
     }
 
     function renderBangQuyetToan() {
@@ -3219,6 +3378,19 @@
       const json = await res.json();
       if (!json.success) throw new Error(json.message || "Không thể lưu file Google Docs lên Drive.");
 
+      if (!hoSo.savedDocs) hoSo.savedDocs = { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" };
+      if (loaiMau === "BIEN_BAN") {
+        const curHdId = document.getElementById("select-hd-bien-ban")?.value || (hoSo.danhSachHoaDon[0] && hoSo.danhSachHoaDon[0].id);
+        if (curHdId) hoSo.savedDocs.BIEN_BAN[curHdId] = json.docUrl;
+      } else if (loaiMau === "GDN" && subId) {
+        hoSo.savedDocs.GDN[subId] = json.docUrl;
+      } else if (loaiMau === "BANG_KE" && subId) {
+        hoSo.savedDocs.BANG_KE[subId] = json.docUrl;
+      } else if (loaiMau === "QUYET_TOAN") {
+        hoSo.savedDocs.QUYET_TOAN = json.docUrl;
+      }
+      renderAll();
+      luuHoSoQuyetToanLenServer(false, true);
       return { blob, fileName, docUrl: json.docUrl, docName: json.docName };
     }
 

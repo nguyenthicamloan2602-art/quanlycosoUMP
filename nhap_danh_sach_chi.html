@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NHẬP THÔNG TIN NHẬN KINH PHÍ - UMP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body, input, button, select, textarea { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .bg-mesh {
+      background-color: #f1f5f9;
+      background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.1) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    }
+    .input-field {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      transition: all 0.2s;
+    }
+    .input-field:focus {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      outline: none;
+    }
+    .input-field[readonly] {
+      background: #f1f5f9;
+      color: #0369a1;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="bg-mesh min-h-screen py-6 px-3 sm:px-6 text-slate-800">
+
+  <div class="max-w-2xl mx-auto space-y-5">
+    <!-- HEADER -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 text-center space-y-1.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold uppercase">
+        <i class="fa-solid fa-building-columns"></i> Đoàn Thanh niên – Hội Sinh viên ĐH Y Dược TP.HCM
+      </div>
+      <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 uppercase pt-1">
+        Biểu mẫu cung cấp thông tin nhận kinh phí
+      </h1>
+      <p id="lbl-program-name" class="text-xs sm:text-sm font-bold text-sky-700">
+        Đang tải thông tin chương trình...
+      </p>
+    </div>
+
+    <!-- TRẠNG THÁI LỖI LINK -->
+    <div id="box-error" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center space-y-2 text-xs text-rose-800">
+      <i class="fa-solid fa-circle-exclamation text-2xl text-rose-500"></i>
+      <div class="font-extrabold text-sm">Đường dẫn biểu mẫu không hợp lệ</div>
+      <p id="lbl-error-msg">Thiếu mã danh sách chi tiền (sheetId). Vui lòng liên hệ Ban Tổ chức để lấy đúng link.</p>
+    </div>
+
+    <!-- FORM NHẬP LIỆU -->
+    <form id="form-chi-tien" onsubmit="xuLyGuiForm(event)" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5 text-xs">
+
+      <!-- 1. HẠNG MỤC DỰ TOÁN & SỐ TIỀN -->
+      <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-3">
+        <div class="font-extrabold text-sky-900 uppercase flex items-center gap-1.5">
+          <i class="fa-solid fa-coins text-sky-600"></i> 1. Nội dung nhận kinh phí (Liên kết dự toán)
+        </div>
+
+        <div id="wrap-budget-select" class="space-y-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Chọn vai trò / hạng mục nhận tiền <span class="text-rose-500">*</span></label>
+            <select id="sel_hang_muc" onchange="chonHangMucDuToan()" required class="w-full p-2.5 rounded-xl input-field font-bold text-slate-800">
+              <option value="">-- Chọn hạng mục --</option>
+            </select>
+            <p id="lbl-budget-quota" class="text-[11px] text-slate-500 mt-1 hidden"></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Số tiền theo dự toán (VNĐ)</label>
+              <input type="text" id="inp_so_tien" readonly placeholder="Tự động điền theo hạng mục" class="w-full p-2.5 rounded-xl input-field font-black text-right text-sm">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ghi chú / Chức vụ trong BTC (nếu có)</label>
+              <input type="text" id="inp_ghi_chu" placeholder="VD: Ban Hậu cần, Giải Nhất..." class="w-full p-2.5 rounded-xl input-field">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. THÔNG TIN CÁ NHÂN -->
+      <div class="space-y-3">
+        <div class="font-extrabold text-slate-800 uppercase flex items-center gap-1.5 border-b border-slate-100 pb-2">
+          <i class="fa-solid fa-user text-sky-600"></i> 2. Thông tin cá nhân
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Họ và tên (Có dấu, chuẩn CCCD) <span class="text-rose-500">*</span></label>
+            <input type="text" id="inp_ho_ten" required placeholder="VD: Nguyễn Văn A" class="w-full p-2.5 rounded-xl input-field font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">MSSV / Mã nhân sự <span class="text-rose-500">*</span></label>
+            <input type="text" id="inp_mssv" required placeholder="VD: 111220001" class="w-full p-2.5 rounded-xl input-field font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lớp / Khoa / Đơn vị</label>
+            <input type="text" id="inp_lop" placeholder="VD: Y2022A - Khoa Y" class="w-full p-2.5 rounded-xl input-field">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Số điện thoại (10 số) <span class="text-rose-500">*</span></label>
+            <input type="tel" id="inp_sdt" required maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="VD: 0901234567" class="w-full p-2.5 rounded-xl input-field font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Số CCCD (Đủ 12 số) <span class="text-rose-500">*</span></label>
+            <input type="text" id="inp_cccd" required maxlength="12" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="VD: 079203001234" class="w-full p-2.5 rounded-xl input-field font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Ngày cấp CCCD</label>
+            <input type="date" id="inp_ngay_cap" class="w-full p-2.5 rounded-xl input-field">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ĐỊA CHỈ THƯỜNG TRÚ (CHỌN 3 CẤP CHUẨN) -->
+      <div class="space-y-3">
+        <div class="font-extrabold text-slate-800 uppercase flex items-center gap-1.5 border-b border-slate-100 pb-2">
+          <i class="fa-solid fa-location-dot text-rose-500"></i> 3. Địa chỉ thường trú (theo CCCD)
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tỉnh / Thành phố <span class="text-rose-500">*</span></label>
+            <select id="sel_tinh" onchange="chonTinh()" required class="w-full p-2.5 rounded-xl input-field font-semibold">
+              <option value="">-- Đang tải... --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Quận / Huyện / TP <span class="text-rose-500">*</span></label>
+            <select id="sel_huyen" onchange="chonHuyen()" required disabled class="w-full p-2.5 rounded-xl input-field font-semibold">
+              <option value="">-- Chọn Quận/Huyện --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Phường / Xã / Thị trấn <span class="text-rose-500">*</span></label>
+            <select id="sel_xa" onchange="capNhatDiaChiDayDu()" required disabled class="w-full p-2.5 rounded-xl input-field font-semibold">
+              <option value="">-- Chọn Phường/Xã --</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Số nhà, tên đường / Ấp, Thôn <span class="text-rose-500">*</span></label>
+          <input type="text" id="inp_so_nha" required oninput="capNhatDiaChiDayDu()" placeholder="VD: 217 Hồng Bàng" class="w-full p-2.5 rounded-xl input-field">
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+          Địa chỉ chuẩn sẽ ghi vào bảng: <b id="lbl-dia-chi-preview" class="text-slate-900">---</b>
+        </div>
+      </div>
+
+      <!-- 4. THÔNG TIN NGÂN HÀNG -->
+      <div class="space-y-3">
+        <div class="font-extrabold text-slate-800 uppercase flex items-center gap-1.5 border-b border-slate-100 pb-2">
+          <i class="fa-solid fa-credit-card text-emerald-600"></i> 4. Tài khoản ngân hàng nhận tiền
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Ngân hàng <span class="text-rose-500">*</span></label>
+            <select id="sel_ngan_hang" required class="w-full p-2.5 rounded-xl input-field font-bold">
+              <option value="">-- Chọn ngân hàng --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Số tài khoản (Chính chủ) <span class="text-rose-500">*</span></label>
+            <input type="text" id="inp_stk" required oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Chỉ nhập chữ số, không dấu cách" class="w-full p-2.5 rounded-xl input-field font-mono font-bold">
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>
+          Kiểm tra kỹ <b>Số tài khoản</b> (không nhập số thẻ in trên mặt thẻ, không dùng SĐT trừ MB Bank / Viettel Money).
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <button type="submit" id="btn-submit-form" class="w-full py-3.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Gửi thông tin nhận kinh phí</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- MÀN HÌNH HOÀN TẤT -->
+    <div id="box-success" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-8 text-center space-y-3">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h2 class="text-base font-extrabold text-emerald-900">Đã ghi nhận thông tin thành công!</h2>
+      <p id="lbl-success-detail" class="text-xs text-slate-600"></p>
+      <button type="button" onclick="nhapNguoiTiepTheo()" class="mt-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+        Nhập cho sinh viên khác
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const GEMINI_BACKEND_URL = "https://script.google.com/macros/s/AKfycbzyYiPqJr-2_-pN1LZMInJOUhqp6zIiNjl2CCe6qfAVfnyiskXwW9wMWAzEoC9bvsja/exec";
+
+    const VIETNAM_BANKS = [
+      "Vietcombank (VCB)", "BIDV", "VietinBank (CTG)", "Agribank",
+      "MB Bank (Quân đội)", "Techcombank (TCB)", "ACB (Á Châu)", "VPBank",
+      "TPBank (Tiên Phong)", "Sacombank (STB)", "HDBank", "VIB (Quốc tế)",
+      "SHB", "OCB (Phương Đông)", "MSB (Hàng Hải)", "Eximbank",
+      "SeABank", "LPBank (Lộc Phát / Liên Việt)", "Nam A Bank", "SCB",
+      "BVBank (Bản Việt)", "ABBank (An Bình)", "Bac A Bank", "NCB (Quốc Dân)",
+      "PVcomBank", "KienlongBank", "VietBank", "VietABank", "Saigonbank",
+      "PGBank", "Shinhan Bank", "Woori Bank", "Cake by VPBank",
+      "Ubank by VPBank", "Timo by BVBank", "Viettel Money", "VNPT Money"
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const SHEET_ID = (params.get("sheetId") || "").trim();
+    const MA_HD = (params.get("maHD") || "").trim();
+    const YEAR = (params.get("year") || String(new Date().getFullYear())).trim();
+
+    let budgetOptions = [];
+    let provincesData = [];
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      // Populate banks
+      const selBank = document.getElementById("sel_ngan_hang");
+      selBank.innerHTML = `<option value="">-- Chọn ngân hàng --</option>` +
+        VIETNAM_BANKS.map(b => `<option value="${b}">${b}</option>`).join("");
+
+      if (!SHEET_ID) {
+        document.getElementById("box-error").classList.remove("hidden");
+        document.getElementById("lbl-program-name").innerText = "Thiếu mã danh sách chi tiền";
+        return;
+      }
+
+      taiDiaGioiHanhChinh_();
+      await taiThongTinChuongTrinhVaDuToan_();
+    });
+
+    async function taiThongTinChuongTrinhVaDuToan_() {
+      try {
+        const qs = new URLSearchParams({
+          action: "GET_DANH_SACH_CHI_FORM_INFO",
+          sheetId: SHEET_ID,
+          maHD: MA_HD,
+          year: YEAR
+        });
+        const res = await fetch(`${GEMINI_BACKEND_URL}?${qs.toString()}&t=${Date.now()}`);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || "Không tải được thông tin biểu mẫu.");
+
+        document.getElementById("lbl-program-name").innerText = json.tenChuongTrinh || "Danh sách chi tiền hoạt động";
+        budgetOptions = Array.isArray(json.budgetOptions) ? json.budgetOptions : [];
+
+        const selHM = document.getElementById("sel_hang_muc");
+        if (budgetOptions.length > 0) {
+          selHM.innerHTML = `<option value="">-- Chọn hạng mục theo dự toán --</option>` +
+            budgetOptions.map((opt, i) => {
+              const remain = opt.soLuong > 0 ? Math.max(0, opt.soLuong - (opt.daDangKy || 0)) : null;
+              const fullTag = (remain !== null && remain <= 0) ? " [ĐÃ ĐỦ SUẤT]" : (remain !== null ? ` (Còn ${remain}/${opt.soLuong} suất)` : "");
+              return `<option value="${i}" ${(remain !== null && remain <= 0) ? "disabled" : ""}>${opt.noiDung} — ${Number(opt.donGia || 0).toLocaleString("vi-VN")} đ${fullTag}</option>`;
+            }).join("");
+        } else {
+          selHM.innerHTML = `<option value="CUSTOM">Nhận kinh phí hỗ trợ / bồi dưỡng theo chương trình</option>`;
+          const inpTien = document.getElementById("inp_so_tien");
+          inpTien.readOnly = false;
+          inpTien.placeholder = "Để trống nếu BTC tự điền sau";
+        }
+
+        document.getElementById("form-chi-tien").classList.remove("hidden");
+      } catch (err) {
+        document.getElementById("box-error").classList.remove("hidden");
+        document.getElementById("lbl-error-msg").innerText = err.message;
+      }
+    }
+
+    function chonHangMucDuToan() {
+      const val = document.getElementById("sel_hang_muc").value;
+      const inpTien = document.getElementById("inp_so_tien");
+      const lblQuota = document.getElementById("lbl-budget-quota");
+      if (val === "" || val === "CUSTOM") {
+        inpTien.value = "";
+        lblQuota.classList.add("hidden");
+        return;
+      }
+      const opt = budgetOptions[Number(val)];
+      if (!opt) return;
+      inpTien.value = Number(opt.donGia || 0).toLocaleString("vi-VN");
+      if (opt.soLuong > 0) {
+        const remain = Math.max(0, opt.soLuong - (opt.daDangKy || 0));
+        lblQuota.innerText = `Định mức dự toán: ${Number(opt.donGia || 0).toLocaleString("vi-VN")} đ/${opt.dvt || "suất"} • Còn ${remain}/${opt.soLuong} suất.`;
+        lblQuota.classList.remove("hidden");
+      } else {
+        lblQuota.classList.add("hidden");
+      }
+    }
+
+    async function taiDiaGioiHanhChinh_() {
+      const selTinh = document.getElementById("sel_tinh");
+      try {
+        const res = await fetch("https://provinces.open-api.vn/api/?depth=3");
+        provincesData = await res.json();
+        selTinh.innerHTML = `<option value="">-- Chọn Tỉnh / TP --</option>` +
+          provincesData.map(p => `<option value="${p.code}">${p.name}</option>`).join("");
+      } catch (e) {
+        selTinh.innerHTML = `<option value="MANUAL">Nhập tay địa chỉ ở ô bên dưới</option>`;
+        document.getElementById("sel_huyen").required = false;
+        document.getElementById("sel_xa").required = false;
+      }
+    }
+
+    function chonTinh() {
+      const code = Number(document.getElementById("sel_tinh").value);
+      const selHuyen = document.getElementById("sel_huyen");
+      const selXa = document.getElementById("sel_xa");
+      selXa.innerHTML = `<option value="">-- Chọn Phường/Xã --</option>`;
+      selXa.disabled = true;
+
+      const prov = provincesData.find(p => p.code === code);
+      if (!prov) {
+        selHuyen.innerHTML = `<option value="">-- Chọn Quận/Huyện --</option>`;
+        selHuyen.disabled = true;
+        capNhatDiaChiDayDu();
+        return;
+      }
+      selHuyen.innerHTML = `<option value="">-- Chọn Quận/Huyện --</option>` +
+        (prov.districts || []).map(d => `<option value="${d.code}">${d.name}</option>`).join("");
+      selHuyen.disabled = false;
+      capNhatDiaChiDayDu();
+    }
+
+    function chonHuyen() {
+      const pCode = Number(document.getElementById("sel_tinh").value);
+      const dCode = Number(document.getElementById("sel_huyen").value);
+      const selXa = document.getElementById("sel_xa");
+      const prov = provincesData.find(p => p.code === pCode);
+      const dist = prov && (prov.districts || []).find(d => d.code === dCode);
+      if (!dist) {
+        selXa.innerHTML = `<option value="">-- Chọn Phường/Xã --</option>`;
+        selXa.disabled = true;
+        capNhatDiaChiDayDu();
+        return;
+      }
+      selXa.innerHTML = `<option value="">-- Chọn Phường/Xã --</option>` +
+        (dist.wards || []).map(w => `<option value="${w.code}">${w.name}</option>`).join("");
+      selXa.disabled = false;
+      capNhatDiaChiDayDu();
+    }
+
+    function layDiaChiChuan_() {
+      const soNha = document.getElementById("inp_so_nha").value.trim();
+      const selTinh = document.getElementById("sel_tinh");
+      const selHuyen = document.getElementById("sel_huyen");
+      const selXa = document.getElementById("sel_xa");
+      const parts = [];
+      if (soNha) parts.push(soNha);
+      if (selXa.value) parts.push(selXa.options[selXa.selectedIndex].text);
+      if (selHuyen.value) parts.push(selHuyen.options[selHuyen.selectedIndex].text);
+      if (selTinh.value && selTinh.value !== "MANUAL") parts.push(selTinh.options[selTinh.selectedIndex].text);
+      return parts.join(", ");
+    }
+
+    function capNhatDiaChiDayDu() {
+      document.getElementById("lbl-dia-chi-preview").innerText = layDiaChiChuan_() || "---";
+    }
+
+    async function xuLyGuiForm(e) {
+      e.preventDefault();
+      const hoTen = document.getElementById("inp_ho_ten").value.trim();
+      const mssv = document.getElementById("inp_mssv").value.trim();
+      const lop = document.getElementById("inp_lop").value.trim();
+      const sdt = document.getElementById("inp_sdt").value.trim();
+      const cccd = document.getElementById("inp_cccd").value.trim();
+      const ngayCap = document.getElementById("inp_ngay_cap").value.trim();
+      const diaChi = layDiaChiChuan_();
+      const nganHang = document.getElementById("sel_ngan_hang").value.trim();
+      const stk = document.getElementById("inp_stk").value.trim();
+      const ghiChu = document.getElementById("inp_ghi_chu").value.trim();
+
+      if (!/^0[35789]\d{8}$/.test(sdt)) {
+        return Swal.fire("SĐT chưa đúng", "Số điện thoại phải gồm đúng 10 chữ số bắt đầu bằng 0.", "warning");
+      }
+      if (!/^\d{12}$/.test(cccd)) {
+        return Swal.fire("CCCD chưa đúng", "Số CCCD phải gồm đúng 12 chữ số.", "warning");
+      }
+      if (!/^\d{6,19}$/.test(stk)) {
+        return Swal.fire("STK chưa đúng", "Số tài khoản phải từ 6 đến 19 chữ số (không có khoảng trắng).", "warning");
+      }
+      const allowPhoneAsStk = /mb|viettel|vnpt/i.test(nganHang);
+      if (stk === sdt && !allowPhoneAsStk) {
+        return Swal.fire("Kiểm tra lại STK", "Bạn đang nhập SĐT vào ô Số tài khoản. Chỉ MB Bank / Viettel Money mới hỗ trợ STK trùng SĐT.", "warning");
+      }
+      if (stk === cccd) {
+        return Swal.fire("Kiểm tra lại STK", "Số tài khoản không được trùng với số CCCD.", "warning");
+      }
+
+      const selVal = document.getElementById("sel_hang_muc").value;
+      const opt = (selVal !== "" && selVal !== "CUSTOM") ? budgetOptions[Number(selVal)] : null;
+      const hangMuc = opt ? opt.noiDung : "Nhận kinh phí chương trình";
+      const soTien = opt ? Number(opt.donGia || 0) : (Number(document.getElementById("inp_so_tien").value.replace(/\D/g, "")) || 0);
+
+      Swal.fire({ title: "Đang gửi thông tin vào Danh sách chi tiền...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SUBMIT_DANH_SACH_CHI_ROW",
+            data: {
+              sheetId: SHEET_ID,
+              maHD: MA_HD,
+              year: YEAR,
+              hoTen, mssv, lop, sdt, cccd, ngayCap, diaChi,
+              nganHang, stk, hangMuc, soTien, ghiChu
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể ghi nhận thông tin.");
+
+        document.getElementById("form-chi-tien").classList.add("hidden");
+        document.getElementById("lbl-success-detail").innerHTML =
+          `<b>${hoTen}</b> (${mssv}) — <b>${hangMuc}</b>: <b class="text-sky-700">${soTien.toLocaleString("vi-VN")} đ</b><br>` +
+          `STK: <span class="font-mono font-bold">${stk}</span> (${nganHang})`;
+        document.getElementById("box-success").classList.remove("hidden");
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi gửi thông tin", err.message, "error");
+      }
+    }
+
+    function nhapNguoiTiepTheo() {
+      document.getElementById("form-chi-tien").reset();
+      document.getElementById("lbl-dia-chi-preview").innerText = "---";
+      document.getElementById("box-success").classList.add("hidden");
+      document.getElementById("form-chi-tien").classList.remove("hidden");
+      taiThongTinChuongTrinhVaDuToan_();
+    }
+  </script>
+</body>
+</html>
