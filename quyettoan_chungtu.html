@@ -749,6 +749,21 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
+    function chuanHoaNgayISO_(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      // 1. YYYY-MM-DD (or ISO with T)
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      // 2. DD/MM/YYYY or DD-MM-YYYY
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      // 3. "Ngày 19 tháng 12 năm 2026"
+      m = s.match(/ng[àa]y\s*(\d{1,2})\s*th[áa]ng\s*(\d{1,2})\s*n[ăa]m\s*(\d{4})/i);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      return "";
+    }
+
     function formatMoneyDisplay(num) {
       return Math.round(Number(num) || 0).toLocaleString("vi-VN");
     }
@@ -1465,7 +1480,7 @@
         dienThoai: String(inv.dienThoai || inv.sdt || "").trim(),
         diaChi: String(inv.diaChi || "").trim(),
         soHD: String(inv.soHD || inv.soHoaDon || "").trim(),
-        ngayHD: inv.ngayHD || inv.ngayHoaDon || getNgayLapISO(),
+        ngayHD: chuanHoaNgayISO_(inv.ngayHD || inv.ngayHoaDon) || "",
         stk: String(inv.stk || "").trim(),
         nganHang: String(inv.nganHang || "").trim(),
         items: parsedItems,
@@ -1493,7 +1508,7 @@
       const stk = getTagText(nBanNode, ["STKNHang", "TKhoan", "SellerBankAccount"]);
       const nganHang = getTagText(nBanNode, ["TNHang", "NganHang", "SellerBankName"]);
       const soHD = getTagText(tTChungNode, ["SHDon", "SoHD", "InvoiceNumber"]);
-      const ngayHD = getTagText(tTChungNode, ["NLap", "NgayLap", "InvoiceIssuedDate"]) || getNgayLapISO();
+      const ngayHD = chuanHoaNgayISO_(getTagText(tTChungNode, ["NLap", "NgayLap", "InvoiceIssuedDate"])) || "";
       const hhdvuNodes = xmlDoc.getElementsByTagName("HHDVu");
       const items = [];
       for (let i = 0; i < hhdvuNodes.length; i++) {
@@ -1628,7 +1643,7 @@
       if (document.getElementById("rv_sdt_ban")) document.getElementById("rv_sdt_ban").value = data.dienThoai || "";
       document.getElementById("rv_dia_chi").value = data.diaChi || "TP. Hồ Chí Minh";
       document.getElementById("rv_so_hd").value = data.soHD || "";
-      document.getElementById("rv_ngay_hd").value = (data.ngayHD || getNgayLapISO()).split("T")[0];
+      document.getElementById("rv_ngay_hd").value = chuanHoaNgayISO_(data.ngayHD) || "";
       document.getElementById("rv_stk").value = data.stk || "";
       document.getElementById("rv_ngan_hang").value = data.nganHang || "";
       document.getElementById("rv_tong_tien").value = formatMoneyDisplay(data.tongTien || 0);
@@ -1817,7 +1832,7 @@
             dienThoai: (document.getElementById("rv_sdt_ban")?.value || "").trim(),
             diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
             soHD,
-            ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
+            ngayHD: document.getElementById("rv_ngay_hd").value || hoSo.danhSachHoaDon[idx].ngayHD || "",
             stk: document.getElementById("rv_stk").value.trim(),
             nganHang: document.getElementById("rv_ngan_hang").value.trim(),
             items: currentReviewItems,
@@ -1834,7 +1849,7 @@
             dienThoai: (document.getElementById("rv_sdt_ban")?.value || "").trim(),
           diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
           soHD,
-          ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
+          ngayHD: document.getElementById("rv_ngay_hd").value || "",
           stk: document.getElementById("rv_stk").value.trim(),
           nganHang: document.getElementById("rv_ngan_hang").value.trim(),
           nguoiGiao: firstExisting ? (firstExisting.nguoiGiao || "") : "",
@@ -2707,7 +2722,8 @@
       const hd = hoSo.danhSachHoaDon.find(x => x.id === document.getElementById("select-hd-bien-ban").value);
       if (!hd) return;
       hd.soHD = document.getElementById("bb_so_hd").value;
-      hd.ngayHD = document.getElementById("bb_ngay_hd").value;
+      const rawBbNgay = document.getElementById("bb_ngay_hd").value;
+      hd.ngayHD = chuanHoaNgayISO_(rawBbNgay) || rawBbNgay;
       hd.donViBan = document.getElementById("bb_don_vi_ban").value;
       hd.nguoiGiao = document.getElementById("bb_nguoi_giao").value;
       hd.chucVuGiao = document.getElementById("bb_chuc_vu_giao").value;
