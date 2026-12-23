@@ -308,9 +308,6 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-slate-500">Chọn HĐ:</span>
           <select id="select-hd-bien-ban" onchange="renderBienBan()" class="p-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 text-sky-900 max-w-[260px]"></select>
-          <button onclick="moXemTruoc('BIEN_BAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
-            <i class="fa-solid fa-eye"></i> Xem trước
-          </button>
           <a id="btn-open-doc-bb" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold rounded-xl transition items-center gap-1.5">
             <i class="fa-solid fa-up-right-from-square"></i> Mở Docs
           </a>
@@ -356,6 +353,38 @@
           <div>
             <label class="block font-bold text-emerald-800 mb-1">Bên nhận — Chức vụ *</label>
             <input type="text" id="bb_chuc_vu_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="Chức vụ" class="w-full p-2 rounded-lg input-field">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-emerald-900 uppercase flex items-center gap-1.5">
+            <i class="fa-solid fa-address-card text-emerald-600"></i> Thông tin người nhận (tự điền vào bảng Khách hàng - Nhà cung cấp)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Số CCCD (12 số)</label>
+              <input type="text" id="bb_cccd_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="VD: 079203001234" class="w-full p-2 rounded-lg input-field font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Ngày cấp CCCD</label>
+              <input type="text" id="bb_ngay_cap_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="VD: 15/08/2021" class="w-full p-2 rounded-lg input-field">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Nơi cấp CCCD</label>
+              <input type="text" id="bb_noi_cap_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="Cục Cảnh sát QLHC về TTXH" class="w-full p-2 rounded-lg input-field">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Số điện thoại (Mobile)</label>
+              <input type="text" id="bb_sdt_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="VD: 0901234567" class="w-full p-2 rounded-lg input-field font-mono">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Email</label>
+              <input type="email" id="bb_email_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="VD: ten@ump.edu.vn" class="w-full p-2 rounded-lg input-field">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Địa chỉ người liên hệ</label>
+              <input type="text" id="bb_dia_chi_nhan" oninput="capNhatThongTinBienBanHienTai()" placeholder="Địa chỉ thường trú / liên hệ" class="w-full p-2 rounded-lg input-field">
+            </div>
           </div>
         </div>
 
@@ -427,9 +456,6 @@
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="themDongDuToanThuCong()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
             + Thêm dòng
-          </button>
-          <button onclick="moXemTruoc('QUYET_TOAN')" class="px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-xl transition">
-            <i class="fa-solid fa-eye"></i> Xem trước
           </button>
           <a id="btn-open-doc-qt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold rounded-xl transition items-center gap-1.5">
             <i class="fa-solid fa-up-right-from-square"></i> Mở Docs
@@ -534,7 +560,10 @@
               <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Đơn vị bán hàng *</label><input type="text" id="rv_don_vi_ban" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
               <div><label class="block font-bold text-slate-700 mb-1">Mã số thuế (MST)</label><input type="text" id="rv_mst" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
             </div>
-            <div><label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label><input type="text" id="rv_dia_chi" class="w-full p-2 rounded-lg border auto-fill-field"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Địa chỉ bên bán</label><input type="text" id="rv_dia_chi" class="w-full p-2 rounded-lg border auto-fill-field"></div>
+              <div><label class="block font-bold text-slate-700 mb-1">SĐT bên bán</label><input type="text" id="rv_sdt_ban" class="w-full p-2 rounded-lg border auto-fill-field font-mono"></div>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div><label class="block font-bold text-slate-700 mb-1">Số hóa đơn *</label><input type="text" id="rv_so_hd" class="w-full p-2 rounded-lg border auto-fill-field font-mono font-bold"></div>
               <div><label class="block font-bold text-slate-700 mb-1">Ngày lập *</label><input type="date" id="rv_ngay_hd" class="w-full p-2 rounded-lg border auto-fill-field font-bold"></div>
@@ -1415,6 +1444,7 @@
       return {
         donViBan: String(inv.donViBan || "").trim(),
         mst: String(inv.mst || inv.maSoThue || "").trim(),
+        dienThoai: String(inv.dienThoai || inv.sdt || "").trim(),
         diaChi: String(inv.diaChi || "").trim(),
         soHD: String(inv.soHD || inv.soHoaDon || "").trim(),
         ngayHD: inv.ngayHD || inv.ngayHoaDon || getNgayLapISO(),
@@ -1440,6 +1470,7 @@
       const tToanNode = xmlDoc.getElementsByTagName("TToan")[0] || xmlDoc;
       const donViBan = getTagText(nBanNode, ["Ten", "TenDVBan", "SellerLegalName"]);
       const mst = getTagText(nBanNode, ["MST", "MaSoThue", "SellerTaxCode"]);
+      const dienThoai = getTagText(nBanNode, ["SDThoai", "DThoai", "DienThoai", "SellerPhoneNumber"]);
       const diaChi = getTagText(nBanNode, ["DChi", "DiaChi", "SellerAddressLine"]);
       const stk = getTagText(nBanNode, ["STKNHang", "TKhoan", "SellerBankAccount"]);
       const nganHang = getTagText(nBanNode, ["TNHang", "NganHang", "SellerBankName"]);
@@ -1473,7 +1504,7 @@
           it.donGia = it.soLuong > 0 ? Math.round((it.thanhTien / it.soLuong) * 100) / 100 : it.thanhTien;
         });
       }
-      return { donViBan, mst, diaChi, soHD, ngayHD, stk, nganHang, items, tongTien: tongTienXML || tongItems };
+      return { donViBan, mst, dienThoai, diaChi, soHD, ngayHD, stk, nganHang, items, tongTien: tongTienXML || tongItems };
     }
 
     function taoHtmlXemTruocXML(hd) {
@@ -1576,6 +1607,7 @@
     async function hienThiModalReviewVoiDuLieu(data, fileType, rawFile, previewHtml) {
       document.getElementById("rv_don_vi_ban").value = data.donViBan || "";
       if (document.getElementById("rv_mst")) document.getElementById("rv_mst").value = data.mst || "";
+      if (document.getElementById("rv_sdt_ban")) document.getElementById("rv_sdt_ban").value = data.dienThoai || "";
       document.getElementById("rv_dia_chi").value = data.diaChi || "TP. Hồ Chí Minh";
       document.getElementById("rv_so_hd").value = data.soHD || "";
       document.getElementById("rv_ngay_hd").value = (data.ngayHD || getNgayLapISO()).split("T")[0];
@@ -1763,6 +1795,7 @@
             ...hoSo.danhSachHoaDon[idx],
             donViBan,
             mst: (document.getElementById("rv_mst")?.value || "").trim(),
+            dienThoai: (document.getElementById("rv_sdt_ban")?.value || "").trim(),
             diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
             soHD,
             ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
@@ -1779,6 +1812,7 @@
           id: newId,
           donViBan,
           mst: (document.getElementById("rv_mst")?.value || "").trim(),
+            dienThoai: (document.getElementById("rv_sdt_ban")?.value || "").trim(),
           diaChi: document.getElementById("rv_dia_chi").value.trim() || "TP. Hồ Chí Minh",
           soHD,
           ngayHD: document.getElementById("rv_ngay_hd").value || getNgayLapISO(),
@@ -2626,6 +2660,12 @@
       document.getElementById("bb_chuc_vu_giao").value = hd.chucVuGiao || "";
       document.getElementById("bb_nguoi_nhan").value = hd.nguoiNhan || "Nguyễn Văn Thiên";
       document.getElementById("bb_chuc_vu_nhan").value = hd.chucVuNhan || "Ủy viên Ban Thường trực Hội Sinh viên Trường";
+      document.getElementById("bb_cccd_nhan").value = hd.cccdNhan || "";
+      document.getElementById("bb_ngay_cap_nhan").value = hd.ngayCapNhan || "";
+      document.getElementById("bb_noi_cap_nhan").value = hd.noiCapNhan || "Cục Cảnh sát QLHC về TTXH";
+      document.getElementById("bb_sdt_nhan").value = hd.sdtNhan || "";
+      document.getElementById("bb_email_nhan").value = hd.emailNhan || "";
+      document.getElementById("bb_dia_chi_nhan").value = hd.diaChiNhan || "";
       document.getElementById("tbody-bien-ban").innerHTML = (hd.items || []).map((it, idx) => `
         <tr><td class="p-3 text-center text-slate-400">${idx + 1}</td><td class="p-3 font-medium">${it.tenHang}</td><td class="p-3 text-center">${it.dvt}</td><td class="p-3 text-center font-bold">${it.soLuong}</td><td class="p-3 text-right">${formatUnitPriceDisplay(it.donGia)} đ</td><td class="p-3 text-right font-bold text-sky-700">${Number(it.thanhTien).toLocaleString("vi-VN")} đ</td></tr>
       `).join("");
@@ -2654,6 +2694,12 @@
       hd.chucVuGiao = document.getElementById("bb_chuc_vu_giao").value;
       hd.nguoiNhan = document.getElementById("bb_nguoi_nhan").value;
       hd.chucVuNhan = document.getElementById("bb_chuc_vu_nhan").value;
+      hd.cccdNhan = document.getElementById("bb_cccd_nhan").value;
+      hd.ngayCapNhan = document.getElementById("bb_ngay_cap_nhan").value;
+      hd.noiCapNhan = document.getElementById("bb_noi_cap_nhan").value;
+      hd.sdtNhan = document.getElementById("bb_sdt_nhan").value;
+      hd.emailNhan = document.getElementById("bb_email_nhan").value;
+      hd.diaChiNhan = document.getElementById("bb_dia_chi_nhan").value;
     }
 
     function apDungNguoiGiaoNhanChoTatCaHD() {
@@ -2661,7 +2707,18 @@
       const cvg = document.getElementById("bb_chuc_vu_giao").value.trim();
       const nn = document.getElementById("bb_nguoi_nhan").value.trim();
       const cvn = document.getElementById("bb_chuc_vu_nhan").value.trim();
-      hoSo.danhSachHoaDon.forEach(hd => { hd.nguoiGiao = ng; hd.chucVuGiao = cvg; hd.nguoiNhan = nn; hd.chucVuNhan = cvn; });
+      const cccd = document.getElementById("bb_cccd_nhan").value.trim();
+      const ngayCap = document.getElementById("bb_ngay_cap_nhan").value.trim();
+      const noiCap = document.getElementById("bb_noi_cap_nhan").value.trim();
+      const sdt = document.getElementById("bb_sdt_nhan").value.trim();
+      const email = document.getElementById("bb_email_nhan").value.trim();
+      const diaChi = document.getElementById("bb_dia_chi_nhan").value.trim();
+      hoSo.danhSachHoaDon.forEach(hd => {
+        hd.nguoiGiao = ng; hd.chucVuGiao = cvg;
+        hd.nguoiNhan = nn; hd.chucVuNhan = cvn;
+        hd.cccdNhan = cccd; hd.ngayCapNhan = ngayCap; hd.noiCapNhan = noiCap;
+        hd.sdtNhan = sdt; hd.emailNhan = email; hd.diaChiNhan = diaChi;
+      });
       Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã áp dụng cho toàn bộ hóa đơn!", showConfirmButton: false, timer: 1600 });
     }
 
@@ -2710,7 +2767,6 @@
                 ${isDSChi ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Mẫu Danh sách chi tiền</span>` : ""}
               </div>
               <div class="flex gap-1.5">
-                <button onclick="moXemTruoc('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem GĐN</button>
                 ${(hoSo.savedDocs && hoSo.savedDocs.GDN && hoSo.savedDocs.GDN[gdn.id]) ? `<a href="${hoSo.savedDocs.GDN[gdn.id]}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-solid fa-up-right-from-square"></i> Mở Docs</a>` : ""}
                 <button onclick="taiFileWord('GDN', '${gdn.id}')" class="px-3 py-1.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> ${(hoSo.savedDocs && hoSo.savedDocs.GDN && hoSo.savedDocs.GDN[gdn.id]) ? "Cập nhật Docs" : "Lưu Docs"}</button>
                 <button onclick="hoSo.danhSachGDN.splice(${idx},1); renderDanhSachGDN();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
@@ -2848,7 +2904,6 @@
                 <span class="font-extrabold text-sm text-slate-800">Bảng kê #${idx + 1}</span>
               </div>
               <div class="flex gap-1.5">
-                <button onclick="moXemTruoc('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold"><i class="fa-solid fa-eye"></i> Xem Bảng kê</button>
                 ${(hoSo.savedDocs && hoSo.savedDocs.BANG_KE && hoSo.savedDocs.BANG_KE[bk.id]) ? `<a href="${hoSo.savedDocs.BANG_KE[bk.id]}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-solid fa-up-right-from-square"></i> Mở Docs</a>` : ""}
                 <button onclick="taiFileWord('BANG_KE', '${bk.id}')" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg font-bold inline-flex items-center gap-1"><i class="fa-brands fa-google-drive"></i> ${(hoSo.savedDocs && hoSo.savedDocs.BANG_KE && hoSo.savedDocs.BANG_KE[bk.id]) ? "Cập nhật Docs" : "Lưu Docs"}</button>
                 <button onclick="hoSo.danhSachBangKe.splice(${idx},1); renderDanhSachBangKe();" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
