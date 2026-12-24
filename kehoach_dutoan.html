@@ -887,221 +887,252 @@
         </div>
       </div>
 
-      <!-- MASTER VIEW: BẢNG THEO DÕI CHUNG (TOÀN MÀN HÌNH) -->
-      <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <!-- Hàng 1: Tiêu đề + Tab nguồn + Sheet + Duy nhất 1 nút Tạo hồ sơ -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">Bảng theo dõi (<span id="lbl-table-year">2026</span>)</h3>
-            <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold gap-0.5">
-              <button type="button" id="adm-fund-tab-clb" onclick="switchAdminFundTab('CLB')" class="px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition">
-                Nguồn CLB (<span id="cnt-fund-clb">0</span>)
-              </button>
-              <button type="button" id="adm-fund-tab-other" onclick="switchAdminFundTab('OTHER')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                Nguồn khác (<span id="cnt-fund-other">0</span>)
-              </button>
-              <button type="button" id="adm-fund-tab-nofund" onclick="switchAdminFundTab('NO_FUND')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                Không xin kinh phí (<span id="cnt-fund-nofund">0</span>)
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button id="btn-open-tracking-sheet" onclick="dongBoVaMoGoogleSheet()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl font-bold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-table text-emerald-600"></i>
+      <!-- MASTER VIEW: SIDEBAR GỌN BÊN TRÁI + BẢNG THEO DÕI CHUNG -->
+      <section id="adm-view-theo-doi" class="flex flex-col lg:flex-row gap-4 items-start">
+        <!-- Sidebar nhỏ gọn bên trái: 3 nút chính + Chú thích màu -->
+        <aside class="w-full lg:w-52 shrink-0 glass-card rounded-2xl p-3.5 space-y-3 text-xs lg:sticky lg:top-4">
+          <div class="space-y-1.5">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Thao tác nhanh</div>
+            <button type="button" onclick="moPopupTaoHoSoMoiAdmin()" class="w-full px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold flex items-center gap-2 shadow-2xs transition">
+              <i class="fa-solid fa-plus w-3.5 text-center"></i>
+              <span>Tạo chương trình</span>
+            </button>
+            <button id="btn-open-tracking-sheet" onclick="dongBoVaMoGoogleSheet()" class="w-full px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-table text-emerald-600 w-3.5 text-center"></i>
               <span>Sheet Theo dõi</span>
             </button>
-            <button id="btn-open-dutru-sheet" onclick="dongBoVaMoDuTruSheet()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-file-excel text-sky-600"></i>
+            <button id="btn-open-dutru-sheet" onclick="dongBoVaMoDuTruSheet()" class="w-full px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-excel text-sky-600 w-3.5 text-center"></i>
               <span>Sheet Dự trù</span>
             </button>
-            <button type="button" onclick="moPopupTaoHoSoMoiAdmin()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-plus"></i>
-              <span>Tạo hồ sơ</span>
-            </button>
           </div>
-        </div>
 
-        <!-- Hàng 2: Bộ lọc tìm kiếm + Chú thích màu gọn -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative">
-              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="flt-search-all" oninput="renderAdminTheoDoiTable()" placeholder="Tìm hoạt động, đơn vị..." class="pl-8 pr-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white w-56">
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Ký hiệu màu</div>
+            <div class="flex flex-col gap-1.5 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-100 text-rose-800">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Chưa nộp tờ trình
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100 text-amber-900">
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Đang trình ký
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-violet-100 text-violet-900">
+                <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span> Phát sinh thêm
+              </span>
             </div>
-            <select id="flt-donvi-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold max-w-[190px]">
-              <option value="ALL">Tất cả đơn vị</option>
-            </select>
-            <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
-              <option value="ALL">Tất cả trạng thái</option>
-              <option value="CHUA_NOP">Chưa nộp tờ trình</option>
-              <option value="DA_QT">Đã nộp quyết toán</option>
-            </select>
-            <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
-              <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
-            </button>
           </div>
+        </aside>
 
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-100 text-rose-800"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Chưa nộp tờ trình</span>
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 text-amber-900"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Đang trình ký</span>
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-violet-100 text-violet-900"><span class="w-2 h-2 rounded-full bg-violet-500"></span> Phát sinh thêm</span>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-slate-400 italic">
-          <i class="fa-solid fa-hand-pointer text-sky-500 mr-1"></i> Nhấp vào bất kỳ dòng hoạt động nào bên dưới để mở hồ sơ chi tiết (Kế hoạch, Thẩm định Dự toán &amp; Quyết toán).
-        </p>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
-              <tr>
-                <th class="px-2 py-2.5 w-10 text-center">STT</th>
-                <th class="px-3 py-2.5 min-w-[260px]">Đơn vị / Tên hoạt động</th>
-                <th class="px-2.5 py-2.5 w-28">Thời gian</th>
-                <th class="px-2.5 py-2.5 w-44 text-right">Kinh phí (VNĐ)</th>
-                <th class="px-2.5 py-2.5 w-28 text-right whitespace-nowrap">Chênh lệch</th>
-                <th class="px-2.5 py-2.5 w-52 text-center">Tiến độ hồ sơ</th>
-                <th class="px-2.5 py-2.5 w-52">Phụ trách &amp; Ghi chú</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
-            <tfoot id="tfoot-admin-theodoi" class="bg-slate-100 font-extrabold border-t-2 border-slate-300"></tfoot>
-          </table>
-        </div>
-      </section>
-
-      <!-- DETAIL VIEW: HỒ SƠ CHI TIẾT CHƯƠNG TRÌNH (3 KHỐI LIÊN HOÀN) -->
-      <section id="adm-view-detail" class="hidden space-y-5">
-        <input type="hidden" id="adm-select-hd-dutoan" value="">
-
-        <!-- Thanh đầu trang Hồ sơ chi tiết -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1.5 min-w-0">
+        <!-- Bảng theo dõi chính -->
+        <div class="flex-1 min-w-0 w-full glass-card rounded-2xl p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="dongChiTietHoSoAdmin()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-arrow-left text-sky-600"></i> Quay lại bảng theo dõi
-              </button>
-              <span id="adm-det-donvi" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-extrabold uppercase"></span>
-              <span id="adm-det-thoigian" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold"></span>
-            </div>
-            <h2 id="adm-det-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug"></h2>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-            <a id="adm-btn-drive-dutoan" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold items-center gap-1.5 transition">
-              <i class="fa-brands fa-google-drive text-amber-600"></i> Mở Drive
-            </a>
-            <button type="button" id="adm-det-btn-tc" onclick="admToggleToChucTrongDetail()" class="px-3.5 py-2 rounded-xl border font-bold transition"></button>
-            <button type="button" onclick="admMoKhoaChoDonViSua()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold transition">
-              <i class="fa-solid fa-unlock mr-1"></i> Mở khóa sửa
-            </button>
-          </div>
-        </div>
-
-        <!-- KHỐI 1: KẾ HOẠCH TỔ CHỨC -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-              <div>
-                <h3 class="font-extrabold text-sm uppercase text-slate-800">Kế hoạch tổ chức</h3>
-                <p id="adm-det-kh-status" class="text-xs text-slate-500 mt-0.5">Chưa có tệp kế hoạch tải lên.</p>
+              <h3 class="font-extrabold text-sm uppercase text-slate-800">Bảng theo dõi (<span id="lbl-table-year">2026</span>)</h3>
+              <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold gap-0.5">
+                <button type="button" id="adm-fund-tab-clb" onclick="switchAdminFundTab('CLB')" class="px-3 py-1 rounded-lg bg-sky-600 text-white shadow-2xs transition">
+                  Nguồn CLB (<span id="cnt-fund-clb">0</span>)
+                </button>
+                <button type="button" id="adm-fund-tab-other" onclick="switchAdminFundTab('OTHER')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  Nguồn khác (<span id="cnt-fund-other">0</span>)
+                </button>
+                <button type="button" id="adm-fund-tab-nofund" onclick="switchAdminFundTab('NO_FUND')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  Không xin kinh phí (<span id="cnt-fund-nofund">0</span>)
+                </button>
               </div>
             </div>
+
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <a id="adm-btn-doc-kh" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold items-center gap-1.5 transition">
-                <i class="fa-solid fa-file-lines text-indigo-600"></i> Xem file Kế hoạch
-              </a>
-              <input type="file" id="adm-input-upload-kh" accept=".pdf,.doc,.docx" class="hidden" onchange="admUploadKeHoachTrongDetail(event)">
-              <button type="button" onclick="document.getElementById('adm-input-upload-kh').click()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition">
-                <i class="fa-solid fa-upload"></i> Tải file Kế hoạch
-              </button>
-              <button type="button" id="adm-det-btn-bgh" onclick="admToggleBghTrongDetail()" class="px-3.5 py-2 rounded-xl border font-bold transition"></button>
-            </div>
-          </div>
-        </div>
-
-        <!-- KHỐI 2: THẨM ĐỊNH DỰ TOÁN & TỜ TRÌNH -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-              <div>
-                <h3 class="font-extrabold text-sm uppercase text-slate-800">Thẩm định Dự toán &amp; Tờ trình kinh phí</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp hạng mục dự toán, xuất Tờ trình Docs hoặc tải lên bản PDF đã phê duyệt.</p>
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="flt-search-all" oninput="renderAdminTheoDoiTable()" placeholder="Tìm hoạt động, đơn vị..." class="pl-8 pr-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white w-48">
               </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <a id="adm-btn-doc-dt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold items-center gap-1.5 transition">
-                <i class="fa-solid fa-file-word text-sky-600"></i> Mở Tờ trình Docs
-              </a>
-              <button type="button" onclick="admThemDongDuToan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">+ Thêm hạng mục</button>
-              <button type="button" onclick="admLuuDuToan()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold shadow-2xs transition">
-                <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu &amp; Xuất Tờ trình Docs
-              </button>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div class="space-y-0.5">
-              <div class="font-extrabold text-emerald-950 uppercase">
-                <i class="fa-solid fa-file-circle-check text-emerald-600 mr-1"></i> Bản Dự toán đã phê duyệt (Tự đồng bộ sang Quyết toán)
-              </div>
-              <div id="adm-approved-dt-status" class="text-slate-600">Chưa có tệp dự toán phê duyệt tải lên.</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <input type="file" id="adm-input-approved-dt" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" onchange="admUploadApprovedDuToan(event)">
-              <button type="button" onclick="document.getElementById('adm-input-approved-dt').click()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Tải PDF Dự toán duyệt
+              <select id="flt-donvi-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold max-w-[170px]">
+                <option value="ALL">Tất cả đơn vị</option>
+              </select>
+              <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="CHUA_NOP">Chưa nộp tờ trình</option>
+                <option value="DA_QT">Đã nộp quyết toán</option>
+              </select>
+              <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
               </button>
             </div>
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[820px]">
-              <thead class="bg-slate-50 font-bold border-b">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                 <tr>
-                  <th class="p-3 w-12 text-center">STT</th>
-                  <th class="p-3">Nội dung dự toán</th>
-                  <th class="p-3 min-w-[160px]">Đơn vị cung ứng</th>
-                  <th class="p-3 w-20 text-center">ĐVT</th>
-                  <th class="p-3 w-20 text-right">SL</th>
-                  <th class="p-3 w-32 text-right">Đơn giá (đ)</th>
-                  <th class="p-3 w-32 text-right">Thành tiền</th>
-                  <th class="p-3 w-12"></th>
+                  <th class="px-2 py-2.5 w-10 text-center">STT</th>
+                  <th class="px-3 py-2.5 min-w-[230px]">Đơn vị / Tên hoạt động</th>
+                  <th class="px-2.5 py-2.5 w-28">Thời gian</th>
+                  <th class="px-2.5 py-2.5 w-44 text-right">Kinh phí (VNĐ)</th>
+                  <th class="px-2.5 py-2.5 w-28 text-right whitespace-nowrap">Chênh lệch</th>
+                  <th class="px-2.5 py-2.5 w-52 text-center">Tiến độ hồ sơ</th>
+                  <th class="px-2.5 py-2.5 w-48">Phụ trách &amp; Ghi chú</th>
                 </tr>
               </thead>
-              <tbody id="tbody-adm-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
-              <tfoot class="bg-slate-50 font-bold border-t">
-                <tr>
-                  <td colspan="6" class="p-3.5 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
-                  <td class="p-3.5 text-right font-black text-sky-700 text-base" id="adm-dt-tong">0 đ</td>
-                  <td></td>
-                </tr>
-              </tfoot>
+              <tbody id="tbody-admin-theodoi" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tfoot-admin-theodoi" class="bg-slate-100 font-extrabold border-t-2 border-slate-300"></tfoot>
             </table>
           </div>
         </div>
+      </section>
 
-        <!-- KHỐI 3: HỒ SƠ QUYẾT TOÁN & CHỨNG TỪ -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-              <div>
-                <h3 class="font-extrabold text-sm uppercase text-slate-800">Hồ sơ Quyết toán &amp; Chứng từ thanh toán</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Kiểm tra hóa đơn điện tử, minh chứng chuyển khoản, danh sách chi tiền và xuất bộ chứng từ quyết toán.</p>
-              </div>
+      <!-- DETAIL VIEW: HỒ SƠ CHI TIẾT CHƯƠNG TRÌNH (MENU DỌC 3 BƯỚC BÊN TRÁI) -->
+      <section id="adm-view-detail" class="hidden space-y-4">
+        <input type="hidden" id="adm-select-hd-dutoan" value="">
+
+        <!-- Thanh đầu trang gọn -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="dongChiTietHoSoAdmin()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-arrow-left text-sky-600"></i> Quay lại bảng
+              </button>
+              <span id="adm-det-donvi" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-extrabold uppercase"></span>
+              <span id="adm-det-thoigian" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold"></span>
             </div>
-            <button type="button" onclick="moTrangQuyetToanTuDetailAdmin()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center gap-2 transition shrink-0">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-              <span>Mở Hồ sơ Quyết toán &amp; Chứng từ &rarr;</span>
-            </button>
+            <h2 id="adm-det-title" class="text-base font-extrabold text-slate-800 leading-snug"></h2>
           </div>
 
-          <div id="adm-det-qt-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+            <a id="adm-btn-drive-dutoan" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold items-center gap-1.5 transition">
+              <i class="fa-brands fa-google-drive text-amber-600"></i> Mở Drive
+            </a>
+            <button type="button" id="adm-det-btn-tc" onclick="admToggleToChucTrongDetail()" class="px-3 py-2 rounded-xl border font-bold transition"></button>
+            <button type="button" onclick="admMoKhoaChoDonViSua()" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold transition">
+              <i class="fa-solid fa-unlock mr-1"></i> Mở khóa sửa
+            </button>
+          </div>
+        </div>
+
+        <!-- Khung 2 cột: Menu dọc 3 bước bên trái + Nội dung bước bên phải -->
+        <div class="flex flex-col lg:flex-row gap-4 items-start">
+          <aside class="w-full lg:w-56 shrink-0 glass-card rounded-2xl p-3 space-y-1.5 text-xs font-bold lg:sticky lg:top-4">
+            <div class="px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Các bước hồ sơ</div>
+            <button type="button" id="adm-det-nav-1" onclick="chuyenAdminDetailStep(1)" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white shadow-2xs transition flex items-center gap-2.5 text-left">
+              <span id="adm-det-badge-1" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
+              <span>Kế hoạch tổ chức</span>
+            </button>
+            <button type="button" id="adm-det-nav-2" onclick="chuyenAdminDetailStep(2)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
+              <span id="adm-det-badge-2" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">2</span>
+              <span>Thẩm định Dự toán</span>
+            </button>
+            <button type="button" id="adm-det-nav-3" onclick="chuyenAdminDetailStep(3)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
+              <span id="adm-det-badge-3" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">3</span>
+              <span>Quyết toán &amp; Chứng từ</span>
+            </button>
+          </aside>
+
+          <div class="flex-1 min-w-0 w-full">
+            <!-- BƯỚC 1: KẾ HOẠCH TỔ CHỨC -->
+            <div id="adm-det-panel-1" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">1. Kế hoạch tổ chức</h3>
+                  <p id="adm-det-kh-status" class="text-xs text-slate-500 mt-1">Chưa có tệp kế hoạch tải lên.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <a id="adm-btn-doc-kh" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-lines text-indigo-600"></i> Xem file Kế hoạch
+                  </a>
+                  <input type="file" id="adm-input-upload-kh" accept=".pdf,.doc,.docx" class="hidden" onchange="admUploadKeHoachTrongDetail(event)">
+                  <button type="button" onclick="document.getElementById('adm-input-upload-kh').click()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition">
+                    <i class="fa-solid fa-upload"></i> Tải file Kế hoạch
+                  </button>
+                  <button type="button" id="adm-det-btn-bgh" onclick="admToggleBghTrongDetail()" class="px-3.5 py-2 rounded-xl border font-bold transition"></button>
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="chuyenAdminDetailStep(2)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                  Sang bước 2: Thẩm định Dự toán &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- BƯỚC 2: THẨM ĐỊNH DỰ TOÁN & TỜ TRÌNH -->
+            <div id="adm-det-panel-2" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Thẩm định Dự toán &amp; Tờ trình</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp bảng dự toán hoặc tải lên file PDF dự toán đã phê duyệt.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <a id="adm-btn-doc-dt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-word text-sky-600"></i> Mở Tờ trình Docs
+                  </a>
+                  <button type="button" onclick="admThemDongDuToan()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">+ Thêm mục</button>
+                  <button type="button" onclick="admLuuDuToan()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold shadow-2xs transition">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu &amp; Xuất Docs
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="space-y-0.5">
+                  <div class="font-extrabold text-emerald-950">
+                    <i class="fa-solid fa-file-circle-check text-emerald-600 mr-1"></i> Bản Dự toán đã phê duyệt (Tự đồng bộ sang Quyết toán)
+                  </div>
+                  <div id="adm-approved-dt-status" class="text-slate-600">Chưa có tệp dự toán phê duyệt tải lên.</div>
+                </div>
+                <div class="shrink-0">
+                  <input type="file" id="adm-input-approved-dt" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" onchange="admUploadApprovedDuToan(event)">
+                  <button type="button" onclick="document.getElementById('adm-input-approved-dt').click()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Tải PDF Dự toán duyệt
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[780px]">
+                  <thead class="bg-slate-50 font-bold border-b">
+                    <tr>
+                      <th class="p-2.5 w-10 text-center">STT</th>
+                      <th class="p-2.5">Nội dung dự toán</th>
+                      <th class="p-2.5 min-w-[150px]">Đơn vị cung ứng</th>
+                      <th class="p-2.5 w-20 text-center">ĐVT</th>
+                      <th class="p-2.5 w-20 text-right">SL</th>
+                      <th class="p-2.5 w-32 text-right">Đơn giá (đ)</th>
+                      <th class="p-2.5 w-32 text-right">Thành tiền</th>
+                      <th class="p-2.5 w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-adm-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
+                  <tfoot class="bg-slate-50 font-bold border-t">
+                    <tr>
+                      <td colspan="6" class="p-3 text-right">TỔNG DỰ TOÁN TỜ TRÌNH:</td>
+                      <td class="p-3 text-right font-black text-sky-700 text-sm" id="adm-dt-tong">0 đ</td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="button" onclick="chuyenAdminDetailStep(3)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                  Sang bước 3: Quyết toán &amp; Chứng từ &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- BƯỚC 3: QUYẾT TOÁN & CHỨNG TỪ -->
+            <div id="adm-det-panel-3" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Quyết toán &amp; Chứng từ thanh toán</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Xem tổng quan chứng từ đã nộp và mở phân hệ Quyết toán để đối soát chi tiết.</p>
+                </div>
+                <button type="button" onclick="moTrangQuyetToanTuDetailAdmin()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center gap-2 transition shrink-0">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
+                  <span>Mở Hồ sơ Quyết toán &rarr;</span>
+                </button>
+              </div>
+
+              <div id="adm-det-qt-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3334,7 +3365,28 @@
       document.getElementById("adm-view-theo-doi").classList.add("hidden");
       document.getElementById("adm-view-detail").classList.remove("hidden");
       renderAdminDetailView_(maHD);
+      chuyenAdminDetailStep(1);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function chuyenAdminDetailStep(stepNum) {
+      [1, 2, 3].forEach(n => {
+        const panel = document.getElementById(`adm-det-panel-${n}`);
+        const nav = document.getElementById(`adm-det-nav-${n}`);
+        const badge = document.getElementById(`adm-det-badge-${n}`);
+        const active = (n === stepNum);
+        if (panel) panel.classList.toggle("hidden", !active);
+        if (nav) {
+          nav.className = active
+            ? "w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white shadow-2xs transition flex items-center gap-2.5 text-left"
+            : "w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left";
+        }
+        if (badge) {
+          badge.className = active
+            ? "w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0"
+            : "w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0";
+        }
+      });
     }
 
     function dongChiTietHoSoAdmin() {
