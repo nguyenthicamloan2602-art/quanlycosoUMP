@@ -1050,14 +1050,19 @@
         allActivitiesList = rawList.filter(duDieuKienQuyetToan_);
 
         if (isAdminMode) {
-          sel.innerHTML = `<option value="">-- Tạo mới / Nhập tự do (Dành cho QTV) --</option>` +
-            allActivitiesList.map(a => `<option value="${a.maHD}">[${a.tenDonVi || "Đơn vị"}] ${a.tenHoatDong}</option>`).join("");
+          if (!allActivitiesList.length) {
+            sel.innerHTML = `<option value="">-- Chưa có hoạt động nào trong năm ${workingYear} (Tạo hồ sơ ở trang Kế hoạch & Dự toán) --</option>`;
+            if (inpTenCT) { inpTenCT.value = ""; inpTenCT.readOnly = true; }
+            return;
+          }
+          sel.innerHTML = allActivitiesList.map(a => `<option value="${a.maHD}">[${a.tenDonVi || "Đơn vị"}] ${a.tenHoatDong}</option>`).join("");
           if (inpTenCT) inpTenCT.readOnly = false;
 
-          if (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD)) {
-            sel.value = autoSelectMaHD;
-            await chonHoatDongTuDanhSach(autoSelectMaHD, true);
-          }
+          const targetMaHD = (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD))
+            ? autoSelectMaHD
+            : allActivitiesList[0].maHD;
+          sel.value = targetMaHD;
+          await chonHoatDongTuDanhSach(targetMaHD, true);
         } else {
           if (!allActivitiesList.length) {
             sel.innerHTML = `<option value="">-- Đơn vị chưa có hoạt động nào được đăng ký trong năm ${workingYear} --</option>`;
@@ -1205,11 +1210,11 @@
     }
 
     async function luuHoSoQuyetToanLenServer(isSubmitFinal, isSilent = false) {
-      if (!isAdminMode && !hoSo.maHD) {
+      if (!hoSo.maHD) {
         if (!isSilent) {
           Swal.fire(
             "Chưa chọn hoạt động",
-            "Đơn vị vui lòng chọn hoạt động trong danh sách đã đăng ký (không tự tạo mới tại phân hệ Quyết toán).",
+            "Vui lòng chọn hoạt động đã đăng ký từ danh sách (không tạo hồ sơ mới tại phân hệ Quyết toán; hãy tạo hồ sơ ở trang Kế hoạch & Dự toán trước).",
             "warning"
           );
         }
@@ -2067,7 +2072,7 @@
           <button type="button" onclick="xemMinhChungCK(${i}, 'minhChungCK')" title="Bấm để xem nhanh & copy hình ảnh" class="truncate text-left text-sky-700 hover:text-purple-700 font-semibold flex-1 min-w-0 cursor-pointer">
             <i class="fa-solid fa-image text-[11px] text-purple-500 mr-1.5"></i>${f.name}
           </button>
-          <button type="button" onclick="hoSo.quyetToan.minhChungCK.splice(${i},1); renderExtraQtFileLists(); luuHoSoQuyetToanLenServer(false, true);" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
+          <button type="button" onclick="xoaFileMinhChungQT('minhChungCK', ${i})" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
         </div>
       `).join("");
 
@@ -2084,7 +2089,7 @@
               <button type="button" onclick="xemMinhChungCK(${i}, 'hinhAnhChuongTrinh')" title="Bấm để xem nhanh & copy ảnh" class="truncate text-left text-rose-700 hover:text-rose-900 font-semibold flex-1 min-w-0 cursor-pointer">
                 <i class="fa-solid fa-camera text-[10px] mr-1"></i>${f.name}
               </button>
-              <button type="button" onclick="hoSo.quyetToan.hinhAnhChuongTrinh.splice(${i},1); renderExtraQtFileLists(); luuHoSoQuyetToanLenServer(false, true);" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
+              <button type="button" onclick="xoaFileMinhChungQT('hinhAnhChuongTrinh', ${i})" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">&times;</button>
             </div>
           `).join("");
         }
@@ -2668,7 +2673,54 @@
       }
     }
 
-    function xoaHoaDon(id) {
+
+    async function xoaFileTrenDrive_(fileId) {
+      if (!fileId) return;
+      try {
+        await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "DELETE_DRIVE_FILE", data: { fileId } })
+        });
+      } catch (e) {
+        console.warn("Lỗi xóa file trên Drive:", e);
+      }
+    }
+
+    async function xoaFileMinhChungQT(field, idx) {
+      const list = (hoSo.quyetToan && Array.isArray(hoSo.quyetToan[field])) ? hoSo.quyetToan[field] : [];
+      const item = list[idx];
+      if (!item) return;
+      const ask = await Swal.fire({
+        icon: "warning",
+        title: "Xóa tệp minh chứng?",
+        text: `Tệp "${item.name || ""}" sẽ bị xóa khỏi danh sách và chuyển vào thùng rác trên Google Drive.`,
+        showCancelButton: true,
+        confirmButtonText: "Xóa",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#dc2626"
+      });
+      if (!ask.isConfirmed) return;
+      if (item.fileId) await xoaFileTrenDrive_(item.fileId);
+      list.splice(idx, 1);
+      renderExtraQtFileLists();
+      luuHoSoQuyetToanLenServer(false, true);
+    }
+
+    async function xoaHoaDon(id) {
+      const hd = (hoSo.danhSachHoaDon || []).find(x => x.id === id);
+      if (!hd) return;
+      const ask = await Swal.fire({
+        icon: "warning",
+        title: `Xóa HĐ ${hd.soHD || ""}?`,
+        text: "Hóa đơn này sẽ bị xóa khỏi hồ sơ quyết toán và chuyển tệp gốc vào thùng rác trên Google Drive.",
+        showCancelButton: true,
+        confirmButtonText: "Xóa",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#dc2626"
+      });
+      if (!ask.isConfirmed) return;
+      if (hd.driveFileId) await xoaFileTrenDrive_(hd.driveFileId);
       hoSo.danhSachHoaDon = hoSo.danhSachHoaDon.filter(x => x.id !== id);
       delete invoiceFileCache[id];
       hoSo.danhSachGDN.forEach(g => { g.cacHoaDonDuocChon = (g.cacHoaDonDuocChon || []).filter(hid => hid !== id); });

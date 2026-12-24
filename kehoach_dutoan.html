@@ -899,18 +899,12 @@
               <i class="fa-solid fa-calculator w-4 text-center"></i>
               <span>Thẩm định Dự toán</span>
             </button>
-            <button onclick="switchAdminSubTab('quyet-toan')" id="adm-sub-quyet-toan" class="w-full px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
-              <i class="fa-solid fa-folder-open w-4 text-center"></i>
-              <span>Kiểm tra Quyết toán đơn vị</span>
+            <button onclick="moPopupTaoHoSoMoiAdmin()" class="w-full px-3.5 py-3 rounded-xl text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 transition flex items-center gap-2.5 text-left">
+              <i class="fa-solid fa-plus-circle w-4 text-center"></i>
+              <span>Tạo hồ sơ mới</span>
             </button>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 space-y-1.5">
-            <div class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-500">2. Hồ sơ của Văn phòng</div>
-            <button onclick="switchAdminSubTab('ho-so-qtv')" id="adm-sub-ho-so-qtv" class="w-full px-3.5 py-3 rounded-xl text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition flex items-center gap-2.5 text-left">
-              <i class="fa-solid fa-file-signature w-4 text-center"></i>
-              <span>Lập hồ sơ của Văn phòng</span>
-            </button>
+            <button onclick="switchAdminSubTab('quyet-toan')" id="adm-sub-quyet-toan" class="hidden"></button>
+            <button onclick="switchAdminSubTab('ho-so-qtv')" id="adm-sub-ho-so-qtv" class="hidden"></button>
           </div>
 
           <div class="pt-3 border-t border-slate-100 space-y-2.5 px-1">
@@ -969,9 +963,13 @@
                   <option value="CHUA_NOP">Chưa nộp tờ trình</option>
                   <option value="DA_QT">Đã nộp quyết toán</option>
                 </select>
+                <button type="button" onclick="moPopupTaoHoSoMoiAdmin()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold whitespace-nowrap transition shadow-2xs">
+                  <i class="fa-solid fa-plus mr-1"></i> Tạo hồ sơ
+                </button>
                 <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
                   <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
                 </button>
+                <input type="file" id="adm-quick-pdf-dutoan-input" accept=".pdf" class="hidden" onchange="xuLyTaiNhanhPdfDuToanRow(event)">
               </div>
             </div>
 
@@ -3115,6 +3113,211 @@
     // =========================================================================
     // KHU VỰC BAN QUẢN TRỊ (ADMIN)
     // =========================================================================
+
+    let __quickPdfTargetMaHD = "";
+
+    function chonFilePdfDuToanChoDong(maHD) {
+      __quickPdfTargetMaHD = maHD;
+      const inp = document.getElementById("adm-quick-pdf-dutoan-input");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    async function xuLyTaiNhanhPdfDuToanRow(event) {
+      const file = (event.target.files || [])[0];
+      event.target.value = "";
+      const maHD = __quickPdfTargetMaHD;
+      if (!maHD || !file) return;
+
+      Swal.fire({
+        title: "Đang tải PDF Dự toán & đồng bộ sang Quyết toán...",
+        text: "Hệ thống đang đọc các mục dự toán từ PDF và lưu vào thư mục Drive.",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const base64Data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        // 1. Thử bóc tách các mục dự toán từ PDF để đồng bộ sang phần Quyết toán
+        let parsedItems = [];
+        let parsedTotal = 0;
+        try {
+          const pRes = await fetch(GEMINI_BACKEND_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "parseDuToan",
+              data: { base64: base64Data, mimeType: "application/pdf", fileName: file.name }
+            })
+          });
+          const pJson = await pRes.json();
+          if (pJson && pJson.success && pJson.budget && Array.isArray(pJson.budget.items)) {
+            parsedItems = pJson.budget.items.map(it => ({
+              noiDung: String(it.noiDung || "").trim(),
+              nhaCungCap: "",
+              dvt: String(it.dvt || "Cái").trim(),
+              soLuong: Number(it.soLuong || 1),
+              donGia: Number(it.donGia || 0),
+              thanhTienDT: Number(it.thanhTienDT || 0) || Math.round((Number(it.soLuong || 1)) * (Number(it.donGia || 0))),
+              mappedHoaDonIds: [],
+              tienThucTeTuNhap: null
+            })).filter(it => it.noiDung && it.thanhTienDT > 0);
+            parsedTotal = parsedItems.reduce((s, x) => s + x.thanhTienDT, 0);
+          }
+        } catch (eParse) {
+          console.warn("Bỏ qua bước bóc tách PDF tự động:", eParse);
+        }
+
+        // 2. Lưu file PDF lên Drive, xác nhận đã duyệt và đồng bộ duToanItems
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "UPLOAD_APPROVED_DUTOAN_FILE",
+            year: workingYear,
+            data: {
+              maHD,
+              fileName: file.name,
+              mimeType: file.type || "application/pdf",
+              base64Data,
+              duToanItems: parsedItems,
+              duToanToTrinh: parsedTotal
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Lỗi tải file PDF dự toán.");
+
+        await taiDuLieuHoatDongKinhPhi();
+        Swal.fire({
+          icon: "success",
+          title: "Đã lưu & xác nhận Dự toán!",
+          html: parsedItems.length
+            ? `Đã lưu tệp PDF lên Drive và tự động đồng bộ <b>${parsedItems.length} mục dự toán</b> (${parsedTotal.toLocaleString("vi-VN")} đ) sang phân hệ Quyết toán.`
+            : "Đã lưu tệp PDF Dự toán phê duyệt lên Drive và xác nhận hoàn thành bước Dự toán.",
+          confirmButtonColor: "#0284c7"
+        });
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi tải PDF Dự toán", e.message, "error");
+      }
+    }
+
+    async function moPopupTaoHoSoMoiAdmin() {
+      const u = currentSessionUser || {};
+      const defaultUnit = u.tenDonVi || u.hoTen || "Văn phòng Đoàn - Hội";
+
+      const { value: formValues } = await Swal.fire({
+        title: `Tạo hồ sơ mới (Năm ${workingYear})`,
+        html: `
+          <div class="text-left text-xs space-y-3 mt-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tên chương trình / hoạt động *</label>
+              <input id="sw-adm-ten" type="text" placeholder="VD: Hội thi Tìm hiểu pháp luật năm ${workingYear}" class="w-full p-2.5 border border-slate-300 rounded-xl">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Đơn vị thực hiện *</label>
+                <input id="sw-adm-donvi" type="text" value="${defaultUnit.replace(/"/g, "&quot;")}" class="w-full p-2.5 border border-slate-300 rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Thời gian tổ chức</label>
+                <input id="sw-adm-thoigian" type="text" placeholder="VD: Tháng 12/${workingYear}" class="w-full p-2.5 border border-slate-300 rounded-xl">
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nguồn kinh phí</label>
+              <select id="sw-adm-nguon" class="w-full p-2.5 border border-slate-300 rounded-xl font-semibold">
+                <option value="BGH_CLB_DOAN_HOI">Nguồn CLB / Đoàn - Hội (Ban Giám hiệu duyệt)</option>
+                <option value="BGH_NGUON_KHAC">Quỹ Tập huấn / Nguồn BGH khác</option>
+                <option value="KHONG_TINH_BGH">Không xin kinh phí BGH</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="sw-adm-bgh" type="checkbox" checked class="w-4 h-4 rounded text-sky-600">
+              <span class="font-semibold text-slate-700">Đã có Ban Giám hiệu phê duyệt (cho phép lập Quyết toán ngay)</span>
+            </label>
+          </div>
+        `,
+        width: 560,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-plus mr-1"></i> Tạo hồ sơ',
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#4f46e5",
+        preConfirm: () => {
+          const ten = document.getElementById("sw-adm-ten").value.trim();
+          const donVi = document.getElementById("sw-adm-donvi").value.trim();
+          const thoiGian = document.getElementById("sw-adm-thoigian").value.trim();
+          const loaiNguon = document.getElementById("sw-adm-nguon").value;
+          const bgh = document.getElementById("sw-adm-bgh").checked;
+          if (!ten) {
+            Swal.showValidationMessage("Vui lòng nhập Tên chương trình / hoạt động!");
+            return false;
+          }
+          return { ten, donVi: donVi || defaultUnit, thoiGian, loaiNguon, bgh };
+        }
+      });
+
+      if (!formValues) return;
+
+      Swal.fire({ title: "Đang khởi tạo hồ sơ & thư mục Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const maHD = "HDKP_" + Date.now();
+        const payload = {
+          maHD,
+          role: "ADMIN",
+          namTaiChinh: workingYear,
+          tenHoatDong: formValues.ten,
+          tenChuongTrinh: formValues.ten,
+          tenDonVi: formValues.donVi,
+          username: u.username || "admin_vphsv",
+          thoiGianToChuc: formValues.thoiGian || String(workingYear),
+          loaiNguonBGH: formValues.loaiNguon,
+          bghPheDuyet: formValues.bgh,
+          chkKeHoach: formValues.bgh,
+          khongCoKinhPhiDauNam: true,
+          duToanDauNam: 0,
+          duToanToTrinh: 0
+        };
+
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "SAVE_HOAT_DONG_KINH_PHI", year: workingYear, data: payload })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể tạo hồ sơ mới.");
+
+        await taiDuLieuHoatDongKinhPhi();
+
+        const nextAct = await Swal.fire({
+          icon: "success",
+          title: "Đã tạo hồ sơ thành công!",
+          text: `Hồ sơ "${formValues.ten}" đã được tạo trong Năm ${workingYear} và khởi tạo thư mục Google Drive.`,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Mở Hồ sơ Quyết toán ngay',
+          cancelButtonText: "Ở lại Bảng theo dõi",
+          confirmButtonColor: "#0284c7"
+        });
+        if (nextAct.isConfirmed) {
+          window.location.href = `quyettoan_chungtu.html?from=admin&year=${encodeURIComponent(workingYear)}&maHD=${encodeURIComponent(maHD)}`;
+        }
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi tạo hồ sơ", e.message, "error");
+      }
+    }
+
     function switchAdminSubTab(tabName) {
       ["theo-doi", "du-toan", "quyet-toan", "ho-so-qtv"].forEach(t => {
         document.getElementById(`adm-view-${t}`).classList.add("hidden");
@@ -3323,9 +3526,20 @@
 
         const dot = (ok, title) => `<span title="${title}" class="w-5 h-5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center shrink-0 ${ok ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-500"}">${ok ? '<i class="fa-solid fa-check text-[9px]"></i>' : '•'}</span>`;
 
-        const driveLinkHtml = item.driveFolderUrl
-          ? `<a href="${item.driveFolderUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-100/80 hover:bg-amber-200 text-amber-900 text-[10.5px] font-bold"><i class="fa-brands fa-google-drive text-amber-600"></i> Thư mục Drive</a>`
-          : "";
+        const qtUrl = `quyettoan_chungtu.html?from=admin&year=${encodeURIComponent(workingYear)}&maHD=${encodeURIComponent(item.maHD)}`;
+        const hasApprovedPdf = Boolean(item.approvedDuToanFileUrl);
+        const driveLinkHtml = `
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <a href="${qtUrl}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-bold shadow-2xs transition">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Hồ sơ QT
+            </a>
+            ${item.driveFolderUrl ? `<a href="${item.driveFolderUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100/80 hover:bg-amber-200 text-amber-900 text-[10.5px] font-bold transition"><i class="fa-brands fa-google-drive text-amber-600"></i> Drive</a>` : ""}
+            <button type="button" onclick="event.stopPropagation(); chonFilePdfDuToanChoDong('${item.maHD}')" title="Tải file PDF Dự toán đã duyệt lên Drive & tự đồng bộ sang Quyết toán" class="inline-flex items-center gap-1 px-2 py-0.5 rounded ${hasApprovedPdf ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-200" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"} text-[10.5px] font-bold transition">
+              <i class="fa-solid ${hasApprovedPdf ? "fa-circle-check text-emerald-600" : "fa-file-pdf text-rose-500"}"></i> ${hasApprovedPdf ? "PDF DT đã duyệt" : "Tải PDF DT"}
+            </button>
+            ${hasApprovedPdf ? `<a href="${item.approvedDuToanFileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Xem file PDF Dự toán đã duyệt" class="inline-flex items-center px-1.5 py-0.5 rounded bg-white hover:bg-slate-100 text-sky-700 border border-slate-200 text-[10px] font-bold"><i class="fa-solid fa-up-right-from-square"></i></a>` : ""}
+          </div>
+        `;
 
         return `
           <tr class="${rowBg} transition align-top">
