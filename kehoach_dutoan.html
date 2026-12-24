@@ -374,7 +374,520 @@
           </div>
         </div>
 
-        <!-- MASTER VIEW: BẢNG THEO DÕI CHUNG (TOÀN MÀN HÌNH) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- DANH MỤC DỌC 4 BƯỚC (ĐƠN VỊ) -->
+          <aside class="lg:col-span-3 xl:col-span-3 glass-card rounded-2xl p-3.5 space-y-2 text-xs font-bold lg:sticky lg:top-4">
+            <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Danh mục hồ sơ</div>
+            <button onclick="chuyenUserStep(1)" id="ustep-btn-1" class="w-full py-3 px-3.5 rounded-xl bg-sky-600 text-white shadow-sm transition flex items-center gap-2.5 text-left">
+              <span id="ustep-badge-1" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
+              <span class="leading-snug">Thông tin chung &amp; Kinh phí</span>
+            </button>
+            <button onclick="chuyenUserStep(2)" id="ustep-btn-2" class="w-full py-3 px-3.5 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
+              <span id="ustep-badge-2" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">2</span>
+              <span class="leading-snug">Kế hoạch tổ chức</span>
+            </button>
+            <button onclick="chuyenUserStep(3)" id="ustep-btn-3" class="w-full py-3 px-3.5 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
+              <span id="ustep-badge-3" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">3</span>
+              <span class="leading-snug">Tờ trình &amp; Dự toán</span>
+            </button>
+            <button onclick="chuyenUserStep(5)" id="ustep-btn-5" class="w-full py-3 px-3.5 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left border-t border-slate-100 pt-3">
+              <span id="ustep-badge-5" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">4</span>
+              <span class="leading-snug">Danh sách tham gia</span>
+            </button>
+          </aside>
+
+          <!-- NỘI DUNG CHI TIẾT CÁC DANH MỤC (ĐƠN VỊ) -->
+          <div class="lg:col-span-9 xl:col-span-9 space-y-6 min-w-0">
+
+            <!-- KHUNG LƯU Ý CHỨNG TỪ (HIỂN THỊ Ở MỤC 3) -->
+            <div id="box-luu-y-chung-tu" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5 shadow-2xs">
+              <div class="font-black uppercase text-xs text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Quy định về chứng từ thanh toán &amp; quyết toán tài chính
+              </div>
+              <ul class="list-disc pl-5 space-y-1 leading-relaxed font-medium">
+                <li>Hóa đơn từ 5.000.000đ trở lên tại một đơn vị cung ứng cần bổ sung bảng báo giá cạnh tranh theo quy định tài chính.</li>
+                <li>Khuyến khích tách các gói mua sắm dưới 5.000.000đ; đối với khoản chi trên 5.000.000đ, vui lòng liên hệ Văn phòng Đoàn – Hội để được hướng dẫn thủ tục.</li>
+                <li>Chứng từ ủy nhiệm chi / sao kê chuyển khoản phải trùng khớp thông tin đơn vị thụ hưởng trên hóa đơn.</li>
+                <li>Hạn chế thanh toán tiền mặt; trường hợp chi tiền mặt bắt buộc có giấy xác nhận chuyển trả về tài khoản đơn vị cung ứng.</li>
+              </ul>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- DANH MỤC 1: THÔNG TIN CHUNG & KINH PHÍ DỰ KIẾN ĐẦU NĂM          -->
+            <!-- =============================================================== -->
+            <section id="view-ustep-1" class="glass-card rounded-2xl p-6 sm:p-7 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">1. Thông tin chung &amp; Dự trù kinh phí đầu năm</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Kê khai thông tin cơ bản và bảng dự trù chi tiết theo từng nguồn kinh phí.</p>
+                </div>
+                <span id="badge-step1-locked" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                  <i class="fa-solid fa-lock mr-1"></i> Đã chốt dữ liệu đăng ký
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-1.5">Tên chương trình / hoạt động <span class="text-rose-500">*</span></label>
+                  <input type="text" id="hd_ten_hoat_dong" class="w-full p-3 rounded-xl input-field font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1.5">Thời gian tổ chức dự kiến <span class="text-rose-500">*</span></label>
+                  <input type="text" id="hd_thoi_gian_to_chuc" placeholder="VD: 15-20/12/2026 hoặc Tháng 01/2027" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Đối tượng tham gia</label>
+                    <input type="text" id="hd_doi_tuong_tham_gia" placeholder="VD: Sinh viên Đại học Y Dược TPHCM" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Số lượng dự kiến</label>
+                    <input type="number" id="hd_so_luong_tham_gia" placeholder="VD: 200" class="w-full p-3 rounded-xl input-field font-bold text-sm">
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span class="font-extrabold text-slate-800 uppercase block">Nguồn kinh phí thực hiện (Tích chọn các nguồn sử dụng)</span>
+                    <span class="text-[11px] text-slate-500">Các nội dung chi từ nguồn Kinh phí Đoàn – Hội sẽ tự động chuyển sang Bảng dự toán ở Bước 3.</span>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold cursor-pointer select-none">
+                    <input type="checkbox" id="chk-hoat-dong-thay-the" onchange="toggleHoatDongThayThe_(this.checked)" class="w-4 h-4 rounded text-amber-600">
+                    <span>Hoạt động không có đăng ký đầu năm học (Phát sinh thêm)</span>
+                  </label>
+                </div>
+
+                <div id="container-nguon-kinh-phi-checkboxes" class="space-y-3"></div>
+
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200">
+                  <div class="text-slate-600 font-bold">
+                    Trong đó Kinh phí Đoàn – Hội (Trường): <span id="lbl-tong-kinh-phi-truong-dau-nam" class="font-extrabold text-indigo-700">0 đ</span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-700">
+                    Tổng dự trù kinh phí đầu năm: <span id="lbl-tong-du-toan-dau-nam" class="font-black text-sky-700 text-base">0 đ</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="wrap-btn-luu-buoc1" class="flex justify-end pt-2">
+                <button type="button" onclick="luuBuoc1()" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  <span>Lưu &amp; Chuyển sang lập Kế hoạch &rarr;</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- DANH MỤC 2: KẾ HOẠCH TỔ CHỨC (KH)                               -->
+            <!-- =============================================================== -->
+                        <section id="view-ustep-2" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <!-- THANH CÔNG CỤ TRÊN CÙNG -->
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">2. Kế hoạch tổ chức chương trình</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Soạn trực tiếp trên văn bản mẫu bên dưới hoặc tải lên tệp Kế hoạch đã ban hành của đơn vị.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="badge-step2-locked" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    <i class="fa-solid fa-lock mr-1"></i> Đã lưu &amp; khóa chỉnh sửa
+                  </span>
+                  <button type="button" id="btn-xem-truoc-kh" onclick="moXemTruocKeHoachUser()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-file-word"></i> Xuất bản xem trước &amp; Lưu
+                  </button>
+                </div>
+              </div>
+
+              <!-- THANH TẢI LÊN FILE CÓ SẴN -->
+              <div id="box-upload-kh-bar" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="space-y-0.5">
+                  <div class="font-extrabold text-indigo-950">
+                    <i class="fa-solid fa-file-arrow-up text-indigo-600 mr-1"></i> Đã có sẵn tệp Kế hoạch (.doc, .docx, .pdf)?
+                  </div>
+                  <div id="lbl-uploaded-kh-status" class="text-slate-600">
+                    Tải lên tệp Kế hoạch đã soạn để lưu trực tiếp vào hồ sơ lưu trữ của chương trình.
+                  </div>
+                </div>
+                <div class="shrink-0">
+                  <input type="file" id="input-upload-kh-file" accept=".doc,.docx,.pdf" class="hidden" onchange="xuLyTaiLenKeHoachCoSan(event)">
+                  <button type="button" id="btn-upload-kh-file" onclick="document.getElementById('input-upload-kh-file').click()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-upload"></i> Tải tệp lên
+                  </button>
+                </div>
+              </div>
+
+              <!-- BANNER KHI ĐƠN VỊ ĐÃ TỰ TẢI FILE KẾ HOẠCH LÊN (KHÓA & ẨN KHUNG SOẠN THẢO) -->
+              <div id="kh-uploaded-file-banner" class="hidden p-6 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mx-auto">
+                  <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+                <div class="space-y-1">
+                  <h4 class="font-extrabold text-sm text-emerald-950">Đã tiếp nhận tệp Kế hoạch của đơn vị</h4>
+                  <p id="kh-uploaded-banner-filename" class="text-xs font-bold text-emerald-800"></p>
+                  <p class="text-xs text-slate-600 max-w-lg mx-auto">
+                    Hồ sơ Kế hoạch đã được chốt và lưu trực tiếp vào thư mục Drive của chương trình. Chức năng soạn thảo trực tuyến đã tự động khóa để tránh trùng lặp dữ liệu.
+                  </p>
+                </div>
+                <div class="pt-1 flex justify-center gap-2">
+                  <a id="kh-uploaded-banner-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở xem tệp Kế hoạch đã tải lên
+                  </a>
+                </div>
+              </div>
+
+              <!-- TRANG SOẠN THẢO MÔ PHỎNG ĐÚNG MẪU Mau_Ke_hoach_to_chuc_v2.docx -->
+              <div id="kh-editor-sheet-wrap" class="kh-editor-sheet">
+                <!-- THANH CÔNG CỤ ĐỊNH DẠNG (RICH TEXT TOOLBAR) -->
+                <div id="kh-rich-toolbar" class="kh-rich-toolbar">
+                  <button type="button" class="kh-tb-btn" title="In đậm (Ctrl+B)" onmousedown="event.preventDefault(); khFormat('bold')"><b>B</b></button>
+                  <button type="button" class="kh-tb-btn" title="In nghiêng (Ctrl+I)" onmousedown="event.preventDefault(); khFormat('italic')"><i>I</i></button>
+                  <button type="button" class="kh-tb-btn" title="Gạch chân (Ctrl+U)" onmousedown="event.preventDefault(); khFormat('underline')"><u>U</u></button>
+                  <button type="button" class="kh-tb-btn" title="Gạch ngang" onmousedown="event.preventDefault(); khFormat('strikeThrough')"><s>S</s></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Căn trái" onmousedown="event.preventDefault(); khFormat('justifyLeft')"><i class="fa-solid fa-align-left"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn giữa" onmousedown="event.preventDefault(); khFormat('justifyCenter')"><i class="fa-solid fa-align-center"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn phải" onmousedown="event.preventDefault(); khFormat('justifyRight')"><i class="fa-solid fa-align-right"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Căn đều 2 bên" onmousedown="event.preventDefault(); khFormat('justifyFull')"><i class="fa-solid fa-align-justify"></i></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Danh sách gạch đầu dòng" onmousedown="event.preventDefault(); khFormat('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Danh sách đánh số" onmousedown="event.preventDefault(); khFormat('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn gap-1" title="Chèn bảng mới" onmousedown="event.preventDefault(); khInsertTable()"><i class="fa-solid fa-table"></i><span class="hidden sm:inline">Thêm bảng</span></button>
+                  <button type="button" class="kh-tb-btn" title="Thêm dòng vào bảng đang chọn" onmousedown="event.preventDefault(); khAddTableRow()"><i class="fa-solid fa-plus"></i> Dòng</button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn" title="Hoàn tác" onmousedown="event.preventDefault(); khFormat('undo')"><i class="fa-solid fa-rotate-left"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Làm lại" onmousedown="event.preventDefault(); khFormat('redo')"><i class="fa-solid fa-rotate-right"></i></button>
+                  <button type="button" class="kh-tb-btn" title="Xóa định dạng" onmousedown="event.preventDefault(); khFormat('removeFormat')"><i class="fa-solid fa-eraser"></i></button>
+                </div>
+                <div class="kh-a4-canvas space-y-3" spellcheck="false">
+
+                  <!-- TIÊU ĐỀ CƠ QUAN BAN HÀNH -->
+                  <div class="text-left space-y-0.5">
+                    <div class="text-[13px] font-bold uppercase leading-tight">HỘI SINH VIÊN VIỆT NAM THÀNH PHỐ HỒ CHÍ MINH</div>
+                    <div class="text-[13px] font-bold uppercase leading-tight">BCH ĐẠI HỌC Y DƯỢC TPHCM</div>
+                  </div>
+
+                  <!-- DÒNG SỐ KÝ HIỆU & NGÀY THÁNG -->
+                  <div class="flex flex-wrap justify-between items-center gap-2 pt-1 text-[13.5px]">
+                    <div>
+                      Số: <input type="text" id="kh_so_ky_hieu" value="   /KH-BTK" disabled
+                        oninput="if(hoSo.keHoach) hoSo.keHoach.soKyHieu = this.value"
+                        class="kh-doc-inline-input w-28 text-center">
+                    </div>
+                    <div id="kh-doc-header-ngay" class="italic">TP. Hồ Chí Minh, ngày ... tháng ... năm 2026</div>
+                  </div>
+
+                  <!-- TIÊU ĐỀ KẾ HOẠCH -->
+                  <div class="text-center pt-2 pb-1 space-y-0.5">
+                    <div class="text-[15.5px] font-bold uppercase tracking-wide">KẾ HOẠCH</div>
+                    <div class="text-[14.5px] font-bold">
+                      Tổ chức <span id="kh-doc-title-chuongtrinh"></span>
+                    </div>
+                    <div class="text-center tracking-widest text-xs pt-0.5">———</div>
+                  </div>
+
+                  <!-- I. MỤC ĐÍCH, YÊU CẦU -->
+                  <div class="space-y-1.5">
+                    <div class="font-bold">I. MỤC ĐÍCH, YÊU CẦU:</div>
+                    <div class="pl-4 space-y-1.5">
+                      <div>
+                        <div class="font-bold">1. Mục đích:</div>
+                        <div id="kh_muc_dich" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
+                      </div>
+                      <div>
+                        <div class="font-bold">2. Yêu cầu:</div>
+                        <div id="kh_yeu_cau" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- II. NỘI DUNG CHƯƠNG TRÌNH -->
+                  <div class="space-y-1.5">
+                    <div class="font-bold">II. NỘI DUNG CHƯƠNG TRÌNH:</div>
+                    <div class="pl-4 space-y-1.5">
+                      <div>
+                        <span class="font-bold">1. Thời gian:</span>
+                        <span id="kh-doc-thoigian" class="ml-1">---</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-bold">2. Địa điểm:</span>
+                        <input type="text" id="kh_dia_diem" placeholder="Nhập địa điểm tổ chức (VD: Giảng đường 3D, Đại học Y Dược TP. Hồ Chí Minh)..." class="kh-doc-inline-input flex-1 min-w-[260px]">
+                      </div>
+                      <div>
+                        <div class="font-bold">3. Đối tượng tham gia:</div>
+                        <div id="kh-doc-doituong" class="pl-2">---</div>
+                      </div>
+                      <div>
+                        <div class="font-bold">4. Nội dung:</div>
+                        <div id="kh_noi_dung" contenteditable="true" spellcheck="false" data-placeholder="- Nhập chi tiết nội dung, hình thức tổ chức chương trình..." class="kh-doc-richtext mt-0.5" style="min-height:96px;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- III. KINH PHÍ THỰC HIỆN VÀ QUYỀN LỢI SINH VIÊN THAM GIA -->
+                  <div class="space-y-1.5">
+                    <div class="font-bold">III. KINH PHÍ THỰC HIỆN VÀ QUYỀN LỢI SINH VIÊN THAM GIA:</div>
+                    <div class="pl-4 space-y-1.5">
+                      <div>
+                        <div class="font-bold">1. Nguồn kinh phí:</div>
+                        <div id="kh-doc-nguon-kinh-phi" class="pl-2 space-y-0.5"></div>
+                      </div>
+                      <div>
+                        <span class="font-bold">2. Dự trù kinh phí:</span> Bảng dự trù kinh phí đính kèm theo Kế hoạch.
+                      </div>
+                      <div class="space-y-1.5">
+                        <div class="font-bold">3. Quyền lợi sinh viên tham gia: <span class="font-normal italic text-[13px]">(Tích chọn mục ĐGRL theo QĐ 1714/QĐ-ĐHYD)</span></div>
+                        <div id="kh-quyen-loi-checklist" class="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 max-h-48 overflow-y-auto text-[13px]"></div>
+                        <div id="kh_quyen_loi_khac" contenteditable="true" spellcheck="false" data-placeholder="- Nhập thêm quyền lợi khác nếu có..." class="kh-doc-richtext"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- IV. TỔ CHỨC THỰC HIỆN -->
+                  <div class="space-y-1.5">
+                    <div class="font-bold">IV. TỔ CHỨC THỰC HIỆN:</div>
+                    <div class="pl-4 space-y-2">
+                      <div>
+                        <div class="font-bold">1. Ban Chỉ đạo:</div>
+                        <ul class="pl-2 space-y-0.5 text-[13.5px]">
+                          <li>- PGS. TS. Nguyễn Văn Chinh - Phó Hiệu Trưởng Đại học Y Dược TP. Hồ Chí Minh;</li>
+                          <li>- ThS. BS. Nguyễn Hoài Phong - Ủy viên Ban Thường vụ Đảng ủy Đại học Y Dược TP. Hồ Chí Minh;</li>
+                          <li>- TS. Huỳnh Hồ Ngọc Quỳnh - Trưởng phòng Công tác sinh viên;</li>
+                          <li>- TS. BS. Nguyễn Ngọc Tú - Bí thư Đoàn Đại học Y Dược TP. Hồ Chí Minh;</li>
+                          <li>- Đ/c Nguyễn Hoàng Nhật Uyên - Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh;</li>
+                          <li>- CN. Nguyễn Văn Thiên - Phó Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh.</li>
+                        </ul>
+                      </div>
+                      <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                          <div class="font-bold">2. Ban Tổ chức:</div>
+                          <button type="button" id="btn-them-btc-kh" onclick="themDongBanToChucKH()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded text-[12px] font-sans font-bold">+ Thêm thành viên BTC</button>
+                        </div>
+                        <div class="border border-slate-300 rounded overflow-hidden">
+                          <div class="grid grid-cols-12 gap-2 bg-slate-100 px-2.5 py-1.5 font-bold text-[13px] border-b border-slate-300">
+                            <div class="col-span-5">Họ và tên</div>
+                            <div class="col-span-3">Lớp</div>
+                            <div class="col-span-4">Vai trò</div>
+                          </div>
+                          <div id="kh-btc-list" class="p-2 space-y-1.5 bg-white"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- V. TIẾN ĐỘ THỰC HIỆN -->
+                  <div class="space-y-1">
+                    <div class="font-bold">V. TIẾN ĐỘ THỰC HIỆN:</div>
+                    <div class="pl-4">
+                      <div id="kh_tien_do" contenteditable="true" spellcheck="false" class="kh-doc-richtext" style="min-height:74px;"></div>
+                    </div>
+                  </div>
+
+                  <!-- CÂU KẾT VĂN BẢN -->
+                  <div class="pt-1 indent-6">
+                    Trên đây là Kế hoạch tổ chức <span id="kh-doc-closing-chuongtrinh" class="font-semibold"></span> của <span id="kh-doc-closing-donvi" class="font-semibold"></span> trực thuộc Hội Sinh viên Việt Nam Đại học Y Dược TP. Hồ Chí Minh./.
+                  </div>
+
+                  <!-- KHỐI XÁC NHẬN & PHÊ DUYỆT (3 CHỮ KÝ CHUẨN MẪU) -->
+                  <div class="pt-3 space-y-6 text-center text-[13px]">
+                    <div class="grid grid-cols-2 gap-4">
+                      <div class="space-y-12">
+                        <div>
+                          <div class="font-bold uppercase">XÁC NHẬN CỦA ĐOÀN ĐH Y DƯỢC TPHCM</div>
+                          <div class="font-bold uppercase">BÍ THƯ</div>
+                        </div>
+                        <div class="font-bold">Nguyễn Ngọc Tú</div>
+                      </div>
+                      <div class="space-y-12">
+                        <div>
+                          <div class="font-bold uppercase">TM. BTK HSV ĐH Y DƯỢC TPHCM</div>
+                          <div class="font-bold uppercase">PHÓ CHỦ TỊCH</div>
+                        </div>
+                        <div class="font-bold">Nguyễn Văn Thiên</div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-12 pt-1">
+                      <div>
+                        <div class="font-bold uppercase">DUYỆT CỦA BAN GIÁM HIỆU</div>
+                        <div class="font-bold uppercase">PHÓ HIỆU TRƯỞNG</div>
+                      </div>
+                      <div class="font-bold">Nguyễn Văn Chinh</div>
+                    </div>
+                  </div>
+
+                  <!-- NƠI NHẬN -->
+                  <div class="pt-2 border-t border-dashed border-slate-300 text-[12.5px] space-y-0.5">
+                    <div class="font-bold italic">Nơi nhận:</div>
+                    <div>- Ban Giám hiệu;</div>
+                    <div>- BTV Đoàn ĐHYD;</div>
+                    <div>- BTK HSV ĐHYD;</div>
+                    <div class="flex items-center gap-1">
+                      <span>-</span>
+                      <input type="text" id="kh_noi_nhan_donvi"
+                        placeholder="Nhập tên đơn vị nhận (VD: Đội Cộng tác viên Văn phòng)..."
+                        class="kh-doc-inline-input flex-1 min-w-[220px]">
+                      <span>;</span>
+                    </div>
+                    <div>- Lưu: VPHSVNT.</div>
+                  </div>
+
+                </div>
+              </div>
+            </section>
+            
+            <!-- =============================================================== -->
+            <!-- DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ                         -->
+            <!-- =============================================================== -->
+            <section id="view-ustep-3" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div id="dt-lock-banner" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+                <div class="font-black uppercase text-sm text-amber-900">
+                  <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa mục lập Dự toán kinh phí
+                </div>
+                <p>Mục này mở khóa khi hoạt động có đăng ký nguồn <b>Kinh phí Đoàn – Hội</b> và đã hoàn thiện <b>Kế hoạch tổ chức</b>.</p>
+              </div>
+
+              <div id="dt-form-wrap" class="space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
+                  <div>
+                    <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">3. Tờ trình &amp; Bảng dự toán kinh phí</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Kê khai các hạng mục chi tiết hoặc nạp từ tệp Word/Excel và kiểm tra bản Tờ trình trước khi lưu.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="badge-step3-locked" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                      <i class="fa-solid fa-lock mr-1"></i> Đã lưu &amp; khóa chỉnh sửa
+                    </span>
+                    <button type="button" id="btn-them-dong-dt" onclick="themDongUserDuToan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                      + Thêm hạng mục
+                    </button>
+                    <button type="button" id="btn-tra-cuu-dt" onclick="aiGoiYDuToanChoDong()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-magnifying-glass-dollar"></i> Tra cứu định mức &amp; NCC
+                    </button>
+                    <button type="button" id="btn-xem-truoc-dt" onclick="moXemTruocDuToanUser()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                      <i class="fa-solid fa-file-word"></i> Xem trước Tờ trình &amp; Lưu
+                    </button>
+                  </div>
+                </div>
+
+                <!-- KHUNG NẠP NHANH TỪ FILE WORD (.docx) HOẶC EXCEL (.xlsx/.xls) -->
+                <div id="box-upload-dt-file" class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div class="space-y-0.5">
+                    <div class="font-extrabold text-sky-950">
+                      <i class="fa-solid fa-file-import text-sky-600 mr-1"></i> Nhập nhanh bảng dự toán từ tệp Word hoặc Excel có sẵn
+                    </div>
+                    <div class="text-slate-600">
+                      Chọn tệp <b>.docx, .xlsx, .xls</b> chứa bảng dự toán (các cột: <i>STT, Nội dung chi, ĐVT, Số lượng, Đơn giá, Thành tiền</i>). Hệ thống sẽ tự động đọc dữ liệu lên bảng bên dưới để kiểm tra và lưu.
+                    </div>
+                  </div>
+                  <div class="shrink-0">
+                    <input type="file" id="input-import-dt-file" accept=".docx,.xlsx,.xls,.pdf" class="hidden" onchange="xuLyNhapDuToanTuWordExcel(event)">
+                    <button type="button" id="btn-import-dt-file" onclick="document.getElementById('input-import-dt-file').click()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-2xs">
+                      <i class="fa-solid fa-file-arrow-up"></i> Nạp từ Word / Excel / PDF
+                    </button>
+                  </div>
+                </div>
+
+                <div id="ai-suggestion-box" class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 space-y-1.5"></div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden min-w-[920px]">
+                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th class="p-3 w-12 text-center">STT</th>
+                        <th class="p-3 min-w-[210px]">Nội dung chi dự toán</th>
+                        <th class="p-3 min-w-[170px]">Đơn vị cung ứng / NCC</th>
+                        <th class="p-3 w-20 text-center">ĐVT</th>
+                        <th class="p-3 w-20 text-right">SL</th>
+                        <th class="p-3 w-32 text-right">Đơn giá (đ)</th>
+                        <th class="p-3 w-32 text-right">Thành tiền</th>
+                        <th class="p-3 w-20 text-center">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-user-dutoan" class="divide-y divide-slate-100 bg-white"></tbody>
+                    <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                      <tr>
+                        <td colspan="6" class="p-3.5 text-right text-slate-600">TỔNG KINH PHÍ DỰ TOÁN TỜ TRÌNH:</td>
+                        <td class="p-3.5 text-right font-black text-sky-700 text-base" id="user-dt-tong">0 đ</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- DANH MỤC 4: DANH SÁCH THAM GIA (BTC & NGƯỜI THAM GIA)           -->
+            <!-- =============================================================== -->
+            <section id="view-ustep-5" class="hidden glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold uppercase text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-users text-indigo-600"></i> 4. Danh sách tham gia (Ban Tổ chức &amp; Sinh viên tham dự)
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-1">
+                    Sử dụng tệp bảng tính <b>(.xlsx)</b> gồm 2 trang tính: <b>BTC</b> và <b>Nguoi_tham_gia</b> (mỗi trang gồm 5 cột: <b>STT, MSSV, Họ tên, Trường/Khoa, Lớp</b>).
+                  </p>
+                </div>
+                <button type="button" onclick="taiFileMauDrlChung()" class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-excel"></i> Tải biểu mẫu danh sách (.xlsx)
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Ngày tổ chức thực tế</label>
+                  <input type="date" id="drlNgayToChuc" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm font-semibold text-slate-700">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn tệp Excel danh sách (.xlsx)</label>
+                  <input type="file" id="fileDanhSachDrlChung" accept=".xlsx,.xls" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700">
+                </div>
+
+                <div>
+                  <button type="button" id="btnGuiDrlChung" onclick="guiDanhSachDrlChung()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Nộp danh sách về Văn phòng</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- KHU VỰC BAN QUẢN TRỊ (ADMIN)                                          -->
+    <!-- ===================================================================== -->
+    <div id="admin-section" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán đăng ký đầu năm</span>
+          <div id="adm-stat-dtdk" class="text-2xl font-black text-slate-800">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng kinh phí dự trù ban đầu</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán theo tờ trình</span>
+          <div id="adm-stat-dtduyet" class="text-2xl font-black text-sky-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng kinh phí trình phê duyệt</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Quyết toán thực tế</span>
+          <div id="adm-stat-thucte" class="text-2xl font-black text-emerald-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Tổng chứng từ thanh toán thực tế</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Chênh lệch kinh phí</span>
+          <div id="adm-stat-chenhlech" class="text-2xl font-black text-indigo-700">0 đ</div>
+          <p class="text-[11px] text-slate-500">Dự toán tờ trình − Thực tế</p>
+        </div>
+      </div>
+
+      <!-- MASTER VIEW: BẢNG THEO DÕI CHUNG (TOÀN MÀN HÌNH) -->
       <section id="adm-view-theo-doi" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <!-- Hàng 1: Tiêu đề + Tab nguồn + Sheet + Duy nhất 1 nút Tạo hồ sơ -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -2842,7 +3355,6 @@
       document.getElementById("adm-det-thoigian").innerText = `Thời gian: ${item.thoiGianToChuc || "---"}`;
       document.getElementById("adm-det-title").innerText = item.tenHoatDong || item.tenChuongTrinh || "";
 
-      // Trạng thái tổ chức
       const st3 = Boolean(item.chkToChucXong);
       const btnTc = document.getElementById("adm-det-btn-tc");
       if (btnTc) {
@@ -2852,9 +3364,7 @@
         btnTc.innerHTML = st3 ? `<i class="fa-solid fa-check mr-1"></i> Đã tổ chức` : `Xác nhận đã tổ chức`;
       }
 
-      // Khối 1: Kế hoạch tổ chức
       const khApproved = Boolean(item.bghPheDuyet || item.chkKeHoach);
-      const khLink = item.uploadedKeHoachFileUrl || item.keHoachDocUrl || "";
       const khStatusEl = document.getElementById("adm-det-kh-status");
       if (khStatusEl) {
         if (item.uploadedKeHoachFileName) {
@@ -2873,10 +3383,8 @@
         btnBgh.innerHTML = khApproved ? `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> BGH đã duyệt KH` : `Xác nhận BGH duyệt KH`;
       }
 
-      // Khối 2: Thẩm định Dự toán
       renderAdminDuToanEditor();
 
-      // Khối 3: Tóm tắt Quyết toán & Chứng từ
       const hds = Array.isArray(item.danhSachHoaDon) ? item.danhSachHoaDon : [];
       const qt = item.quyetToan || { minhChungCK: [], hinhAnhChuongTrinh: [] };
       const dtToTrinh = Number(item.duToanToTrinh || 0);
