@@ -196,20 +196,28 @@
           </div>
         </div>
 
-        <!-- Cột 2: Dự toán đã duyệt / Nạp file -->
+        <!-- Cột 2: Tờ trình dự toán (Chỉ xem đối chứng, đồng bộ từ trang Kế hoạch - Dự toán) -->
         <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-3 flex flex-col justify-between">
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1.5">
               <span class="text-xs font-extrabold text-emerald-900 uppercase flex items-center gap-1.5">
                 <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> 2. Tờ trình dự toán
               </span>
-              <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 mục</span>
+              <div class="flex items-center gap-1.5">
+                <a id="link-file-dt-doi-chung" href="#" target="_blank" rel="noopener noreferrer" title="Mở tệp Dự toán đã duyệt" class="hidden w-6 h-6 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 items-center justify-center transition shadow-2xs">
+                  <i class="fa-solid fa-file-pdf text-[11px]"></i>
+                </a>
+                <button type="button" onclick="reloadDuToanTuSheet(this)" title="Đồng bộ lại dự toán từ trang Kế hoạch &amp; Dự toán" class="w-6 h-6 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center transition shadow-2xs">
+                  <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
+                </button>
+                <span id="badge-so-dt" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 mục</span>
+              </div>
             </div>
 
-            <input type="file" id="input-file-dutoan" accept=".docx,.xlsx,.xls,.pdf" class="hidden" onchange="xuLyTaiFileDuToan(event)">
-            <button onclick="document.getElementById('input-file-dutoan').click()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
-              <i class="fa-solid fa-upload"></i> Nạp Dự toán
-            </button>
+            <div class="px-2.5 py-1.5 rounded-lg bg-white/80 border border-emerald-200/70 text-[11px] text-emerald-900">
+              <i class="fa-solid fa-eye text-emerald-600 mr-1"></i> Chỉ xem đối chứng — cập nhật từ <strong>Kế hoạch &amp; Dự toán</strong>.
+            </div>
+
             <div id="container-tom-tat-du-toan" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
           </div>
 
@@ -1200,7 +1208,13 @@
                   });
                   hasNewSync = true;
                 }
-              } else if (fName.startsWith("HD_")) {
+              } else if (
+                fName.startsWith("HD_") ||
+                (!fName.startsWith("UNC_") && !fName.startsWith("IMG_") && !fName.startsWith("VatPham_") &&
+                 f.mimeType !== "application/vnd.google-apps.document" &&
+                 f.mimeType !== "application/vnd.google-apps.spreadsheet" &&
+                 /\.(pdf|xml|jpg|jpeg|png|webp)$/i.test(fName))
+              ) {
                 const existedHd = (hoSo.danhSachHoaDon || []).some(h => h.driveFileId === f.fileId || h.driveFileName === fName);
                 if (!existedHd) {
                   const soHdGuess = (fName.match(/(\d+)\.[^.]+$/) || [])[1] || fName.replace(/^HD_/, "").replace(/\.[^.]+$/, "");
@@ -1900,6 +1914,7 @@
       }
 
       document.getElementById("modal-review-hd").classList.add("hidden");
+      isDirtyQT = true;
       renderAll();
       luuHoSoQuyetToanLenServer(false, true);
       if (pendingReviewQueue.length > 0) moHoaDonTiepTheoTrongHangDoi();
@@ -2508,10 +2523,71 @@
       if (btnEl) btnEl.disabled = true;
       try {
         await taiDanhSachHoatDongTuSheet(targetMaHD);
+
+        // Nếu có hóa đơn đồng bộ từ Drive đang có tongTien = 0 -> tự đọc lại dữ liệu & lưu lên Sheet
+        const needParse = (hoSo.danhSachHoaDon || []).filter(h => h.driveFileId && Number(h.tongTien || 0) === 0);
+        if (needParse.length > 0) {
+          Swal.fire({ title: `Đang khôi phục ${needParse.length} hóa đơn từ Drive...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          for (const hd of needParse) {
+            try {
+              const rFile = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DRIVE_FILE_BASE64&fileId=${encodeURIComponent(hd.driveFileId)}&t=${Date.now()}`);
+              const jFile = await rFile.json();
+              if (!jFile || !jFile.success || !jFile.base64) continue;
+              const isXml = String(jFile.fileName || hd.driveFileName || "").toLowerCase().endsWith(".xml") || String(jFile.mimeType || "").includes("xml");
+              let parsed = null;
+              if (isXml) {
+                const xmlStr = new TextDecoder("utf-8").decode(Uint8Array.from(atob(jFile.base64), c => c.charCodeAt(0)));
+                parsed = phanTichHoaDonXML(xmlStr);
+              } else {
+                parsed = await goiBackendTrichXuatHoaDon(jFile.base64, jFile.mimeType || "application/pdf");
+              }
+              if (parsed) {
+                Object.assign(hd, {
+                  donViBan: parsed.donViBan || hd.donViBan,
+                  mst: parsed.mst || hd.mst || "",
+                  dienThoai: parsed.dienThoai || hd.dienThoai || "",
+                  diaChi: parsed.diaChi || hd.diaChi || "TP. Hồ Chí Minh",
+                  soHD: parsed.soHD || hd.soHD,
+                  ngayHD: parsed.ngayHD || hd.ngayHD,
+                  stk: parsed.stk || hd.stk || "",
+                  nganHang: parsed.nganHang || hd.nganHang || "",
+                  items: Array.isArray(parsed.items) ? parsed.items : [],
+                  tongTien: Number(parsed.tongTien || 0)
+                });
+                chuanHoaKhopTongTienHoaDon_(hd);
+              }
+            } catch (eOne) {
+              console.warn("Lỗi khôi phục HĐ từ Drive:", eOne);
+            }
+          }
+          await luuHoSoQuyetToanLenServer(false, true);
+          Swal.close();
+        }
+
         renderAll();
-        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã tải lại (${(hoSo.danhSachHoaDon || []).length} HĐ)`, showConfirmButton: false, timer: 1400 });
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã tải lại (${(hoSo.danhSachHoaDon || []).length} HĐ)`, showConfirmButton: false, timer: 1600 });
       } catch (e) {
+        Swal.close();
         Swal.fire({ toast: true, position: "top-end", icon: "error", title: "Lỗi tải lại hóa đơn", showConfirmButton: false, timer: 1800 });
+      } finally {
+        if (icon) icon.classList.remove("fa-spin");
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+
+    async function reloadDuToanTuSheet(btnEl) {
+      const targetMaHD = (hoSo && hoSo.maHD) || document.getElementById("select-activity-from-sheet")?.value || "";
+      if (!targetMaHD) return;
+      const icon = btnEl ? btnEl.querySelector("i") : null;
+      if (icon) icon.classList.add("fa-spin");
+      if (btnEl) btnEl.disabled = true;
+      try {
+        await taiDanhSachHoatDongTuSheet(targetMaHD);
+        renderAll();
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: `Đã đồng bộ dự toán (${(hoSo.duToanItems || []).length} mục)`, showConfirmButton: false, timer: 1500 });
+      } catch (e) {
+        Swal.fire({ toast: true, position: "top-end", icon: "error", title: "Lỗi đồng bộ dự toán", showConfirmButton: false, timer: 1800 });
       } finally {
         if (icon) icon.classList.remove("fa-spin");
         if (btnEl) btnEl.disabled = false;
@@ -2736,8 +2812,21 @@
       document.getElementById("badge-so-dt").innerText = `${hoSo.duToanItems.length} mục`;
       document.getElementById("lbl-tong-tien-dt-header").innerText = `${tongDt.toLocaleString("vi-VN")} đ`;
 
+      const dtLinkEl = document.getElementById("link-file-dt-doi-chung");
+      const dtFileUrl = hoSo.approvedDuToanFileUrl || hoSo.duToanDocUrl || "";
+      if (dtLinkEl) {
+        if (dtFileUrl) {
+          dtLinkEl.href = dtFileUrl;
+          dtLinkEl.classList.remove("hidden");
+          dtLinkEl.classList.add("flex");
+        } else {
+          dtLinkEl.classList.add("hidden");
+          dtLinkEl.classList.remove("flex");
+        }
+      }
+
       if (!hoSo.duToanItems.length) {
-        dtContainer.innerHTML = `<div class="py-3 text-center text-xs text-slate-400">Chưa có mục dự toán nào</div>`;
+        dtContainer.innerHTML = `<div class="py-3 text-center text-xs text-slate-400">Chưa có dự toán từ bên Kế hoạch</div>`;
       } else {
         dtContainer.innerHTML = hoSo.duToanItems.map((dt, idx) => `
           <div class="p-2 rounded-lg bg-white border border-emerald-100 flex justify-between items-center gap-2">
