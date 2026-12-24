@@ -909,7 +909,11 @@
       const maHD = params.get("maHD") || (hoSo && hoSo.maHD) || "";
 
       if (from === "kehoach") {
-        const qs = new URLSearchParams({ year: String(workingYear), ...(maHD ? { maHD } : {}) });
+        const qs = new URLSearchParams({
+          ...(isAdminMode ? { from: "admin" } : { from: "user" }),
+          year: String(workingYear),
+          ...(maHD ? { maHD } : {})
+        });
         window.location.href = `kehoach_dutoan.html?${qs.toString()}`;
         return;
       }
@@ -976,8 +980,9 @@
       } catch (e) {}
 
       const u = currentSessionUser || {};
+      const roleParam = (params.get("role") || "").toLowerCase();
       const roleStr = String(u.role || "").toUpperCase();
-      isAdminMode = (fromParam === "admin") || (fromParam !== "user" && (roleStr.includes("ADMIN") || roleStr.includes("QTV")));
+      isAdminMode = (fromParam === "admin") || (roleParam === "admin") || (fromParam !== "user" && (roleStr.includes("ADMIN") || roleStr.includes("QTV")));
 
       const urlYear = params.get("year");
       const urlMaHD = params.get("maHD");
@@ -1008,9 +1013,11 @@
       const sel = document.getElementById("select-activity-from-sheet");
       const inpTenCT = document.getElementById("inp_ten_chuong_trinh");
       const u = currentSessionUser || {};
-      const fromParam = (new URLSearchParams(window.location.search).get("from") || "").toLowerCase();
+      const urlParamsNow = new URLSearchParams(window.location.search);
+      const fromParam = (urlParamsNow.get("from") || "").toLowerCase();
+      const roleParam = (urlParamsNow.get("role") || "").toLowerCase();
       const roleStr = String(u.role || "").toUpperCase();
-      isAdminMode = (fromParam === "admin") || (fromParam !== "user" && (roleStr.includes("ADMIN") || roleStr.includes("QTV")));
+      isAdminMode = (fromParam === "admin") || (roleParam === "admin") || (fromParam !== "user" && (roleStr.includes("ADMIN") || roleStr.includes("QTV")));
 
       try {
         const qs = new URLSearchParams({
