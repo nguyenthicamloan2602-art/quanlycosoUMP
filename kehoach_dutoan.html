@@ -285,7 +285,7 @@
       <div class="flex items-center gap-3.5">
         <button onclick="quayLaiPortalChinh()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-2xs shrink-0">
           <i class="fa-solid fa-arrow-left text-sky-600"></i>
-          <span>Quay lại cổng chính</span>
+          <span id="lbl-btn-back-main">Quay lại cổng chính</span>
         </button>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-800 uppercase tracking-tight">
@@ -988,9 +988,6 @@
         <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="dongChiTietHoSoAdmin()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-arrow-left text-sky-600"></i> Quay lại bảng
-              </button>
               <span id="adm-det-donvi" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-extrabold uppercase"></span>
               <span id="adm-det-thoigian" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold"></span>
             </div>
@@ -1660,6 +1657,8 @@
     function moWorkspaceUser_(stepIdx) {
       document.getElementById("step-init-folder").classList.add("hidden");
       document.getElementById("workspace-container").classList.remove("hidden");
+      const lblBack = document.getElementById("lbl-btn-back-main");
+      if (lblBack) lblBack.innerText = "Quay lại danh sách";
       document.getElementById("user-workspace-bar").classList.remove("hidden");
       document.getElementById("lbl-ten-chuong-trinh-active").innerText = hoSo.tenChuongTrinh;
 
@@ -1673,6 +1672,8 @@
     function quayVeDanhSachHoatDongUser() {
       document.getElementById("workspace-container").classList.add("hidden");
       document.getElementById("user-workspace-bar").classList.add("hidden");
+      const lblBack = document.getElementById("lbl-btn-back-main");
+      if (lblBack) lblBack.innerText = "Quay lại cổng chính";
       document.getElementById("box-luu-y-chung-tu").classList.add("hidden");
       document.getElementById("step-init-folder").classList.remove("hidden");
       document.getElementById("hs_ten_chuong_trinh").value = "";
@@ -3364,6 +3365,8 @@
 
       document.getElementById("adm-view-theo-doi").classList.add("hidden");
       document.getElementById("adm-view-detail").classList.remove("hidden");
+      const lblBack = document.getElementById("lbl-btn-back-main");
+      if (lblBack) lblBack.innerText = "Quay lại bảng theo dõi";
       renderAdminDetailView_(maHD);
       chuyenAdminDetailStep(1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3393,6 +3396,8 @@
       activeAdminDetailMaHD = "";
       document.getElementById("adm-view-detail").classList.add("hidden");
       document.getElementById("adm-view-theo-doi").classList.remove("hidden");
+      const lblBack = document.getElementById("lbl-btn-back-main");
+      if (lblBack) lblBack.innerText = "Quay lại cổng chính";
       renderAdminTheoDoiTable();
     }
 
