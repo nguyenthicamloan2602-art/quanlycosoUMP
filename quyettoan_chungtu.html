@@ -276,8 +276,12 @@
                   <i class="fa-solid fa-link"></i> Copy Form
                 </button>
                 <button type="button" onclick="kiemTraStkDanhSachChi()"
-                  class="col-span-2 py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-2xs transition text-[11px]">
-                  <i class="fa-solid fa-qrcode"></i> Kiểm tra STK &amp; Quét QR
+                  class="py-2 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-1 shadow-2xs transition text-[11px]">
+                  <i class="fa-solid fa-qrcode"></i> STK &amp; QR
+                </button>
+                <button type="button" onclick="xemTienDoDanhSachChi()"
+                  class="py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold flex items-center justify-center gap-1 shadow-2xs transition text-[11px]">
+                  <i class="fa-solid fa-list-check"></i> Tiến độ điền
                 </button>
               </div>
               <p id="lbl-ds-chi-helper" class="text-[11px] text-emerald-800 font-medium leading-relaxed">
@@ -693,6 +697,25 @@
     </div>
   </div>
 
+
+  <!-- MODAL THEO DÕI TIẾN ĐỘ ĐIỀN DANH SÁCH CHI TIỀN -->
+  <div id="modal-tiendo-danh-sach-chi" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+        <div>
+          <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-amber-600"></i> Tiến độ điền Danh sách chi tiền
+          </h4>
+          <p id="tiendo-modal-summary" class="text-[11px] text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="document.getElementById('modal-tiendo-danh-sach-chi').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="tiendo-modal-body" class="p-4 overflow-y-auto bg-slate-100 flex-1 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
   <script>
     const GEMINI_BACKEND_URL = "https://script.google.com/macros/s/AKfycbzyYiPqJr-2_-pN1LZMInJOUhqp6zIiNjl2CCe6qfAVfnyiskXwW9wMWAzEoC9bvsja/exec";
     const DEFAULT_DON_VI = "Đoàn Đại học Y Dược TP. Hồ Chí Minh";
@@ -918,7 +941,7 @@
 
     async function quayLaiTrangTruoc() {
       // Nếu đang mở modal xem trước / đối soát / QR -> đóng modal trước, không thoát trang
-      const modals = ["modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi"];
+      const modals = ["modal-xem-ck", "modal-preview", "modal-review-hd", "modal-qr-danh-sach-chi", "modal-tiendo-danh-sach-chi"];
       for (const id of modals) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) {
@@ -3479,11 +3502,27 @@
           `;
         }).join("");
 
+        const dsBreakdown = (hoSo.danhSachChiSheet && Array.isArray(hoSo.danhSachChiSheet.breakdown)) ? hoSo.danhSachChiSheet.breakdown : [];
+        const dsAllTotal = Number((hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.tongTien) || 0);
+        const curCat = it.danhSachChiCategory || "__ALL__";
+        const dsCatSelectHtml = (it.useDanhSachChi && dsBreakdown.length > 0) ? `
+          <select onchange="doiNhomDanhSachChiTrongQuyetToan(${idx}, this.value)" class="w-full mt-1 p-1 rounded border border-amber-300 bg-white text-[11px] font-semibold text-amber-950 outline-none">
+            <option value="__ALL__" ${curCat === "__ALL__" ? "selected" : ""}>Toàn bộ DS chi (${dsAllTotal.toLocaleString("vi-VN")} đ)</option>
+            ${dsBreakdown.map(g => {
+              const safeVal = String(g.category || "").replace(/"/g, "&quot;");
+              return `<option value="${safeVal}" ${curCat === g.category ? "selected" : ""}>${g.category} (${g.count} người • ${Number(g.total || 0).toLocaleString("vi-VN")} đ)</option>`;
+            }).join("")}
+          </select>
+        ` : "";
+
         const dsChiCheckboxHtml = hasDanhSachChi ? `
-          <label class="flex items-center gap-1.5 text-[11px] cursor-pointer p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-bold">
-            <input type="checkbox" ${it.useDanhSachChi ? "checked" : ""} onchange="toggleDanhSachChiTrongQuyetToan(${idx}, this.checked)">
-            <span>Bảng danh sách chi tiền${it.useDanhSachChi && it.danhSachChiAmount ? ` (${Number(it.danhSachChiAmount).toLocaleString("vi-VN")})` : ""}</span>
-          </label>
+          <div class="p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-950">
+            <label class="flex items-center gap-1.5 text-[11px] cursor-pointer font-bold">
+              <input type="checkbox" ${it.useDanhSachChi ? "checked" : ""} onchange="toggleDanhSachChiTrongQuyetToan(${idx}, this.checked)">
+              <span>Bảng danh sách chi tiền${it.useDanhSachChi && it.danhSachChiAmount ? ` (${Number(it.danhSachChiAmount).toLocaleString("vi-VN")})` : ""}</span>
+            </label>
+            ${dsCatSelectHtml}
+          </div>
         ` : "";
 
         return `
@@ -3612,6 +3651,7 @@
 
       if (!checked) {
         it.danhSachChiAmount = 0;
+        it.danhSachChiCategory = "";
         renderBangQuyetToan();
         luuHoSoQuyetToanLenServer(false, true);
         return;
@@ -3623,15 +3663,36 @@
         return Swal.fire("Chưa có file Danh sách chi tiền", "Vui lòng tick chọn 'Có danh sách chi tiền' ở mục 4 phía trên trước.", "warning");
       }
 
-      Swal.fire({ title: "Đang lấy tổng tiền từ Google Sheet Danh sách chi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang đối chiếu hạng mục từ Google Sheet Danh sách chi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DANH_SACH_CHI_TOTAL&sheetId=${encodeURIComponent(hoSo.danhSachChiSheet.sheetId)}&t=${Date.now()}`);
         const json = await res.json();
         Swal.close();
         if (!json.success) throw new Error(json.message || "Không đọc được tổng tiền từ Sheet.");
 
-        it.danhSachChiAmount = Number(json.total || 0);
-        if (hoSo.danhSachChiSheet) hoSo.danhSachChiSheet.tongTien = it.danhSachChiAmount;
+        const totalAll = Number(json.total || 0);
+        const breakdown = Array.isArray(json.breakdown) ? json.breakdown : [];
+        if (hoSo.danhSachChiSheet) {
+          hoSo.danhSachChiSheet.tongTien = totalAll;
+          hoSo.danhSachChiSheet.totalCount = Number(json.totalCount || 0);
+          hoSo.danhSachChiSheet.breakdown = breakdown;
+        }
+
+        // Tự động khớp hạng mục dự toán với nhóm tiền trong Sheet
+        const ndLower = String(it.noiDung || "").trim().toLowerCase();
+        const matched = breakdown.find(g => {
+          const cLower = String(g.category || "").trim().toLowerCase();
+          return cLower && ndLower && (cLower === ndLower || cLower.includes(ndLower) || ndLower.includes(cLower));
+        });
+
+        if (matched) {
+          it.danhSachChiCategory = matched.category;
+          it.danhSachChiAmount = Number(matched.total || 0);
+        } else {
+          it.danhSachChiCategory = "__ALL__";
+          it.danhSachChiAmount = totalAll;
+        }
+
         renderBangQuyetToan();
         luuHoSoQuyetToanLenServer(false, true);
         if (it.danhSachChiAmount === 0) {
@@ -3648,6 +3709,161 @@
     // =========================================================================
     // XUẤT WORD, LƯU GOOGLE DOCS & XEM TRƯỚC
     // =========================================================================
+
+    function doiNhomDanhSachChiTrongQuyetToan(dtIdx, catVal) {
+      const it = hoSo.duToanItems[dtIdx];
+      if (!it) return;
+      it.tienThucTeTuNhap = null;
+      it.danhSachChiCategory = catVal;
+      if (catVal === "__ALL__") {
+        it.danhSachChiAmount = Number((hoSo.danhSachChiSheet && hoSo.danhSachChiSheet.tongTien) || 0);
+      } else {
+        const bd = (hoSo.danhSachChiSheet && Array.isArray(hoSo.danhSachChiSheet.breakdown)) ? hoSo.danhSachChiSheet.breakdown : [];
+        const found = bd.find(g => g.category === catVal);
+        it.danhSachChiAmount = found ? Number(found.total || 0) : 0;
+      }
+      renderBangQuyetToan();
+      luuHoSoQuyetToanLenServer(false, true);
+    }
+
+    let lastTienDoGroups = [];
+
+    async function xemTienDoDanhSachChi() {
+      if (!hoSo.danhSachChiSheet || !hoSo.danhSachChiSheet.sheetId) {
+        return Swal.fire("Chưa có file Sheet", "Vui lòng tick chọn 'Có danh sách chi tiền' trước.", "warning");
+      }
+      Swal.fire({ title: "Đang tải tiến độ điền của sinh viên...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(`${GEMINI_BACKEND_URL}?action=GET_DANH_SACH_CHI_TOTAL&sheetId=${encodeURIComponent(hoSo.danhSachChiSheet.sheetId)}&t=${Date.now()}`);
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không đọc được dữ liệu từ Sheet.");
+
+        const totalAll = Number(json.total || 0);
+        const totalCount = Number(json.totalCount || 0);
+        const breakdown = Array.isArray(json.breakdown) ? json.breakdown : [];
+        hoSo.danhSachChiSheet.tongTien = totalAll;
+        hoSo.danhSachChiSheet.totalCount = totalCount;
+        hoSo.danhSachChiSheet.breakdown = breakdown;
+
+        // Ghép tiến độ thực tế với hạn mức số lượng trong Bảng dự toán
+        const usedCats = new Set();
+        const rows = [];
+
+        (hoSo.duToanItems || []).forEach(dt => {
+          const nd = String(dt.noiDung || "").trim();
+          if (!nd) return;
+          const ndLower = nd.toLowerCase();
+          const matched = breakdown.find(g => {
+            const cLower = String(g.category || "").trim().toLowerCase();
+            return cLower && (cLower === ndLower || cLower.includes(ndLower) || ndLower.includes(cLower));
+          });
+          if (matched) usedCats.add(matched.category);
+          rows.push({
+            title: nd,
+            targetCount: Number(dt.soLuong || 0),
+            targetMoney: Math.round((Number(dt.soLuong || 0)) * (Number(dt.donGia || 0))),
+            actualCount: matched ? matched.count : 0,
+            actualMoney: matched ? matched.total : 0,
+            people: matched ? (matched.people || []) : []
+          });
+        });
+
+        breakdown.forEach(g => {
+          if (usedCats.has(g.category)) return;
+          rows.push({
+            title: g.category,
+            targetCount: 0,
+            targetMoney: 0,
+            actualCount: g.count,
+            actualMoney: g.total,
+            people: g.people || []
+          });
+        });
+
+        lastTienDoGroups = rows;
+        document.getElementById("tiendo-modal-summary").innerHTML =
+          `Tổng đã điền: <b class="text-sky-700">${totalCount} người</b> • Tổng tiền trong Sheet: <b class="text-emerald-700">${totalAll.toLocaleString("vi-VN")} đ</b>`;
+
+        const body = document.getElementById("tiendo-modal-body");
+        if (!rows.length) {
+          body.innerHTML = `<div class="py-10 text-center text-slate-400">Chưa có dữ liệu dự toán hoặc sinh viên điền trong Sheet.</div>`;
+        } else {
+          body.innerHTML = rows.map((r, idx) => {
+            const hasTarget = r.targetCount > 0;
+            const remain = hasTarget ? (r.targetCount - r.actualCount) : 0;
+            const badge = !hasTarget
+              ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold">${r.actualCount} người</span>`
+              : (remain <= 0
+                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Đã đủ (${r.actualCount}/${r.targetCount})</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">Thiếu ${remain} suất (${r.actualCount}/${r.targetCount})</span>`);
+
+            const peopleHtml = r.people.length
+              ? r.people.map((p, pi) => `
+                  <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0 text-[11px]">
+                    <span class="font-medium text-slate-700">${pi + 1}. <b>${p.hoTen}</b>${p.mssv ? ` (${p.mssv})` : ""}</span>
+                    <span class="font-mono font-bold text-sky-700">${Number(p.amount || 0).toLocaleString("vi-VN")} đ</span>
+                  </div>
+                `).join("")
+              : `<div class="text-slate-400 italic text-[11px] py-1">Chưa có sinh viên nào điền mục này.</div>`;
+
+            return `
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 shadow-2xs">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-0.5 min-w-0 flex-1">
+                    <div class="font-extrabold text-slate-800">${idx + 1}. ${r.title}</div>
+                    <div class="text-[11px] text-slate-500">
+                      Thực tế: <b class="text-sky-700">${r.actualMoney.toLocaleString("vi-VN")} đ</b>
+                      ${r.targetMoney > 0 ? ` / Dự toán: <b>${r.targetMoney.toLocaleString("vi-VN")} đ</b>` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${badge}
+                    <button type="button" onclick="copyNhacZaloTienDo(${idx})" title="Copy danh sách đã điền để nhắc trên Zalo" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition">
+                      <i class="fa-regular fa-copy mr-1"></i>Copy Zalo
+                    </button>
+                  </div>
+                </div>
+                <details class="pt-1">
+                  <summary class="cursor-pointer text-[11px] font-bold text-sky-700 hover:underline select-none">
+                    Xem danh sách đã điền (${r.people.length} người)
+                  </summary>
+                  <div class="mt-2 pl-2 border-l-2 border-sky-200 max-h-44 overflow-y-auto">
+                    ${peopleHtml}
+                  </div>
+                </details>
+              </div>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("modal-tiendo-danh-sach-chi").classList.remove("hidden");
+        renderBangQuyetToan();
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi tải tiến độ", e.message, "error");
+      }
+    }
+
+    async function copyNhacZaloTienDo(idx) {
+      const r = lastTienDoGroups[idx];
+      if (!r) return;
+      const lines = [
+        `[TIẾN ĐỘ ĐIỀN DANH SÁCH CHI TIỀN]`,
+        `Hạng mục: ${r.title}`,
+        r.targetCount > 0 ? `Đã điền: ${r.actualCount}/${r.targetCount} suất (Còn thiếu ${Math.max(0, r.targetCount - r.actualCount)} bạn)` : `Đã điền: ${r.actualCount} bạn`,
+        `--- Danh sách đã điền ---`,
+        ...(r.people.length ? r.people.map((p, i) => `${i + 1}. ${p.hoTen}${p.mssv ? " - " + p.mssv : ""}`) : ["(Chưa có ai điền)"]),
+        `Các bạn còn lại vui lòng điền sớm giúp BTC nhé!`
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã copy danh sách nhắc Zalo!", showConfirmButton: false, timer: 1600 });
+      } catch (e) {
+        Swal.fire({ title: "Nội dung nhắc Zalo", html: `<textarea readonly class="w-full h-48 p-2 border rounded text-xs">${lines.join("\n")}</textarea>` });
+      }
+    }
+
     function docSoThanhChu(so) {
       if (!so || so === 0) return "Không đồng";
       const chuSo = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
