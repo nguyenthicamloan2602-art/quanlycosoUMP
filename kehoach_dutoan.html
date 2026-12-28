@@ -994,8 +994,6 @@
             </div>
           </div>
 
-          <div id="adm-alert-summary-bar" class="hidden flex flex-wrap items-center gap-2 text-xs"></div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
               <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
@@ -4375,27 +4373,6 @@
       const kw = (document.getElementById("flt-search-all").value || "").toLowerCase().trim();
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
-
-      // Thống kê nhanh nhắc nhở trong tab nguồn đang xem
-      const tabItems = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) === activeAdminFundTab);
-      const cntChoDuyetDt = tabItems.filter(x => hasNguonBGH_(x) && x.chkToTrinh && !x.duToanDaDuyet && !x.duToanTuChoi).length;
-      const cntTuChoiDt = tabItems.filter(x => Boolean(x.duToanTuChoi)).length;
-      const cntQuaHanQt = tabItems.filter(x => Boolean(tinhTrangThaiQuaHanQT_(x))).length;
-      const alertBar = document.getElementById("adm-alert-summary-bar");
-      if (alertBar) {
-        const chips = [];
-        if (cntChoDuyetDt > 0) {
-          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='CHO_DUYET_DT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold transition"><i class="fa-solid fa-hourglass-half text-amber-600 mr-1"></i>${cntChoDuyetDt} chờ duyệt dự toán</button>`);
-        }
-        if (cntTuChoiDt > 0) {
-          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='TU_CHOI_DT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-900 font-bold transition"><i class="fa-solid fa-circle-xmark text-orange-600 mr-1"></i>${cntTuChoiDt} bị từ chối DT</button>`);
-        }
-        if (cntQuaHanQt > 0) {
-          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='QUA_HAN_QT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-bold transition"><i class="fa-solid fa-bell text-rose-600 mr-1"></i>${cntQuaHanQt} chậm / quá hạn quyết toán</button>`);
-        }
-        alertBar.innerHTML = chips.join("");
-        alertBar.classList.toggle("hidden", chips.length === 0);
-      }
 
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
         const bucket = getAdminFundBucket_(item);
