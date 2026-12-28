@@ -301,6 +301,9 @@
             <button id="btn-admin-year-cfg" type="button" onclick="openAdminYearManager()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
               <i class="fa-solid fa-sliders mr-1"></i>Mở/Khóa năm
             </button>
+            <button id="btn-admin-mail-cfg" type="button" onclick="openAdminEmailSettings()" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">
+              <i class="fa-solid fa-envelope mr-1"></i>Email nhắc nhở
+            </button>
           </p>
         </div>
       </div>
@@ -369,8 +372,12 @@
             <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Chương trình / Hoạt động đang xử lý</span>
             <h2 id="lbl-ten-chuong-trinh-active" class="text-base sm:text-lg font-extrabold text-slate-800 truncate"></h2>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div id="lbl-status-badges" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+            <button type="button" onclick="moPopupTimelineUser()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
+              <span>Nhật ký</span>
+            </button>
           </div>
         </div>
 
@@ -422,7 +429,7 @@
                   <p class="text-xs text-slate-500 mt-0.5">Kê khai thông tin cơ bản và bảng dự trù chi tiết theo từng nguồn kinh phí.</p>
                 </div>
                 <span id="badge-step1-locked" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                  <i class="fa-solid fa-lock mr-1"></i> Đã chốt dữ liệu đăng ký
+                  <i class="fa-solid fa-lock mr-1"></i> Đã chốt đăng ký &amp; dự toán ban đầu (Không thể sửa)
                 </span>
               </div>
 
@@ -444,6 +451,10 @@
                     <label class="block font-bold text-slate-700 mb-1.5">Số lượng dự kiến</label>
                     <input type="number" id="hd_so_luong_tham_gia" placeholder="VD: 200" class="w-full p-3 rounded-xl input-field font-bold text-sm">
                   </div>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-1.5">Email liên hệ đơn vị <span class="font-normal text-slate-400">(nhận email tự động khi duyệt / từ chối / mở khóa)</span></label>
+                  <input type="email" id="hd_email_don_vi" placeholder="VD: clb...@ump.edu.vn hoặc email phụ trách" class="w-full p-3 rounded-xl input-field font-semibold text-sm">
                 </div>
               </div>
 
@@ -788,6 +799,23 @@
                   </div>
                 </div>
 
+                <div id="dt-rejected-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-1">
+                  <div class="font-black uppercase text-rose-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-xmark text-rose-600"></i> Dự toán bị từ chối — Cần chỉnh sửa &amp; nộp lại
+                  </div>
+                  <div id="dt-rejected-reason" class="font-semibold text-rose-900"></div>
+                  <div class="text-[11px] text-rose-700">Hệ thống đã tự động mở khóa bảng dự toán bên dưới. Vui lòng điều chỉnh và bấm <b>Xem trước Tờ trình &amp; Lưu</b> để gửi duyệt lại.</div>
+                </div>
+
+                <div id="dt-approved-banner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i> Tờ trình Dự toán đã được Văn phòng / BGH phê duyệt.
+                  </div>
+                  <a id="user-btn-approved-dt-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Xem bản duyệt</a>
+                </div>
+
+                <div id="dt-ctnb-warning-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1"></div>
+
                 <div id="ai-suggestion-box" class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 space-y-1.5"></div>
 
                 <div class="overflow-x-auto">
@@ -916,6 +944,9 @@
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100 text-amber-900">
                 <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Đang trình ký
               </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-orange-100 text-orange-900">
+                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span> Từ chối dự toán
+              </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-violet-100 text-violet-900">
                 <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span> Phát sinh thêm
               </span>
@@ -952,6 +983,9 @@
               <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="CHUA_NOP">Chưa nộp tờ trình</option>
+                <option value="CHO_DUYET_DT">Chờ duyệt dự toán</option>
+                <option value="TU_CHOI_DT">Bị từ chối dự toán</option>
+                <option value="QUA_HAN_QT">Chậm / Quá hạn quyết toán</option>
                 <option value="DA_QT">Đã nộp quyết toán</option>
               </select>
               <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
@@ -959,6 +993,8 @@
               </button>
             </div>
           </div>
+
+          <div id="adm-alert-summary-bar" class="hidden flex flex-wrap items-center gap-2 text-xs"></div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
@@ -980,7 +1016,7 @@
         </div>
       </section>
 
-      <!-- DETAIL VIEW: HỒ SƠ CHI TIẾT CHƯƠNG TRÌNH (MENU DỌC 3 BƯỚC BÊN TRÁI) -->
+      <!-- DETAIL VIEW: HỒ SƠ CHI TIẾT CHƯƠNG TRÌNH (MENU DỌC 5 MỤC BÊN TRÁI) -->
       <section id="adm-view-detail" class="hidden space-y-4">
         <input type="hidden" id="adm-select-hd-dutoan" value="">
 
@@ -990,6 +1026,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <span id="adm-det-donvi" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-extrabold uppercase"></span>
               <span id="adm-det-thoigian" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold"></span>
+              <span id="adm-det-nguon-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold"></span>
+              <span id="adm-det-overdue-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
             </div>
             <h2 id="adm-det-title" class="text-base font-extrabold text-slate-800 leading-snug"></h2>
           </div>
@@ -1005,30 +1043,112 @@
           </div>
         </div>
 
-        <!-- Khung 2 cột: Menu dọc 3 bước bên trái + Nội dung bước bên phải -->
+        <!-- Khung 2 cột: Menu dọc bên trái + Nội dung bước bên phải -->
         <div class="flex flex-col lg:flex-row gap-4 items-start">
-          <aside class="w-full lg:w-56 shrink-0 glass-card rounded-2xl p-3 space-y-1.5 text-xs font-bold lg:sticky lg:top-4">
+          <aside class="w-full lg:w-60 shrink-0 glass-card rounded-2xl p-3 space-y-1.5 text-xs font-bold lg:sticky lg:top-4">
             <div class="px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Các bước hồ sơ</div>
             <button type="button" id="adm-det-nav-1" onclick="chuyenAdminDetailStep(1)" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white shadow-2xs transition flex items-center gap-2.5 text-left">
               <span id="adm-det-badge-1" class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
-              <span>Kế hoạch tổ chức</span>
+              <span>Thông tin chung &amp; Kinh phí</span>
             </button>
             <button type="button" id="adm-det-nav-2" onclick="chuyenAdminDetailStep(2)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
               <span id="adm-det-badge-2" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">2</span>
-              <span>Thẩm định Dự toán</span>
+              <span>Kế hoạch tổ chức</span>
             </button>
             <button type="button" id="adm-det-nav-3" onclick="chuyenAdminDetailStep(3)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
               <span id="adm-det-badge-3" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">3</span>
+              <span>Thẩm định Dự toán</span>
+            </button>
+            <button type="button" id="adm-det-nav-4" onclick="chuyenAdminDetailStep(4)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left">
+              <span id="adm-det-badge-4" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] flex items-center justify-center shrink-0">4</span>
               <span>Quyết toán &amp; Chứng từ</span>
+            </button>
+            <button type="button" id="adm-det-nav-5" onclick="chuyenAdminDetailStep(5)" class="w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center justify-between gap-2 text-left border-t border-slate-100 pt-2.5 mt-1">
+              <span class="flex items-center gap-2.5">
+                <span id="adm-det-badge-5" class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center shrink-0"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                <span>Nhật ký xử lý</span>
+              </span>
+              <span id="adm-det-timeline-count" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">0</span>
             </button>
           </aside>
 
           <div class="flex-1 min-w-0 w-full">
-            <!-- BƯỚC 1: KẾ HOẠCH TỔ CHỨC -->
-            <div id="adm-det-panel-1" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <!-- BƯỚC 1: THÔNG TIN CHUNG & DỰ TOÁN BAN ĐẦU -->
+            <div id="adm-det-panel-1" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
-                  <h3 class="font-extrabold text-sm uppercase text-slate-800">1. Kế hoạch tổ chức</h3>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">1. Thông tin chung &amp; Dự toán đăng ký ban đầu</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Xem dự trù kinh phí ban đầu của đơn vị và chủ động điều chỉnh nguồn kinh phí, thông tin hoạt động khi cần.</p>
+                </div>
+                <button type="button" onclick="admLuuThongTinChungNguon()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition shrink-0">
+                  <i class="fa-solid fa-floppy-disk"></i> Lưu thông tin &amp; Nguồn KP
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 text-xs">
+                <div class="md:col-span-6">
+                  <label class="block font-bold text-slate-600 mb-1">Tên chương trình / hoạt động</label>
+                  <input type="text" id="adm-info-ten" class="w-full p-2.5 rounded-xl input-field font-bold text-slate-800">
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block font-bold text-slate-600 mb-1">Thời gian dự kiến</label>
+                  <input type="text" id="adm-info-thoigian" placeholder="VD: Tháng 09/2026" class="w-full p-2.5 rounded-xl input-field font-semibold text-slate-800">
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block font-bold text-slate-600 mb-1">Số lượng dự kiến (SV)</label>
+                  <input type="number" id="adm-info-soluong" placeholder="0" class="w-full p-2.5 rounded-xl input-field font-bold text-slate-800">
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-bold text-slate-600 mb-1">Đối tượng tham gia</label>
+                  <input type="text" id="adm-info-doituong" placeholder="Sinh viên ĐHYD TP.HCM" class="w-full p-2.5 rounded-xl input-field font-medium text-slate-800">
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-bold text-slate-600 mb-1">Email đơn vị (nhận thông báo tự động)</label>
+                  <input type="email" id="adm-info-email" placeholder="email@ump.edu.vn" class="w-full p-2.5 rounded-xl input-field font-medium text-slate-800">
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-bold text-indigo-800 mb-1"><i class="fa-solid fa-repeat mr-1"></i>Phân loại Nguồn kinh phí</label>
+                  <select id="adm-info-loai-nguon" class="w-full p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/60 font-extrabold text-indigo-950 outline-none focus:border-indigo-500">
+                    <option value="BGH_CLB_DOAN_HOI">Nguồn CLB / Đoàn – Hội (BGH duyệt)</option>
+                    <option value="BGH_NGUON_KHAC">Nguồn BGH khác / Quỹ Tập huấn</option>
+                    <option value="KHONG_TINH_BGH">Không xin kinh phí BGH</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer select-none">
+                  <input type="checkbox" id="adm-info-phatsinh" class="w-4 h-4 rounded text-violet-600">
+                  <span>Hoạt động phát sinh thêm (không có kinh phí đăng ký đầu năm)</span>
+                </label>
+                <div class="text-slate-600 font-bold">
+                  Tổng dự toán đăng ký ban đầu: <span id="adm-info-tong-dt-daunam" class="font-black text-sky-700 text-sm">0 đ</span>
+                </div>
+              </div>
+
+              <!-- Bảng chi tiết dự toán ban đầu của đơn vị (như bên User) -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                    <i class="fa-solid fa-coins text-amber-500 mr-1"></i> Chi tiết Dự trù kinh phí ban đầu của đơn vị
+                  </h4>
+                  <span class="text-[11px] text-slate-400">Đơn vị bị khóa chỉnh sửa sau khi khởi tạo</span>
+                </div>
+                <div id="adm-info-dutru-container" class="space-y-3 text-xs"></div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="button" onclick="chuyenAdminDetailStep(2)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                  Sang bước 2: Kế hoạch tổ chức &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- BƯỚC 2: KẾ HOẠCH TỔ CHỨC -->
+            <div id="adm-det-panel-2" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Kế hoạch tổ chức</h3>
                   <p id="adm-det-kh-status" class="text-xs text-slate-500 mt-1">Chưa có tệp kế hoạch tải lên.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -1043,29 +1163,38 @@
                 </div>
               </div>
               <div class="flex justify-end">
-                <button type="button" onclick="chuyenAdminDetailStep(2)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-                  Sang bước 2: Thẩm định Dự toán &rarr;
+                <button type="button" onclick="chuyenAdminDetailStep(3)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                  Sang bước 3: Thẩm định Dự toán &rarr;
                 </button>
               </div>
             </div>
 
-            <!-- BƯỚC 2: THẨM ĐỊNH DỰ TOÁN & TỜ TRÌNH -->
-            <div id="adm-det-panel-2" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <!-- BƯỚC 3: THẨM ĐỊNH DỰ TOÁN & TỜ TRÌNH -->
+            <div id="adm-det-panel-3" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
-                  <h3 class="font-extrabold text-sm uppercase text-slate-800">2. Thẩm định Dự toán &amp; Tờ trình</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp bảng dự toán hoặc tải lên file PDF dự toán đã phê duyệt.</p>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Thẩm định Dự toán &amp; Tờ trình</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Kiểm tra định mức, chỉnh sửa bảng dự toán, bấm Phê duyệt hoặc Từ chối (tự mở khóa &amp; gửi email đơn vị).</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <a id="adm-btn-doc-dt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold items-center gap-1.5 transition">
                     <i class="fa-solid fa-file-word text-sky-600"></i> Mở Tờ trình Docs
                   </a>
                   <button type="button" onclick="admThemDongDuToan()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">+ Thêm mục</button>
-                  <button type="button" onclick="admLuuDuToan()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold shadow-2xs transition">
+                  <button type="button" onclick="admLuuDuToan()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow-2xs transition">
                     <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu &amp; Xuất Docs
+                  </button>
+                  <button type="button" onclick="admPheDuyetDuToan()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check"></i> Phê duyệt Dự toán
+                  </button>
+                  <button type="button" onclick="admTuChoiDuToan()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-xmark"></i> Từ chối / Yêu cầu sửa
                   </button>
                 </div>
               </div>
+
+              <div id="adm-dt-approval-status-bar" class="hidden p-3.5 rounded-xl border text-xs"></div>
+              <div id="adm-dt-ctnb-warning-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1"></div>
 
               <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div class="space-y-0.5">
@@ -1108,17 +1237,17 @@
               </div>
 
               <div class="flex justify-end">
-                <button type="button" onclick="chuyenAdminDetailStep(3)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
-                  Sang bước 3: Quyết toán &amp; Chứng từ &rarr;
+                <button type="button" onclick="chuyenAdminDetailStep(4)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                  Sang bước 4: Quyết toán &amp; Chứng từ &rarr;
                 </button>
               </div>
             </div>
 
-            <!-- BƯỚC 3: QUYẾT TOÁN & CHỨNG TỪ -->
-            <div id="adm-det-panel-3" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <!-- BƯỚC 4: QUYẾT TOÁN & CHỨNG TỪ -->
+            <div id="adm-det-panel-4" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
-                  <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Quyết toán &amp; Chứng từ thanh toán</h3>
+                  <h3 class="font-extrabold text-sm uppercase text-slate-800">4. Quyết toán &amp; Chứng từ thanh toán</h3>
                   <p class="text-xs text-slate-500 mt-0.5">Xem tổng quan chứng từ đã nộp và mở phân hệ Quyết toán để đối soát chi tiết.</p>
                 </div>
                 <button type="button" onclick="moTrangQuyetToanTuDetailAdmin()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm flex items-center gap-2 transition shrink-0">
@@ -1127,7 +1256,19 @@
                 </button>
               </div>
 
+              <div id="adm-det-qt-overdue-banner" class="hidden p-3.5 rounded-xl border text-xs"></div>
               <div id="adm-det-qt-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            </div>
+
+            <!-- BƯỚC 5: NHẬT KÝ XỬ LÝ (TIMELINE) -->
+            <div id="adm-det-panel-5" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="border-b border-slate-100 pb-3.5">
+                <h3 class="font-extrabold text-sm uppercase text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-clock-rotate-left text-sky-600"></i> 5. Nhật ký xử lý hồ sơ (Timeline)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Ghi nhận tự động các mốc nộp, phê duyệt, từ chối, mở khóa và thay đổi nguồn kinh phí.</p>
+              </div>
+              <div id="adm-det-timeline-list" class="space-y-3 text-xs"></div>
             </div>
           </div>
         </div>
@@ -1247,6 +1388,9 @@
     let currentDuTruSheetUrl = "";
     let isAdminMode = false;
     let danhSachHoatDongKinhPhi = [];
+    let currentSheetSummaries = { CLB: null, OTHER: null, NO_FUND: null };
+    let adminNotifyEmails = "";
+    let chiTieuNoiBoRules = [];
     let selectedAdminUnitName = "";
     let hoSo = taoHoSoRong_("");
 
@@ -1334,18 +1478,25 @@
         duToanDauNam: 0,
         step1Locked: false,
         keHoachLocked: false,
+        emailDonVi: "",
+        step1UnlockedByAdmin: false,
         duToanLocked: false,
+        duToanDaDuyet: false,
+        duToanTuChoi: false,
+        lyDoTuChoiDuToan: "",
         bghPheDuyet: false,
         dangTrinhKy: false,
         chkKeHoach: false,
         chkToTrinh: false,
         chkToChucXong: false,
+        ngayXacNhanToChuc: "",
         chkThanhToan: false,
         duToanToTrinh: 0,
         thanhToanThucTe: 0,
         trangThaiBuoc: "MOI_TAO",
         keHoach: { soKyHieu: "", diaDiem: "", mucDich: "", yeuCau: "", noiDung: "", tienDo: "" },
         duToanItems: [],
+        timeline: [],
         vphsvPhuTrach: "",
         ghiChuAdmin: ""
       };
@@ -1403,6 +1554,8 @@
         document.getElementById("user-workspace-bar").classList.add("hidden");
         const btnYearCfg = document.getElementById("btn-admin-year-cfg");
         if (btnYearCfg) btnYearCfg.classList.remove("hidden");
+        const btnMailCfg = document.getElementById("btn-admin-mail-cfg");
+        if (btnMailCfg) btnMailCfg.classList.remove("hidden");
       } else {
         document.getElementById("lbl-role-badge").innerText = "Vai trò: Đơn vị trực thuộc";
         document.getElementById("admin-section").classList.add("hidden");
@@ -1445,6 +1598,9 @@
           const cachedData = JSON.parse(cachedRaw);
           if (cachedData && Array.isArray(cachedData.list)) {
             danhSachHoatDongKinhPhi = cachedData.list;
+            currentSheetSummaries = cachedData.sheetSummaries || { CLB: null, OTHER: null, NO_FUND: null };
+            if (typeof cachedData.adminNotifyEmails === "string") adminNotifyEmails = cachedData.adminNotifyEmails;
+            if (Array.isArray(cachedData.chiTieuNoiBoRules)) chiTieuNoiBoRules = cachedData.chiTieuNoiBoRules;
             if (cachedData.sheetUrl) currentYearSheetUrl = cachedData.sheetUrl;
             if (cachedData.duTruSheetUrl) currentDuTruSheetUrl = cachedData.duTruSheetUrl;
             if (Array.isArray(cachedData.yearConfigs)) syncYearDropdown(cachedData.yearConfigs);
@@ -1470,6 +1626,9 @@
         const data = await res.json();
         if (data && data.success && Array.isArray(data.list)) {
           danhSachHoatDongKinhPhi = data.list;
+          currentSheetSummaries = data.sheetSummaries || { CLB: null, OTHER: null, NO_FUND: null };
+          if (typeof data.adminNotifyEmails === "string") adminNotifyEmails = data.adminNotifyEmails;
+          if (Array.isArray(data.chiTieuNoiBoRules)) chiTieuNoiBoRules = data.chiTieuNoiBoRules;
           if (data.sheetUrl) currentYearSheetUrl = data.sheetUrl;
           if (data.duTruSheetUrl) currentDuTruSheetUrl = data.duTruSheetUrl;
           if (Array.isArray(data.yearConfigs)) {
@@ -1484,6 +1643,9 @@
               list: data.list,
               sheetUrl: data.sheetUrl || "",
               duTruSheetUrl: data.duTruSheetUrl || "",
+              sheetSummaries: data.sheetSummaries || null,
+              adminNotifyEmails: adminNotifyEmails,
+              chiTieuNoiBoRules: chiTieuNoiBoRules,
               yearConfigs: data.yearConfigs || systemYearConfigs
             }));
           } catch (e) {}
@@ -1529,19 +1691,17 @@
       const unitToSave = payloadObj.tenDonVi || hoSo.tenDonVi || u.tenDonVi || u.hoTen || defaultUnit;
       const userToSave = payloadObj.username || hoSo.username || u.username || (isAdminMode ? "admin_vphsv" : "");
 
-      let loaiNguonBGH = payloadObj.loaiNguonBGH || hoSo.loaiNguonBGH || "BGH_CLB_DOAN_HOI";
-      let tinhVaoNguonCLB = (loaiNguonBGH === "BGH_CLB_DOAN_HOI");
-
-
-
       const body = {
         namTaiChinh: workingYear,
         username: userToSave,
         tenDonVi: unitToSave,
-        ...payloadObj,
-        loaiNguonBGH,
-        tinhVaoNguonCLB
+        ...payloadObj
       };
+      // Chỉ gắn loaiNguonBGH khi payloadObj truyền tường minh (tránh ghi đè nguồn kinh phí khi Admin cập nhật trường khác)
+      if (payloadObj.loaiNguonBGH) {
+        body.loaiNguonBGH = payloadObj.loaiNguonBGH;
+        body.tinhVaoNguonCLB = (payloadObj.loaiNguonBGH === "BGH_CLB_DOAN_HOI");
+      }
       const res = await fetch(GEMINI_BACKEND_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1559,6 +1719,170 @@
         Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Đã lưu cập nhật!", showConfirmButton: false, timer: 1600 });
       }
       return json;
+    }
+
+
+    // =========================================================================
+    // TIỆN ÍCH NÂNG CẤP: ĐỊNH MỨC CTNB, QUÁ HẠN QUYẾT TOÁN, TIMELINE
+    // =========================================================================
+    function chuanHoaKhongDau_(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const CTNB_STOP_WORDS_ = new Set([
+      "chi", "phi", "cho", "cua", "cac", "tai", "nam", "chuong", "trinh", "hoat", "dong",
+      "phuc", "vu", "theo", "quy", "dinh", "don", "vi", "mua", "thue", "ho", "tro", "va"
+    ]);
+
+    function kiemTraDinhMucCTNB_(noiDung, donGia) {
+      const dg = Number(donGia || 0);
+      if (dg <= 0 || !Array.isArray(chiTieuNoiBoRules) || !chiTieuNoiBoRules.length) return null;
+      const ndNorm = chuanHoaKhongDau_(noiDung);
+      if (ndNorm.length < 3) return null;
+
+      let bestRule = null;
+      let bestScore = 0;
+
+      for (const rule of chiTieuNoiBoRules) {
+        const ruleNorm = chuanHoaKhongDau_(rule.noiDung);
+        if (!ruleNorm) continue;
+        if (ndNorm.includes(ruleNorm) || ruleNorm.includes(ndNorm)) {
+          bestRule = rule;
+          bestScore = 100;
+          break;
+        }
+        const tokens = ruleNorm.split(" ").filter(w => w.length >= 2 && !CTNB_STOP_WORDS_.has(w));
+        if (!tokens.length) continue;
+        let hit = 0;
+        for (const t of tokens) {
+          if (ndNorm.includes(t)) hit++;
+        }
+        const ratio = hit / tokens.length;
+        if ((hit >= 2 && ratio >= 0.45) || (tokens.length === 1 && hit === 1)) {
+          const score = hit * 10 + ratio * 10;
+          if (score > bestScore) {
+            bestScore = score;
+            bestRule = rule;
+          }
+        }
+      }
+
+      if (!bestRule || dg <= Number(bestRule.dinhMuc || 0)) return null;
+      return {
+        rule: bestRule,
+        vuot: dg - Number(bestRule.dinhMuc || 0)
+      };
+    }
+
+    function taoHtmlCanhBaoDinhMuc_(items) {
+      const warns = [];
+      (items || []).forEach((it, idx) => {
+        const chk = kiemTraDinhMucCTNB_(it.noiDung, it.donGia);
+        if (chk) {
+          warns.push(`<li><b>Mục ${idx + 1} (${it.noiDung})</b>: Đơn giá <b>${Number(it.donGia).toLocaleString("vi-VN")} đ</b> vượt định mức <b>${chk.rule.noiDung}</b> (tối đa <b>${Number(chk.rule.dinhMuc).toLocaleString("vi-VN")} đ/${chk.rule.dvt || "ĐVT"}</b>${chk.rule.ghiChu ? " — " + chk.rule.ghiChu : ""}).</li>`);
+        }
+      });
+      if (!warns.length) return "";
+      return `
+        <div class="font-extrabold text-amber-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+          <span>Cảnh báo ${warns.length} hạng mục có đơn giá vượt định mức Quy chế Chi tiêu nội bộ:</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-0.5 text-[11.5px] text-amber-950">${warns.join("")}</ul>
+      `;
+    }
+
+    function parseNgayKetThucTuChuoi_(rawStr) {
+      const s = String(rawStr || "").trim();
+      if (!s) return null;
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const all = [...s.matchAll(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/g)];
+      if (all.length) {
+        const last = all[all.length - 1];
+        return new Date(Number(last[3]), Number(last[2]) - 1, Number(last[1]));
+      }
+      return null;
+    }
+
+    function tinhTrangThaiQuaHanQT_(item) {
+      if (!item || !item.chkToChucXong || item.chkThanhToan) return null;
+      if (!hasNguonBGH_(item)) return null;
+      const baseDate = parseNgayKetThucTuChuoi_(item.ngayXacNhanToChuc) || parseNgayKetThucTuChuoi_(item.thoiGianToChuc);
+      if (!baseDate || isNaN(baseDate.getTime())) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      baseDate.setHours(0, 0, 0, 0);
+      const diffDays = Math.floor((today.getTime() - baseDate.getTime()) / 86400000);
+      if (diffDays < 7) return null;
+      return {
+        days: diffDays,
+        level: diffDays >= 14 ? "DANGER" : "WARN",
+        label: diffDays >= 14 ? `Quá hạn QT (${diffDays} ngày)` : `Chậm QT (${diffDays} ngày)`
+      };
+    }
+
+    function taoHtmlTimelineList_(timelineArr) {
+      const list = Array.isArray(timelineArr) ? timelineArr : [];
+      if (!list.length) {
+        return `<div class="p-6 text-center text-slate-400 italic border border-dashed border-slate-200 rounded-xl">Chưa có lịch sử xử lý nào được ghi nhận cho hồ sơ này.</div>`;
+      }
+      const styleMap = {
+        APPROVE: { dot: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-800", icon: "fa-check" },
+        REJECT:  { dot: "bg-rose-500",    badge: "bg-rose-100 text-rose-800",       icon: "fa-xmark" },
+        UNLOCK:  { dot: "bg-amber-500",   badge: "bg-amber-100 text-amber-900",     icon: "fa-unlock" },
+        SUBMIT:  { dot: "bg-indigo-500",  badge: "bg-indigo-100 text-indigo-800",   icon: "fa-paper-plane" },
+        FUND:    { dot: "bg-purple-500",  badge: "bg-purple-100 text-purple-800",   icon: "fa-repeat" },
+        INFO:    { dot: "bg-sky-500",     badge: "bg-sky-100 text-sky-800",         icon: "fa-circle-info" }
+      };
+      return `
+        <div class="relative pl-5 border-l-2 border-slate-200 space-y-3.5">
+          ${list.map(ev => {
+            const st = styleMap[String(ev.type || "INFO").toUpperCase()] || styleMap.INFO;
+            const roleLabel = ev.role === "ADMIN" ? "Ban Quản Trị" : (ev.role === "USER" ? "Đơn vị" : "Hệ thống");
+            return `
+              <div class="relative p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span class="w-4 h-4 rounded-full ${st.dot} text-white text-[9px] flex items-center justify-center absolute -left-[29px] top-4 ring-4 ring-white">
+                  <i class="fa-solid ${st.icon}"></i>
+                </span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-extrabold text-slate-800">${ev.title || "Cập nhật hồ sơ"}</div>
+                  <span class="text-[11px] font-mono font-semibold text-slate-500">${ev.time || ""}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full font-bold ${st.badge}">${roleLabel}</span>
+                  <span class="font-semibold text-slate-600">${ev.actor || ""}</span>
+                </div>
+                ${ev.detail ? `<div class="text-xs text-slate-700 pt-1 border-t border-slate-200/60 mt-1">${ev.detail}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function moPopupTimelineUser() {
+      Swal.fire({
+        title: '<span class="text-base font-extrabold text-slate-800"><i class="fa-solid fa-clock-rotate-left text-sky-600 mr-1.5"></i>Nhật ký xử lý hồ sơ</span>',
+        html: `<div class="text-left max-h-[62vh] overflow-y-auto pr-1 text-xs">${taoHtmlTimelineList_(hoSo.timeline)}</div>`,
+        width: 620,
+        confirmButtonText: "Đóng",
+        confirmButtonColor: "#0284c7"
+      });
+    }
+
+    function getLoaiNguonLabel_(loaiNguon) {
+      if (loaiNguon === "BGH_NGUON_KHAC") return "Nguồn BGH khác / Tập huấn";
+      if (loaiNguon === "KHONG_TINH_BGH") return "Không xin kinh phí BGH";
+      return "Nguồn CLB / Đoàn – Hội";
     }
 
     function renderUserActivityCards() {
@@ -1582,7 +1906,12 @@
               ${donViBadge}
               <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 truncate group-hover:text-sky-600">${item.tenHoatDong}</h4>
               <p class="text-[11px] text-slate-500">Thời gian: <b>${item.thoiGianToChuc || "---"}</b> • Dự trù đầu năm: <b>${dtDauNam} đ</b></p>
-              <p class="text-[11px] text-emerald-700">Quyết toán thực tế: <b>${ttThucTe} đ</b> ${item.bghPheDuyet ? "• <span class='text-sky-700 font-bold'>Đã phê duyệt BGH</span>" : ""}</p>
+              <p class="text-[11px] text-emerald-700">Quyết toán thực tế: <b>${ttThucTe} đ</b> ${item.bghPheDuyet ? "• <span class='text-sky-700 font-bold'>Đã duyệt KH</span>" : ""}</p>
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                ${item.duToanTuChoi ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-xmark mr-0.5"></i>Từ chối dự toán — Cần sửa</span>` : ""}
+                ${(!item.duToanTuChoi && item.duToanDaDuyet) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã duyệt dự toán</span>` : ""}
+                ${(() => { const qh = tinhTrangThaiQuaHanQT_(item); return qh ? `<span class="px-1.5 py-0.5 rounded ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-100 text-amber-900"} text-[10px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>${qh.label}</span>` : ""; })()}
+              </div>
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-sky-600 shrink-0"></i>
           </div>
@@ -1602,6 +1931,7 @@
       hoSo = taoHoSoRong_(ten);
       hoSo.tenDonVi = u.tenDonVi || u.hoTen || (isAdminMode ? "Văn phòng Đoàn - Hội" : DEFAULT_DON_VI);
       hoSo.username = u.username || "";
+      hoSo.emailDonVi = u.email || u.mail || "";
       moWorkspaceUser_(1);
     }
 
@@ -1641,15 +1971,20 @@
         found.chkKeHoach || found.keHoachLocked || found.bghPheDuyet ||
         found.uploadedKeHoachFileName || found.keHoachDocUrl
       );
+      const u = currentSessionUser || {};
       hoSo = {
         ...taoHoSoRong_(found.tenHoatDong),
         ...found,
+        // Mọi hoạt động đã được tạo/lưu đều khóa cứng Bước 1 (dự toán ban đầu) với đơn vị, trừ khi QTV chủ động mở khóa Bước 1
+        step1Locked: found.step1UnlockedByAdmin === true ? false : true,
+        emailDonVi: found.emailDonVi || u.email || u.mail || "",
         chkKeHoach: hasKeHoachThucTe,
         keHoachLocked: hasKeHoachThucTe,
         tenChuongTrinh: found.tenHoatDong,
         nguonKinhPhi: chuanHoaNguonKinhPhiKhiMoHoSo_(found.nguonKinhPhi, found.duToanDauNam),
         keHoach: { ...taoHoSoRong_(found.tenHoatDong).keHoach, ...(found.keHoach || {}) },
-        duToanItems: Array.isArray(found.duToanItems) ? found.duToanItems : []
+        duToanItems: Array.isArray(found.duToanItems) ? found.duToanItems : [],
+        timeline: Array.isArray(found.timeline) ? found.timeline : []
       };
       moWorkspaceUser_(1);
     }
@@ -1682,11 +2017,20 @@
 
     function renderStatusBadgesUser() {
       const box = document.getElementById("lbl-status-badges");
-      const hasDoanHoi = (hoSo.nguonKinhPhi || []).some(n => n.selected && String(n.loai || "").includes("Đoàn - Hội"));
+      const hasDoanHoi = hasNguonBGH_(hoSo);
+      const dtBadge = hoSo.duToanTuChoi
+        ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">Dự toán: Bị từ chối (Cần sửa)</span>`
+        : (hoSo.duToanDaDuyet
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Dự toán: Đã phê duyệt</span>`
+          : (hoSo.chkToTrinh
+            ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Dự toán: Chờ thẩm định</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Dự toán: Chưa nộp</span>`));
+      const qh = tinhTrangThaiQuaHanQT_(hoSo);
       box.innerHTML = `
-        <span class="px-2.5 py-1 rounded-full ${hoSo.chkKeHoach ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">Kế hoạch: ${hoSo.chkKeHoach ? "Đã hoàn thiện" : "Chưa lập"}</span>
-        <span class="px-2.5 py-1 rounded-full ${hoSo.bghPheDuyet ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}">Phê duyệt BGH: ${hoSo.bghPheDuyet ? "Đã duyệt" : "Chờ duyệt"}</span>
-        <span class="px-2.5 py-1 rounded-full ${hasDoanHoi ? "bg-indigo-50 text-indigo-700" : "bg-slate-100 text-slate-500"}">Kinh phí Đoàn – Hội: ${hasDoanHoi ? "Có" : "Không"}</span>
+        <span class="px-2.5 py-1 rounded-full ${hoSo.chkKeHoach ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">Kế hoạch: ${hoSo.chkKeHoach ? "Đã nộp" : "Chưa lập"}</span>
+        <span class="px-2.5 py-1 rounded-full ${hoSo.bghPheDuyet ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}">BGH duyệt KH: ${hoSo.bghPheDuyet ? "Đã duyệt" : "Chờ duyệt"}</span>
+        ${hasDoanHoi ? dtBadge : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Không xin KP BGH</span>`}
+        ${qh ? `<span class="px-2.5 py-1 rounded-full ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-100 text-amber-900"}">${qh.label}</span>` : ""}
       `;
     }
 
@@ -1743,8 +2087,10 @@
       document.getElementById("hd_thoi_gian_to_chuc").value = hoSo.thoiGianToChuc || "";
       document.getElementById("hd_doi_tuong_tham_gia").value = hoSo.doiTuongThamGia || "Sinh viên Đại học Y Dược TPHCM";
       document.getElementById("hd_so_luong_tham_gia").value = hoSo.soLuongThamGia || "";
+      const inpEmail = document.getElementById("hd_email_don_vi");
+      if (inpEmail) inpEmail.value = hoSo.emailDonVi || "";
 
-      ["hd_ten_hoat_dong", "hd_thoi_gian_to_chuc", "hd_doi_tuong_tham_gia", "hd_so_luong_tham_gia"].forEach(id => {
+      ["hd_ten_hoat_dong", "hd_thoi_gian_to_chuc", "hd_doi_tuong_tham_gia", "hd_so_luong_tham_gia", "hd_email_don_vi"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = locked;
       });
@@ -1775,7 +2121,11 @@
         totalAll += subTotal;
         if (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").toLowerCase().includes("ban giám hiệu")) totalTruong += subTotal;
       });
-      hoSo.duToanDauNam = totalAll;
+      const hasBghSelected = (hoSo.nguonKinhPhi || []).some(
+        src => src && src.selected && (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").toLowerCase().includes("ban giám hiệu"))
+      );
+      hoSo.tongKinhPhiDuKien = totalAll;
+      hoSo.duToanDauNam = hasBghSelected ? totalTruong : totalAll;
       document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${totalAll.toLocaleString("vi-VN")} đ`;
       document.getElementById("lbl-tong-kinh-phi-truong-dau-nam").innerText = `${totalTruong.toLocaleString("vi-VN")} đ`;
     }
@@ -1890,6 +2240,7 @@
       const thoiGian = document.getElementById("hd_thoi_gian_to_chuc").value.trim();
       const doiTuong = document.getElementById("hd_doi_tuong_tham_gia").value.trim() || "Sinh viên Đại học Y Dược TPHCM";
       const soLuong = Number(document.getElementById("hd_so_luong_tham_gia").value) || 0;
+      const emailDonVi = (document.getElementById("hd_email_don_vi")?.value || "").trim();
 
       if (!tenHD || !thoiGian) {
         return Swal.fire("Thiếu thông tin", "Vui lòng nhập đầy đủ Tên chương trình và Thời gian tổ chức dự kiến.", "warning");
@@ -1971,7 +2322,9 @@
       hoSo.thoiGianToChuc = thoiGian;
       hoSo.doiTuongThamGia = doiTuong;
       hoSo.soLuongThamGia = soLuong;
+      hoSo.emailDonVi = emailDonVi;
       hoSo.step1Locked = true;
+      hoSo.step1UnlockedByAdmin = false;
       if (hoSo.trangThaiBuoc === "MOI_TAO") hoSo.trangThaiBuoc = "TAO_KH";
 
       Swal.fire({ title: "Đang lưu dữ liệu & cập nhật Bảng dự trù năm...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
@@ -1982,6 +2335,7 @@
           thoiGianToChuc: hoSo.thoiGianToChuc,
           doiTuongThamGia: hoSo.doiTuongThamGia,
           soLuongThamGia: hoSo.soLuongThamGia,
+          emailDonVi: hoSo.emailDonVi,
           nguonKinhPhi: hoSo.nguonKinhPhi,
           duToanDauNam: hoSo.duToanDauNam,
           loaiNguonBGH: hoSo.loaiNguonBGH,
@@ -1989,11 +2343,19 @@
           isHoatDongThayThe: Boolean(hoSo.isHoatDongThayThe),
           khongCoKinhPhiDauNam: Boolean(hoSo.khongCoKinhPhiDauNam),
           step1Locked: true,
+          step1UnlockedByAdmin: false,
           chkKeHoach: Boolean(hoSo.chkKeHoach),
           chkToTrinh: Boolean(hoSo.chkToTrinh),
           chkToChucXong: Boolean(hoSo.chkToChucXong),
           chkThanhToan: Boolean(hoSo.chkThanhToan),
-          trangThaiBuoc: hoSo.trangThaiBuoc
+          trangThaiBuoc: hoSo.trangThaiBuoc,
+          timelineEvent: {
+            actor: hoSo.tenDonVi || "Đơn vị",
+            role: isAdminMode ? "ADMIN" : "USER",
+            type: "INFO",
+            title: "Chốt Thông tin chung & Dự toán ban đầu",
+            detail: `Dự trù đầu năm: ${Number(hoSo.duToanDauNam || 0).toLocaleString("vi-VN")} đ (${getLoaiNguonLabel_(hoSo.loaiNguonBGH)})`
+          }
         }, false);
 
         Swal.close();
@@ -2339,8 +2701,10 @@
             year: workingYear,
             data: {
               maHD: hoSo.maHD,
+              role: isAdminMode ? "ADMIN" : "USER",
               username: hoSo.username || u.username || "",
               tenDonVi: hoSo.tenDonVi || u.tenDonVi || u.hoTen || DEFAULT_DON_VI,
+              emailDonVi: hoSo.emailDonVi || u.email || u.mail || "",
               tenHoatDong: hoSo.tenChuongTrinh,
               fileName: file.name,
               mimeType: file.type || "application/pdf",
@@ -2400,13 +2764,28 @@
         const res = await guiLenServerHoatDong_({
           maHD: hoSo.maHD,
           tenHoatDong: tenChuan,
+          emailDonVi: hoSo.emailDonVi || "",
           keHoach: hoSo.keHoach,
           chkKeHoach: true,
           keHoachLocked: true,
           dangTrinhKy: true,
           trangThaiBuoc: hoSo.trangThaiBuoc,
           generateDocType: "KE_HOACH",
-          templateId: TEMPLATE_DRIVE_IDS.KE_HOACH
+          templateId: TEMPLATE_DRIVE_IDS.KE_HOACH,
+          timelineEvent: {
+            actor: hoSo.tenDonVi || "Đơn vị",
+            role: isAdminMode ? "ADMIN" : "USER",
+            type: "SUBMIT",
+            title: "Nộp Kế hoạch tổ chức",
+            detail: "Đã xuất văn bản Kế hoạch và gửi trình duyệt Văn phòng."
+          },
+          ...(!isAdminMode ? {
+            notifyEvent: {
+              type: "USER_SUBMIT_KH",
+              actor: hoSo.tenDonVi || "Đơn vị",
+              detail: "Đơn vị đã soạn và nộp Kế hoạch trên hệ thống."
+            }
+          } : {})
         }, false);
 
         if (res && res.record) {
@@ -2430,12 +2809,12 @@
     // DANH MỤC 3: TỜ TRÌNH & DỰ TOÁN KINH PHÍ (TỰ ĐỘNG ĐỔ TỪ BƯỚC 1 + WORD/EXCEL)
     // =========================================================================
     function isDuToanUnlocked_() {
-      const hasBGH = (hoSo.nguonKinhPhi || []).some(n => n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu")));
-      return Boolean(hasBGH && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
+      return Boolean(hasNguonBGH_(hoSo) && (hoSo.bghPheDuyet || hoSo.chkKeHoach));
     }
 
     function isStep3Locked_() {
-      return Boolean((hoSo.duToanLocked || hoSo.chkToTrinh) && !isAdminMode);
+      if (hoSo.duToanTuChoi) return false;
+      return Boolean((hoSo.duToanLocked || hoSo.chkToTrinh || hoSo.duToanDaDuyet) && !isAdminMode);
     }
 
     function renderStep3Form() {
@@ -2446,6 +2825,23 @@
 
       const locked = isStep3Locked_();
       document.getElementById("badge-step3-locked").classList.toggle("hidden", !locked);
+
+      const rejBox = document.getElementById("dt-rejected-banner");
+      if (rejBox) {
+        rejBox.classList.toggle("hidden", !hoSo.duToanTuChoi);
+        const rejTxt = document.getElementById("dt-rejected-reason");
+        if (rejTxt) rejTxt.innerText = hoSo.lyDoTuChoiDuToan ? ("Lý do từ chối: " + hoSo.lyDoTuChoiDuToan) : "Văn phòng yêu cầu điều chỉnh lại bảng dự toán.";
+      }
+      const appBox = document.getElementById("dt-approved-banner");
+      if (appBox) {
+        appBox.classList.toggle("hidden", !(hoSo.duToanDaDuyet && !hoSo.duToanTuChoi));
+        const appLink = document.getElementById("user-btn-approved-dt-link");
+        if (appLink) {
+          const lnk = hoSo.approvedDuToanFileUrl || hoSo.duToanDocUrl || "";
+          if (lnk) { appLink.href = lnk; appLink.classList.remove("hidden"); }
+          else appLink.classList.add("hidden");
+        }
+      }
       document.getElementById("btn-them-dong-dt").classList.toggle("hidden", locked);
       document.getElementById("btn-tra-cuu-dt").classList.toggle("hidden", locked);
       const boxImportDt = document.getElementById("box-upload-dt-file");
@@ -2489,6 +2885,14 @@
       renderUserDuToanRows();
     }
 
+    function capNhatCanhBaoDinhMucUser_() {
+      const box = document.getElementById("dt-ctnb-warning-box");
+      if (!box) return;
+      const htmlWarn = taoHtmlCanhBaoDinhMuc_(hoSo.duToanItems);
+      box.innerHTML = htmlWarn;
+      box.classList.toggle("hidden", !htmlWarn);
+    }
+
     function capNhatDongUserDuToan(idx) {
       const it = hoSo.duToanItems[idx];
       if (!it) return;
@@ -2499,6 +2903,19 @@
       const total = hoSo.duToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
       hoSo.duToanToTrinh = total;
       document.getElementById("user-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+
+      const warn = kiemTraDinhMucCTNB_(it.noiDung, it.donGia);
+      const warnEl = document.getElementById(`user-dt-warn-${idx}`);
+      const dgInp = document.getElementById(`user-dt-dg-${idx}`);
+      if (warnEl) {
+        warnEl.innerHTML = warn ? `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Vượt định mức (${Number(warn.rule.dinhMuc).toLocaleString("vi-VN")} đ/${warn.rule.dvt || "ĐVT"})` : "";
+        warnEl.classList.toggle("hidden", !warn);
+      }
+      if (dgInp) {
+        dgInp.classList.toggle("border-amber-400", Boolean(warn));
+        dgInp.classList.toggle("bg-amber-50", Boolean(warn));
+      }
+      capNhatCanhBaoDinhMucUser_();
     }
 
     function renderUserDuToanRows() {
@@ -2509,14 +2926,20 @@
         const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
         it.thanhTienDT = tt;
         total += tt;
+        const warn = kiemTraDinhMucCTNB_(it.noiDung, it.donGia);
         return `
           <tr>
             <td class="p-2.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-            <td class="p-2"><input type="text" ${locked ? "disabled" : ""} value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value" placeholder="Nhập nội dung chi..." class="w-full p-2 rounded-lg border input-field font-semibold text-xs"></td>
+            <td class="p-2">
+              <input type="text" ${locked ? "disabled" : ""} value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].noiDung = this.value; capNhatDongUserDuToan(${idx});" placeholder="Nhập nội dung chi..." class="w-full p-2 rounded-lg border input-field font-semibold text-xs">
+              <div id="user-dt-warn-${idx}" class="${warn ? "" : "hidden"} text-[10.5px] font-bold text-amber-700 mt-1">
+                ${warn ? `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Vượt định mức (${Number(warn.rule.dinhMuc).toLocaleString("vi-VN")} đ/${warn.rule.dvt || "ĐVT"})` : ""}
+              </div>
+            </td>
             <td class="p-2"><input type="text" ${locked ? "disabled" : ""} value="${(it.nhaCungCap || "").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].nhaCungCap = this.value" placeholder="Tên đơn vị cung ứng..." class="w-full p-2 rounded-lg border input-field text-xs"></td>
             <td class="p-2"><input type="text" ${locked ? "disabled" : ""} value="${(it.dvt || "Cái").replace(/"/g, "&quot;")}" oninput="hoSo.duToanItems[${idx}].dvt = this.value" class="w-20 p-2 rounded-lg border input-field text-center text-xs"></td>
             <td class="p-2"><input type="number" step="any" ${locked ? "disabled" : ""} value="${it.soLuong || 1}" onfocus="this.select()" oninput="hoSo.duToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongUserDuToan(${idx});" class="w-20 p-2 rounded-lg border input-field text-right font-bold text-xs"></td>
-            <td class="p-2"><input type="text" inputmode="numeric" ${locked ? "disabled" : ""} value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongUserDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs"></td>
+            <td class="p-2"><input id="user-dt-dg-${idx}" type="text" inputmode="numeric" ${locked ? "disabled" : ""} value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); hoSo.duToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongUserDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs ${warn ? "border-amber-400 bg-amber-50" : ""}"></td>
             <td id="user-dt-tt-${idx}" class="p-2.5 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
             <td class="p-2 text-center">
               ${!locked ? `
@@ -2531,6 +2954,7 @@
       }).join("");
       hoSo.duToanToTrinh = total;
       document.getElementById("user-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+      capNhatCanhBaoDinhMucUser_();
     }
 
     function themDongUserDuToan() {
@@ -3014,24 +3438,46 @@
       });
       if (!confirm.isConfirmed) return;
 
+      const wasRejected = Boolean(hoSo.duToanTuChoi);
       hoSo.duToanItems = validItems;
       hoSo.duToanToTrinh = validItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
       hoSo.chkToTrinh = true;
       hoSo.duToanLocked = true;
+      hoSo.duToanTuChoi = false;
+      hoSo.lyDoTuChoiDuToan = "";
+      hoSo.duToanDaDuyet = false;
       hoSo.dangTrinhKy = true;
       hoSo.trangThaiBuoc = "DA_NOP_DT";
 
-      Swal.fire({ title: "Đang xuất Tờ trình dự toán & khóa hồ sơ...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang lưu Tờ trình dự toán & gửi thông báo thẩm định...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-      const res = await guiLenServerHoatDong_({
-       maHD: hoSo.maHD,
-       duToanItems: hoSo.duToanItems,
-       duToanToTrinh: hoSo.duToanToTrinh,
-       chkToTrinh: true,
-       duToanLocked: true,
-       dangTrinhKy: true,
-       trangThaiBuoc: hoSo.trangThaiBuoc
-     }, false);
+        const res = await guiLenServerHoatDong_({
+          maHD: hoSo.maHD,
+          emailDonVi: hoSo.emailDonVi || "",
+          duToanItems: hoSo.duToanItems,
+          duToanToTrinh: hoSo.duToanToTrinh,
+          chkToTrinh: true,
+          duToanLocked: true,
+          duToanTuChoi: false,
+          lyDoTuChoiDuToan: "",
+          duToanDaDuyet: false,
+          dangTrinhKy: true,
+          trangThaiBuoc: hoSo.trangThaiBuoc,
+          timelineEvent: {
+            actor: hoSo.tenDonVi || "Đơn vị",
+            role: isAdminMode ? "ADMIN" : "USER",
+            type: "SUBMIT",
+            title: wasRejected ? "Đơn vị chỉnh sửa và nộp lại Dự toán" : "Đơn vị nộp Tờ trình Dự toán",
+            detail: `Tổng kinh phí đề nghị: ${Number(hoSo.duToanToTrinh || 0).toLocaleString("vi-VN")} đ (${validItems.length} hạng mục)`
+          },
+          ...(!isAdminMode ? {
+            notifyEvent: {
+              type: "USER_SUBMIT_DT",
+              actor: hoSo.tenDonVi || "Đơn vị",
+              detail: (wasRejected ? "[Nộp lại sau chỉnh sửa] " : "") + `Tổng đề nghị: ${Number(hoSo.duToanToTrinh || 0).toLocaleString("vi-VN")} đ (${validItems.length} hạng mục)`
+            }
+          } : {})
+        }, false);
 
         if (res && res.record) {
           hoSo.duToanDocId = res.record.duToanDocId || hoSo.duToanDocId;
@@ -3373,16 +3819,17 @@
     }
 
     function chuyenAdminDetailStep(stepNum) {
-      [1, 2, 3].forEach(n => {
+      [1, 2, 3, 4, 5].forEach(n => {
         const panel = document.getElementById(`adm-det-panel-${n}`);
         const nav = document.getElementById(`adm-det-nav-${n}`);
         const badge = document.getElementById(`adm-det-badge-${n}`);
         const active = (n === stepNum);
         if (panel) panel.classList.toggle("hidden", !active);
         if (nav) {
+          const extra = n === 5 ? " justify-between border-t border-slate-100 pt-2.5 mt-1" : "";
           nav.className = active
-            ? "w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white shadow-2xs transition flex items-center gap-2.5 text-left"
-            : "w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left";
+            ? `w-full py-2.5 px-3 rounded-xl bg-sky-600 text-white shadow-2xs transition flex items-center gap-2.5 text-left${extra}`
+            : `w-full py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-50 transition flex items-center gap-2.5 text-left${extra}`;
         }
         if (badge) {
           badge.className = active
@@ -3411,6 +3858,40 @@
       document.getElementById("adm-det-donvi").innerText = item.tenDonVi || "Đơn vị";
       document.getElementById("adm-det-thoigian").innerText = `Thời gian: ${item.thoiGianToChuc || "---"}`;
       document.getElementById("adm-det-title").innerText = item.tenHoatDong || item.tenChuongTrinh || "";
+
+      const bucket = getAdminFundBucket_(item);
+      const loaiNguonHienTai = bucket === "OTHER" ? "BGH_NGUON_KHAC" : (bucket === "NO_FUND" ? "KHONG_TINH_BGH" : "BGH_CLB_DOAN_HOI");
+      const nguonBadge = document.getElementById("adm-det-nguon-badge");
+      if (nguonBadge) nguonBadge.innerText = getLoaiNguonLabel_(loaiNguonHienTai);
+
+      const qh = tinhTrangThaiQuaHanQT_(item);
+      const qhBadge = document.getElementById("adm-det-overdue-badge");
+      if (qhBadge) {
+        if (qh) {
+          qhBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-100 text-amber-900 border border-amber-300"}`;
+          qhBadge.innerHTML = `<i class="fa-solid fa-clock mr-1"></i>${qh.label}`;
+          qhBadge.classList.remove("hidden");
+        } else {
+          qhBadge.classList.add("hidden");
+        }
+      }
+
+      // Đổ dữ liệu Bước 1: Thông tin chung & Dự toán ban đầu
+      const elTen = document.getElementById("adm-info-ten");
+      const elTg = document.getElementById("adm-info-thoigian");
+      const elSl = document.getElementById("adm-info-soluong");
+      const elDt = document.getElementById("adm-info-doituong");
+      const elEm = document.getElementById("adm-info-email");
+      const elNg = document.getElementById("adm-info-loai-nguon");
+      const elPs = document.getElementById("adm-info-phatsinh");
+      if (elTen) elTen.value = item.tenHoatDong || item.tenChuongTrinh || "";
+      if (elTg) elTg.value = item.thoiGianToChuc || "";
+      if (elSl) elSl.value = Number(item.soLuongThamGia || 0) || "";
+      if (elDt) elDt.value = item.doiTuongThamGia || "Sinh viên Đại học Y Dược TPHCM";
+      if (elEm) elEm.value = item.emailDonVi || "";
+      if (elNg) elNg.value = loaiNguonHienTai;
+      if (elPs) elPs.checked = Boolean(item.isHoatDongThayThe || item.khongCoKinhPhiDauNam);
+      renderAdminDuTruBanDau_(item);
 
       const st3 = Boolean(item.chkToChucXong);
       const btnTc = document.getElementById("adm-det-btn-tc");
@@ -3446,8 +3927,25 @@
       const qt = item.quyetToan || { minhChungCK: [], hinhAnhChuongTrinh: [] };
       const dtToTrinh = Number(item.duToanToTrinh || 0);
       const ttThucTe = Number(item.thanhToanThucTe || 0);
-      const chenhLech = dtToTrinh - ttThucTe;
+      const chenhLech = getRowChenhLech_(item);
       const dsChiUrl = item.danhSachChiSheet && item.danhSachChiSheet.sheetUrl;
+
+      const qtOverdueBanner = document.getElementById("adm-det-qt-overdue-banner");
+      if (qtOverdueBanner) {
+        if (qh) {
+          qtOverdueBanner.className = `p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${qh.level === "DANGER" ? "bg-rose-50 border-rose-300 text-rose-900" : "bg-amber-50 border-amber-300 text-amber-950"}`;
+          qtOverdueBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation ${qh.level === "DANGER" ? "text-rose-600" : "text-amber-600"}"></i> <span>Hoạt động đã xác nhận tổ chức xong được <b>${qh.days} ngày</b> (từ ${dinhDangNgayVN(item.ngayXacNhanToChuc) || item.thoiGianToChuc || "---"}) nhưng đơn vị chưa hoàn tất nộp Quyết toán.</span>`;
+          qtOverdueBanner.classList.remove("hidden");
+        } else {
+          qtOverdueBanner.classList.add("hidden");
+        }
+      }
+
+      const tlList = Array.isArray(item.timeline) ? item.timeline : [];
+      const tlCnt = document.getElementById("adm-det-timeline-count");
+      if (tlCnt) tlCnt.innerText = tlList.length;
+      const tlBox = document.getElementById("adm-det-timeline-list");
+      if (tlBox) tlBox.innerHTML = taoHtmlTimelineList_(tlList);
 
       const summaryBox = document.getElementById("adm-det-qt-summary");
       if (summaryBox) {
@@ -3479,6 +3977,183 @@
     function moTrangQuyetToanTuDetailAdmin() {
       if (!activeAdminDetailMaHD) return;
       moTrangQuyetToanChungTu(activeAdminDetailMaHD);
+    }
+
+
+    function renderAdminDuTruBanDau_(item) {
+      const box = document.getElementById("adm-info-dutru-container");
+      const lblTong = document.getElementById("adm-info-tong-dt-daunam");
+      if (!box) return;
+      const dtDauNam = Number(item.duToanDauNam || 0);
+      if (lblTong) lblTong.innerText = `${dtDauNam.toLocaleString("vi-VN")} đ`;
+
+      const nguons = Array.isArray(item.nguonKinhPhi) ? item.nguonKinhPhi.filter(n => n && n.selected) : [];
+      if (!nguons.length) {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-slate-500">Chưa có bảng chi tiết từng hạng mục dự trù đầu năm (hồ sơ được khởi tạo nhanh hoặc nhập trực tiếp từ Sheet).</span>
+            <span class="font-extrabold text-sky-700">Dự toán đầu năm: ${dtDauNam.toLocaleString("vi-VN")} đ</span>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = nguons.map(ng => {
+        const items = Array.isArray(ng.chiTietItems) ? ng.chiTietItems.filter(r => String(r.noiDung || "").trim() || Number(r.donGia || 0) > 0) : [];
+        const subTotal = items.length
+          ? items.reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0)
+          : Number(ng.soTien || 0);
+        return `
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+              <span class="font-extrabold text-slate-800">${ng.loai}</span>
+              <span class="font-black text-sky-700">${subTotal.toLocaleString("vi-VN")} đ</span>
+            </div>
+            ${items.length ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-white text-slate-500 border-b border-slate-100">
+                    <tr>
+                      <th class="px-3 py-2 w-10 text-center">STT</th>
+                      <th class="px-3 py-2">Nội dung dự trù</th>
+                      <th class="px-3 py-2 w-20 text-center">ĐVT</th>
+                      <th class="px-3 py-2 w-16 text-right">SL</th>
+                      <th class="px-3 py-2 w-28 text-right">Đơn giá</th>
+                      <th class="px-3 py-2 w-32 text-right">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${items.map((r, i) => {
+                      const tt = Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0));
+                      return `
+                        <tr>
+                          <td class="px-3 py-2 text-center text-slate-400 font-bold">${i + 1}</td>
+                          <td class="px-3 py-2 font-medium text-slate-800">${r.noiDung || "---"}</td>
+                          <td class="px-3 py-2 text-center text-slate-600">${r.dvt || ""}</td>
+                          <td class="px-3 py-2 text-right font-bold">${r.soLuong || 0}</td>
+                          <td class="px-3 py-2 text-right">${Number(r.donGia || 0).toLocaleString("vi-VN")} đ</td>
+                          <td class="px-3 py-2 text-right font-bold text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="px-3.5 py-2.5 text-slate-500 italic">Dự trù tổng nguồn: ${subTotal.toLocaleString("vi-VN")} đ</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function admLuuThongTinChungNguon() {
+      const item = danhSachHoatDongKinhPhi.find(x => x.maHD === activeAdminDetailMaHD);
+      if (!item) return;
+
+      const tenMoi = (document.getElementById("adm-info-ten")?.value || "").trim() || item.tenHoatDong;
+      const thoiGianMoi = (document.getElementById("adm-info-thoigian")?.value || "").trim();
+      const soLuongMoi = Number(document.getElementById("adm-info-soluong")?.value || 0);
+      const doiTuongMoi = (document.getElementById("adm-info-doituong")?.value || "").trim();
+      const emailMoi = (document.getElementById("adm-info-email")?.value || "").trim();
+      const loaiNguonMoi = document.getElementById("adm-info-loai-nguon")?.value || "BGH_CLB_DOAN_HOI";
+      const phatSinhMoi = Boolean(document.getElementById("adm-info-phatsinh")?.checked);
+
+      const oldBucket = getAdminFundBucket_(item);
+      const oldLoai = oldBucket === "OTHER" ? "BGH_NGUON_KHAC" : (oldBucket === "NO_FUND" ? "KHONG_TINH_BGH" : "BGH_CLB_DOAN_HOI");
+      const fundChanged = (loaiNguonMoi !== oldLoai);
+
+      // Đồng bộ lại mảng nguonKinhPhi của hồ sơ khi Admin đổi phân loại nguồn kinh phí
+      let updatedNguonArr = chuanHoaNguonKinhPhiKhiMoHoSo_(item.nguonKinhPhi, item.duToanDauNam);
+      if (fundChanged) {
+        const carryItems = (updatedNguonArr.find(n => n.selected && Array.isArray(n.chiTietItems) && n.chiTietItems.some(c => c.noiDung))?.chiTietItems) || null;
+        const carryTotal = Number(item.duToanDauNam || 0);
+        updatedNguonArr[0].selected = (loaiNguonMoi === "BGH_CLB_DOAN_HOI");
+        updatedNguonArr[1].selected = (loaiNguonMoi === "BGH_NGUON_KHAC");
+        if (loaiNguonMoi === "BGH_CLB_DOAN_HOI") {
+          if (carryItems && !updatedNguonArr[0].chiTietItems.some(c => c.noiDung)) updatedNguonArr[0].chiTietItems = carryItems;
+          if (!updatedNguonArr[0].soTien && carryTotal > 0) updatedNguonArr[0].soTien = carryTotal;
+        } else if (loaiNguonMoi === "BGH_NGUON_KHAC") {
+          if (carryItems && !updatedNguonArr[1].chiTietItems.some(c => c.noiDung)) updatedNguonArr[1].chiTietItems = carryItems;
+          if (!updatedNguonArr[1].soTien && carryTotal > 0) updatedNguonArr[1].soTien = carryTotal;
+        }
+      }
+
+      Swal.fire({ title: "Đang lưu thông tin chung & đồng bộ nguồn kinh phí...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        await guiLenServerHoatDong_({
+          maHD: item.maHD,
+          role: "ADMIN",
+          tenDonVi: item.tenDonVi,
+          username: item.username,
+          tenHoatDong: tenMoi,
+          tenChuongTrinh: tenMoi,
+          thoiGianToChuc: thoiGianMoi,
+          soLuongThamGia: soLuongMoi,
+          doiTuongThamGia: doiTuongMoi,
+          emailDonVi: emailMoi,
+          loaiNguonBGH: loaiNguonMoi,
+          tinhVaoNguonCLB: (loaiNguonMoi === "BGH_CLB_DOAN_HOI"),
+          nguonKinhPhi: updatedNguonArr,
+          isHoatDongThayThe: phatSinhMoi,
+          khongCoKinhPhiDauNam: phatSinhMoi,
+          timelineEvent: {
+            actor: "Ban Quản Trị",
+            role: "ADMIN",
+            type: fundChanged ? "FUND" : "INFO",
+            title: fundChanged ? "Thay đổi nguồn kinh phí hoạt động" : "Cập nhật thông tin chung hồ sơ",
+            detail: fundChanged
+              ? `Chuyển từ "${getLoaiNguonLabel_(oldLoai)}" sang "${getLoaiNguonLabel_(loaiNguonMoi)}"`
+              : `Thời gian: ${thoiGianMoi || "---"} | SL: ${soLuongMoi || 0} | Email: ${emailMoi || "---"}`
+          }
+        }, false);
+        Swal.close();
+        if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
+        Swal.fire({
+          icon: "success",
+          title: fundChanged ? "Đã đổi nguồn kinh phí & đồng bộ Google Sheet!" : "Đã lưu thông tin chung!",
+          timer: 1600,
+          showConfirmButton: false
+        });
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi lưu thông tin", e.message, "error");
+      }
+    }
+
+    async function openAdminEmailSettings() {
+      const { value: emails } = await Swal.fire({
+        title: "Cài đặt Email nhận nhắc nhở (QTV)",
+        html: `
+          <div class="text-left text-xs text-slate-600 space-y-2">
+            <p>Khi đơn vị trực thuộc <b>nộp Kế hoạch</b> hoặc <b>nộp Tờ trình Dự toán</b>, hệ thống sẽ tự động gửi email nhắc nhở đến danh sách bên dưới.</p>
+            <p class="text-[11px] text-slate-500">Có thể nhập nhiều email, ngăn cách nhau bằng dấu phẩy (<code>,</code>) hoặc xuống dòng.</p>
+          </div>
+        `,
+        input: "textarea",
+        inputValue: adminNotifyEmails || "vpdhump@gmail.com",
+        inputPlaceholder: "vpdhump@gmail.com, email2@ump.edu.vn",
+        showCancelButton: true,
+        confirmButtonText: "Lưu cấu hình Email",
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#4f46e5"
+      });
+      if (emails === undefined) return;
+
+      Swal.fire({ title: "Đang lưu cấu hình Email...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(GEMINI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "SAVE_NOTIFICATION_SETTINGS", data: { adminNotifyEmails: emails } })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể lưu cấu hình Email.");
+        adminNotifyEmails = json.adminNotifyEmails || "";
+        Swal.fire("Đã lưu", adminNotifyEmails ? `Email nhận nhắc nhở: ${adminNotifyEmails}` : "Đã tắt gửi email nhắc nhở (danh sách trống).", "success");
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi lưu cài đặt", e.message, "error");
+      }
     }
 
     async function admToggleToChucTrongDetail() {
@@ -3516,6 +4191,7 @@
             year: workingYear,
             data: {
               maHD: item.maHD,
+              role: "ADMIN",
               username: item.username || "",
               tenDonVi: item.tenDonVi || DEFAULT_DON_VI,
               tenHoatDong: item.tenHoatDong || item.tenChuongTrinh || "",
@@ -3568,31 +4244,13 @@
     }
 
     function hasNguonBGH_(item) {
-      return Boolean(
-        item &&
-        Array.isArray(item.nguonKinhPhi) &&
-        item.nguonKinhPhi.some(
-          n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu"))
-        )
-      );
-    }
-
-    function getKinhPhiBGH_(item) {
-      if (!item) return 0;
-      if (item.loaiNguonBGH && item.loaiNguonBGH !== "BGH_CLB_DOAN_HOI") return 0;
-      if (item.tinhVaoNguonCLB === false) return 0;
-      if (!Array.isArray(item.nguonKinhPhi)) return 0;
-      const src = item.nguonKinhPhi.find(
+      if (!item) return false;
+      if (item.loaiNguonBGH === "BGH_CLB_DOAN_HOI" || item.loaiNguonBGH === "BGH_NGUON_KHAC") return true;
+      if (item.loaiNguonBGH === "KHONG_TINH_BGH") return false;
+      if (Array.isArray(item.nguonKinhPhi) && item.nguonKinhPhi.some(
         n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu"))
-      );
-      if (!src) return 0;
-      if (Array.isArray(src.chiTietItems) && src.chiTietItems.length) {
-        return src.chiTietItems.reduce(
-          (s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)),
-          0
-        );
-      }
-      return Number(src.soTien || 0);
+      )) return true;
+      return item.sheetTabBucket === "CLB" || item.sheetTabBucket === "OTHER";
     }
 
     function getAdminFundBucket_(item) {
@@ -3617,7 +4275,10 @@
       if (hasOtherBGH) return "OTHER";
 
       if (item.tinhVaoNguonCLB === false) return "NO_FUND";
-      return hasNguonBGH_(item) ? "CLB" : "NO_FUND";
+      if (arr.some(n => n && n.selected && (String(n.loai || "").includes("Đoàn - Hội") || String(n.loai || "").toLowerCase().includes("ban giám hiệu")))) {
+        return "CLB";
+      }
+      return item.sheetTabBucket || "NO_FUND";
     }
 
     function isNguonBghKhac_(item) {
@@ -3628,12 +4289,37 @@
       return getAdminFundBucket_(item) === "CLB";
     }
 
+    function getRowChenhLech_(item) {
+      if (item && item.chenhLech !== undefined && item.chenhLech !== null && item.chenhLech !== "") {
+        return Number(item.chenhLech) || 0;
+      }
+      return Number(item?.duToanToTrinh || 0) - Number(item?.thanhToanThucTe || 0);
+    }
+
     function renderAdminAll() {
       const clbList = danhSachHoatDongKinhPhi.filter(isNguonCLB_);
-      const tongDTDK = clbList.reduce((s, x) => s + getKinhPhiBGH_(x), 0);
-      const tongDTDuyet = clbList.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
-      const tongThucTe = clbList.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
-      const tongChenhLech = clbList.reduce((s, x) => s + (Number(x.duToanToTrinh || 0) - Number(x.thanhToanThucTe || 0)), 0);
+      const tab1Rows = danhSachHoatDongKinhPhi.filter(x => x.sheetTabBucket === "CLB");
+      const sheetClbSum = currentSheetSummaries && currentSheetSummaries.CLB;
+      const canUseSheetSummary = Boolean(
+        sheetClbSum &&
+        clbList.length > 0 &&
+        tab1Rows.length === clbList.length &&
+        clbList.every(x => x.sheetTabBucket === "CLB")
+      );
+
+      // Đọc trực tiếp dòng TỔNG CỘNG trên Google Sheet (tab Theo dõi Kinh phí) để Web & Sheet khớp 100%
+      const tongDTDK = canUseSheetSummary
+        ? Number(sheetClbSum.duToanDauNam || 0)
+        : clbList.reduce((s, x) => s + Number(x.duToanDauNam || 0), 0);
+      const tongDTDuyet = canUseSheetSummary
+        ? Number(sheetClbSum.duToanToTrinh || 0)
+        : clbList.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
+      const tongThucTe = canUseSheetSummary
+        ? Number(sheetClbSum.thanhToanThucTe || 0)
+        : clbList.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
+      const tongChenhLech = canUseSheetSummary
+        ? Number(sheetClbSum.chenhLech || 0)
+        : clbList.reduce((s, x) => s + getRowChenhLech_(x), 0);
 
       document.getElementById("adm-stat-dtdk").innerText = `${tongDTDK.toLocaleString("vi-VN")} đ`;
       document.getElementById("adm-stat-dtduyet").innerText = `${tongDTDuyet.toLocaleString("vi-VN")} đ`;
@@ -3690,12 +4376,37 @@
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
 
+      // Thống kê nhanh nhắc nhở trong tab nguồn đang xem
+      const tabItems = danhSachHoatDongKinhPhi.filter(x => getAdminFundBucket_(x) === activeAdminFundTab);
+      const cntChoDuyetDt = tabItems.filter(x => hasNguonBGH_(x) && x.chkToTrinh && !x.duToanDaDuyet && !x.duToanTuChoi).length;
+      const cntTuChoiDt = tabItems.filter(x => Boolean(x.duToanTuChoi)).length;
+      const cntQuaHanQt = tabItems.filter(x => Boolean(tinhTrangThaiQuaHanQT_(x))).length;
+      const alertBar = document.getElementById("adm-alert-summary-bar");
+      if (alertBar) {
+        const chips = [];
+        if (cntChoDuyetDt > 0) {
+          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='CHO_DUYET_DT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold transition"><i class="fa-solid fa-hourglass-half text-amber-600 mr-1"></i>${cntChoDuyetDt} chờ duyệt dự toán</button>`);
+        }
+        if (cntTuChoiDt > 0) {
+          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='TU_CHOI_DT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-900 font-bold transition"><i class="fa-solid fa-circle-xmark text-orange-600 mr-1"></i>${cntTuChoiDt} bị từ chối DT</button>`);
+        }
+        if (cntQuaHanQt > 0) {
+          chips.push(`<button type="button" onclick="document.getElementById('flt-trangthai-select').value='QUA_HAN_QT'; renderAdminTheoDoiTable();" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-bold transition"><i class="fa-solid fa-bell text-rose-600 mr-1"></i>${cntQuaHanQt} chậm / quá hạn quyết toán</button>`);
+        }
+        alertBar.innerHTML = chips.join("");
+        alertBar.classList.toggle("hidden", chips.length === 0);
+      }
+
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
         const bucket = getAdminFundBucket_(item);
         if (activeAdminFundTab !== bucket) return false;
         if (dvFilter !== "ALL" && String(item.tenDonVi || "Đơn vị").trim() !== dvFilter) return false;
         const chuaNop = (hasNguonBGH_(item) && !item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0);
+        const choDuyetDt = (hasNguonBGH_(item) && item.chkToTrinh && !item.duToanDaDuyet && !item.duToanTuChoi);
         if (stFilter === "CHUA_NOP" && !chuaNop) return false;
+        if (stFilter === "CHO_DUYET_DT" && !choDuyetDt) return false;
+        if (stFilter === "TU_CHOI_DT" && !item.duToanTuChoi) return false;
+        if (stFilter === "QUA_HAN_QT" && !tinhTrangThaiQuaHanQT_(item)) return false;
         if (stFilter === "DA_QT" && !item.chkThanhToan) return false;
         if (kw && !(`${item.tenDonVi} ${item.tenHoatDong} ${item.vphsvPhuTrach}`).toLowerCase().includes(kw)) return false;
         return true;
@@ -3718,22 +4429,27 @@
         const uName = String(item.tenDonVi || "Đơn vị").trim();
         if (uName !== lastUnit) { unitCounter += 1; lastUnit = uName; }
 
-        const isCLB = isNguonCLB_(item);
         const coXinBGH = hasNguonBGH_(item);
-        const dtDauNam = isCLB ? getKinhPhiBGH_(item) : Number(item.duToanDauNam || 0);
+        const dtDauNam = Number(item.duToanDauNam || 0);
         const dtToTrinh = Number(item.duToanToTrinh || 0);
         const ttThucTe = Number(item.thanhToanThucTe || 0);
-        const chenhLech = dtToTrinh - ttThucTe;
+        const chenhLech = getRowChenhLech_(item);
         sumDauNam += dtDauNam; sumToTrinh += dtToTrinh; sumChenhLech += chenhLech; sumThucTe += ttThucTe;
 
         const isPhatSinh = Boolean(item.isHoatDongThayThe || item.khongCoKinhPhiDauNam);
-        const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0);
-        const rowBg = isPhatSinh
-          ? "bg-violet-50/90 hover:bg-violet-100/70"
-          : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50"));
+        const biTuChoiDT = Boolean(item.duToanTuChoi);
+        const daDuyetDT = Boolean(item.duToanDaDuyet || item.approvedDuToanFileUrl) && !biTuChoiDT;
+        const choDuyetDT = Boolean(coXinBGH && item.chkToTrinh && !daDuyetDT && !biTuChoiDT);
+        const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0 && !biTuChoiDT);
+        const qh = tinhTrangThaiQuaHanQT_(item);
+        const rowBg = biTuChoiDT
+          ? "bg-orange-50/90 hover:bg-orange-100/70"
+          : (isPhatSinh
+            ? "bg-violet-50/90 hover:bg-violet-100/70"
+            : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50")));
 
         const st1 = Boolean(item.chkKeHoach || item.bghPheDuyet);
-        const st2 = Boolean(item.chkToTrinh || item.duToanDaDuyet);
+        const st2 = !biTuChoiDT && Boolean(item.chkToTrinh || item.duToanDaDuyet);
         const st3 = Boolean(item.chkToChucXong);
         const st4 = Boolean(item.chkThanhToan);
         const doneCount = [st1, st2, st3, st4].filter(Boolean).length;
@@ -3741,12 +4457,12 @@
         let currentStageLabel = "Mới đăng ký";
         if (st4) currentStageLabel = "Đã nộp quyết toán";
         else if (st3) currentStageLabel = "Đã tổ chức – Chờ QT";
-        else if (st2) currentStageLabel = "Đã có Tờ trình DT";
+        else if (biTuChoiDT) currentStageLabel = "Từ chối DT – Chờ sửa";
+        else if (daDuyetDT) currentStageLabel = "Đã duyệt Dự toán";
+        else if (st2) currentStageLabel = "Chờ duyệt Dự toán";
         else if (st1) currentStageLabel = "Đã lập Kế hoạch";
 
         const dot = (ok, title) => `<span title="${title}" class="w-5 h-5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center shrink-0 ${ok ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-500"}">${ok ? '<i class="fa-solid fa-check text-[9px]"></i>' : '•'}</span>`;
-
-        const hasApprovedPdf = Boolean(item.approvedDuToanFileUrl);
 
         return `
           <tr onclick="moChiTietHoSoAdmin('${item.maHD}')" class="${rowBg} hover:bg-sky-50/70 transition align-top cursor-pointer group">
@@ -3757,7 +4473,10 @@
                 ${isPhatSinh ? `<span class="px-1.5 py-0.5 rounded bg-violet-200 text-violet-900 text-[9.5px] font-extrabold">Phát sinh thêm</span>` : ""}
                 ${item.loaiNguonBGH === "BGH_NGUON_KHAC" ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">Nguồn BGH khác</span>` : ""}
                 ${item.loaiNguonBGH === "KHONG_TINH_BGH" ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-extrabold">Không xin KP</span>` : ""}
-                ${hasApprovedPdf ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-check mr-0.5"></i>Đã duyệt DT</span>` : ""}
+                ${daDuyetDT ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-check mr-0.5"></i>Đã duyệt DT</span>` : ""}
+                ${choDuyetDT ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Chờ duyệt DT</span>` : ""}
+                ${biTuChoiDT ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-xmark mr-0.5"></i>Từ chối DT</span>` : ""}
+                ${qh ? `<span class="px-1.5 py-0.5 rounded ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-200 text-amber-950"} text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>${qh.label}</span>` : ""}
               </div>
               <div class="font-bold text-slate-800 group-hover:text-sky-700 text-xs leading-snug mt-1 flex items-center justify-between gap-2">
                 <span>${item.tenHoatDong}</span>
@@ -3822,14 +4541,44 @@
       const targetItem = danhSachHoatDongKinhPhi[idx];
       targetItem[field] = value;
       if (field === "chkKeHoach") targetItem.bghPheDuyet = value;
+      if (field === "chkToChucXong") {
+        targetItem.ngayXacNhanToChuc = value ? getNgayLapISO() : "";
+      }
       renderAdminAll();
+
+      let timelineEvent = null;
+      let notifyEvent = null;
+      if (field === "chkKeHoach") {
+        timelineEvent = {
+          actor: "Ban Quản Trị",
+          role: "ADMIN",
+          type: value ? "APPROVE" : "INFO",
+          title: value ? "Xác nhận BGH đã phê duyệt Kế hoạch" : "Bỏ xác nhận phê duyệt Kế hoạch",
+          detail: ""
+        };
+        if (value) {
+          notifyEvent = { type: "ADMIN_APPROVE_KH", actor: "Ban Quản Trị", detail: "Kế hoạch đã được BGH phê duyệt." };
+        }
+      } else if (field === "chkToChucXong") {
+        timelineEvent = {
+          actor: "Ban Quản Trị",
+          role: "ADMIN",
+          type: "INFO",
+          title: value ? "Xác nhận hoạt động đã tổ chức xong" : "Bỏ đánh dấu đã tổ chức",
+          detail: value ? `Mốc tính hạn quyết toán: ${dinhDangNgayVN(getNgayLapISO())}` : ""
+        };
+      }
+
       try {
         await guiLenServerHoatDong_({
           maHD,
+          role: "ADMIN",
           tenDonVi: targetItem.tenDonVi,
           username: targetItem.username,
           [field]: value,
-          ...(field === "chkKeHoach" ? { bghPheDuyet: value } : {})
+          ...(field === "chkKeHoach" ? { bghPheDuyet: value, dangTrinhKy: value ? false : targetItem.dangTrinhKy } : {}),
+          ...(timelineEvent ? { timelineEvent } : {}),
+          ...(notifyEvent ? { notifyEvent } : {})
         }, true);
       } catch (e) {
         Swal.fire("Lỗi cập nhật", e.message, "error");
@@ -3907,6 +4656,25 @@
         }
       }
 
+      const stBar = document.getElementById("adm-dt-approval-status-bar");
+      if (stBar && item) {
+        if (item.duToanTuChoi) {
+          stBar.className = "p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-xs space-y-1";
+          stBar.innerHTML = `<div class="font-extrabold text-rose-800"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i>Đã từ chối dự toán (Đã tự mở khóa cho đơn vị chỉnh sửa)</div><div><b>Lý do:</b> ${item.lyDoTuChoiDuToan || "Yêu cầu điều chỉnh"}</div>`;
+          stBar.classList.remove("hidden");
+        } else if (item.duToanDaDuyet) {
+          stBar.className = "p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs font-bold flex items-center gap-2";
+          stBar.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span>Dự toán đã được phê duyệt (${Number(item.duToanToTrinh || 0).toLocaleString("vi-VN")} đ).</span>`;
+          stBar.classList.remove("hidden");
+        } else if (item.chkToTrinh) {
+          stBar.className = "p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold flex items-center gap-2";
+          stBar.innerHTML = `<i class="fa-solid fa-hourglass-half text-amber-600"></i> <span>Đơn vị đã nộp Tờ trình Dự toán — Đang chờ Văn phòng Phê duyệt hoặc Yêu cầu chỉnh sửa.</span>`;
+          stBar.classList.remove("hidden");
+        } else {
+          stBar.classList.add("hidden");
+        }
+      }
+
       if (!item) {
         document.getElementById("tbody-adm-dutoan").innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">Chưa có hoạt động nào.</td></tr>`;
         return;
@@ -3926,6 +4694,14 @@
       renderAdmDuToanRows();
     }
 
+    function capNhatCanhBaoDinhMucAdm_() {
+      const box = document.getElementById("adm-dt-ctnb-warning-box");
+      if (!box) return;
+      const htmlWarn = taoHtmlCanhBaoDinhMuc_(admEditingDuToanItems);
+      box.innerHTML = htmlWarn;
+      box.classList.toggle("hidden", !htmlWarn);
+    }
+
     function capNhatDongAdmDuToan(idx) {
       const it = admEditingDuToanItems[idx];
       if (!it) return;
@@ -3935,6 +4711,19 @@
       if (cell) cell.innerText = `${tt.toLocaleString("vi-VN")} đ`;
       const total = admEditingDuToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
       document.getElementById("adm-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+
+      const warn = kiemTraDinhMucCTNB_(it.noiDung, it.donGia);
+      const warnEl = document.getElementById(`adm-dt-warn-${idx}`);
+      const dgInp = document.getElementById(`adm-dt-dg-${idx}`);
+      if (warnEl) {
+        warnEl.innerHTML = warn ? `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Vượt định mức (${Number(warn.rule.dinhMuc).toLocaleString("vi-VN")} đ/${warn.rule.dvt || "ĐVT"})` : "";
+        warnEl.classList.toggle("hidden", !warn);
+      }
+      if (dgInp) {
+        dgInp.classList.toggle("border-amber-400", Boolean(warn));
+        dgInp.classList.toggle("bg-amber-50", Boolean(warn));
+      }
+      capNhatCanhBaoDinhMucAdm_();
     }
 
     function renderAdmDuToanRows() {
@@ -3944,20 +4733,27 @@
         const tt = Math.round((Number(it.soLuong) || 0) * (Number(it.donGia) || 0));
         it.thanhTienDT = tt;
         total += tt;
+        const warn = kiemTraDinhMucCTNB_(it.noiDung, it.donGia);
         return `
           <tr>
             <td class="p-2.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="admEditingDuToanItems[${idx}].noiDung = this.value" class="w-full p-2 rounded-lg border input-field font-semibold text-xs"></td>
+            <td class="p-2">
+              <input type="text" value="${(it.noiDung || "").replace(/"/g, "&quot;")}" oninput="admEditingDuToanItems[${idx}].noiDung = this.value; capNhatDongAdmDuToan(${idx});" class="w-full p-2 rounded-lg border input-field font-semibold text-xs">
+              <div id="adm-dt-warn-${idx}" class="${warn ? "" : "hidden"} text-[10.5px] font-bold text-amber-700 mt-1">
+                ${warn ? `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Vượt định mức (${Number(warn.rule.dinhMuc).toLocaleString("vi-VN")} đ/${warn.rule.dvt || "ĐVT"})` : ""}
+              </div>
+            </td>
             <td class="p-2"><input type="text" value="${(it.nhaCungCap || "").replace(/"/g, "&quot;")}" oninput="admEditingDuToanItems[${idx}].nhaCungCap = this.value" placeholder="Đơn vị cung ứng..." class="w-full p-2 rounded-lg border input-field text-xs"></td>
             <td class="p-2"><input type="text" value="${(it.dvt || "Cái").replace(/"/g, "&quot;")}" oninput="admEditingDuToanItems[${idx}].dvt = this.value" class="w-20 p-2 rounded-lg border input-field text-center text-xs"></td>
             <td class="p-2"><input type="number" step="any" value="${it.soLuong || 1}" onfocus="this.select()" oninput="admEditingDuToanItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongAdmDuToan(${idx});" class="w-20 p-2 rounded-lg border input-field text-right font-bold text-xs"></td>
-            <td class="p-2"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); admEditingDuToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongAdmDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs"></td>
+            <td class="p-2"><input id="adm-dt-dg-${idx}" type="text" inputmode="numeric" value="${formatMoneyDisplay(it.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); admEditingDuToanItems[${idx}].donGia = parseMoneyVN(this.value); capNhatDongAdmDuToan(${idx});" class="w-32 p-2 rounded-lg border input-field money-input font-bold text-xs ${warn ? "border-amber-400 bg-amber-50" : ""}"></td>
             <td id="adm-dt-tt-${idx}" class="p-2.5 text-right font-black text-sky-700">${tt.toLocaleString("vi-VN")} đ</td>
             <td class="p-2 text-center"><button type="button" onclick="admEditingDuToanItems.splice(${idx},1); renderAdmDuToanRows();" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
           </tr>
         `;
       }).join("");
       document.getElementById("adm-dt-tong").innerText = `${total.toLocaleString("vi-VN")} đ`;
+      capNhatCanhBaoDinhMucAdm_();
     }
 
     function admThemDongDuToan() {
@@ -3976,11 +4772,12 @@
         text: `Đơn vị: ${item.tenDonVi}`,
         input: "radio",
         inputOptions: {
-          KH: "Chỉ mở khóa Kế hoạch tổ chức (để tải lại tệp KH)",
-          DT: "Chỉ mở khóa Tờ trình & Dự toán",
-          ALL: "Mở khóa cả Kế hoạch và Dự toán"
+          KH: "Mở khóa Kế hoạch tổ chức (để nộp lại KH)",
+          DT: "Mở khóa Tờ trình & Dự toán",
+          ALL: "Mở khóa cả Kế hoạch và Dự toán",
+          STEP1: "Mở khóa Bước 1 (Thông tin chung & Dự toán ban đầu — chỉ dùng khi nhập sai)"
         },
-        inputValue: "KH",
+        inputValue: "DT",
         showCancelButton: true,
         confirmButtonText: "Mở khóa ngay",
         cancelButtonText: "Hủy",
@@ -3988,13 +4785,38 @@
       });
       if (!scope) return;
 
+      const scopeLabelMap = {
+        KH: "Kế hoạch tổ chức",
+        DT: "Tờ trình & Dự toán",
+        ALL: "Kế hoạch và Dự toán",
+        STEP1: "Thông tin chung & Dự toán ban đầu (Bước 1)"
+      };
+      const scopeLabel = scopeLabelMap[scope] || scope;
+
       const payload = {
         maHD,
+        role: "ADMIN",
         tenDonVi: item.tenDonVi,
         username: item.username,
-        dangTrinhKy: false
+        dangTrinhKy: false,
+        timelineEvent: {
+          actor: "Ban Quản Trị",
+          role: "ADMIN",
+          type: "UNLOCK",
+          title: `Mở khóa chỉnh sửa: ${scopeLabel}`,
+          detail: "Đã mở khóa để đơn vị vào cập nhật lại hồ sơ."
+        },
+        notifyEvent: {
+          type: "ADMIN_UNLOCK",
+          actor: "Ban Quản Trị",
+          detail: `Nội dung được mở khóa: ${scopeLabel}.`
+        }
       };
 
+      if (scope === "STEP1") {
+        payload.step1Locked = false;
+        payload.step1UnlockedByAdmin = true;
+      }
       if (scope === "KH" || scope === "ALL") {
         payload.chkKeHoach = false;
         payload.keHoachLocked = false;
@@ -4006,13 +4828,18 @@
       if (scope === "DT" || scope === "ALL") {
         payload.duToanLocked = false;
         payload.chkToTrinh = false;
+        payload.duToanDaDuyet = false;
+        payload.duToanTuChoi = false;
       }
 
-      Swal.fire({ title: "Đang mở khóa...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang mở khóa & gửi email thông báo...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        await guiLenServerHoatDong_(payload, false);
+        const res = await guiLenServerHoatDong_(payload, false);
         Swal.close();
-        Swal.fire("Đã mở khóa", "Đơn vị đã có thể vào cập nhật lại phần hồ sơ được mở khóa.", "success");
+        const mailNote = (res && res.mailResult && res.mailResult.sent)
+          ? ` Đã gửi email thông báo đến ${res.mailResult.to}.`
+          : "";
+        Swal.fire("Đã mở khóa", `Đơn vị đã có thể vào cập nhật lại phần ${scopeLabel}.${mailNote}`, "success");
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi", e.message, "error");
@@ -4074,13 +4901,21 @@
       try {
         const res = await guiLenServerHoatDong_({
           maHD,
+          role: "ADMIN",
           tenDonVi: item.tenDonVi,
           username: item.username,
           duToanItems: admEditingDuToanItems,
           duToanToTrinh: total,
           chkToTrinh: true,
           generateDocType: "DU_TOAN",
-          templateId: TEMPLATE_DRIVE_IDS.DU_TOAN
+          templateId: TEMPLATE_DRIVE_IDS.DU_TOAN,
+          timelineEvent: {
+            actor: "Ban Quản Trị",
+            role: "ADMIN",
+            type: "INFO",
+            title: "Cập nhật số liệu thẩm định & xuất Tờ trình Docs",
+            detail: `Tổng dự toán: ${total.toLocaleString("vi-VN")} đ (${admEditingDuToanItems.length} hạng mục)`
+          }
         }, false);
         Swal.close();
         renderAdminDuToanEditor();
@@ -4092,6 +4927,130 @@
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi lưu Dự toán", e.message, "error");
+      }
+    }
+
+
+    async function admPheDuyetDuToan() {
+      const maHD = document.getElementById("adm-select-hd-dutoan").value;
+      const item = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
+      if (!item) return;
+      renderAdmDuToanRows();
+      const total = admEditingDuToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
+
+      const ask = await Swal.fire({
+        icon: "question",
+        title: "Xác nhận PHÊ DUYỆT Dự toán?",
+        html: `<div class="text-xs text-slate-600 space-y-1"><div>Hoạt động: <b>${item.tenHoatDong}</b></div><div>Tổng kinh phí duyệt: <b class="text-emerald-700 text-sm">${total.toLocaleString("vi-VN")} đ</b></div><div>Hệ thống sẽ xuất Tờ trình Docs, khóa chỉnh sửa bên đơn vị và gửi email thông báo phê duyệt.</div></div>`,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-circle-check mr-1"></i> Phê duyệt ngay',
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#059669"
+      });
+      if (!ask.isConfirmed) return;
+
+      Swal.fire({ title: "Đang phê duyệt Dự toán & gửi email thông báo...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await guiLenServerHoatDong_({
+          maHD,
+          role: "ADMIN",
+          tenDonVi: item.tenDonVi,
+          username: item.username,
+          duToanItems: admEditingDuToanItems,
+          duToanToTrinh: total,
+          chkToTrinh: true,
+          duToanLocked: true,
+          duToanDaDuyet: true,
+          duToanTuChoi: false,
+          lyDoTuChoiDuToan: "",
+          dangTrinhKy: false,
+          trangThaiBuoc: "DA_DUYET_DT",
+          generateDocType: "DU_TOAN",
+          templateId: TEMPLATE_DRIVE_IDS.DU_TOAN,
+          timelineEvent: {
+            actor: "Ban Quản Trị",
+            role: "ADMIN",
+            type: "APPROVE",
+            title: "Phê duyệt Tờ trình Dự toán",
+            detail: `Tổng kinh phí phê duyệt: ${total.toLocaleString("vi-VN")} đ (${admEditingDuToanItems.length} hạng mục)`
+          },
+          notifyEvent: {
+            type: "ADMIN_APPROVE_DT",
+            actor: "Ban Quản Trị",
+            detail: `Tổng kinh phí phê duyệt: ${total.toLocaleString("vi-VN")} đ`
+          }
+        }, false);
+        Swal.close();
+        if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
+        const mailNote = (res && res.mailResult && res.mailResult.sent)
+          ? `Đã gửi email thông báo đến ${res.mailResult.to}.`
+          : "Chưa gửi được email (đơn vị chưa có email liên hệ trong Thông tin chung).";
+        await Swal.fire({ icon: "success", title: "Đã phê duyệt Dự toán!", text: mailNote, timer: 2400, showConfirmButton: false });
+        if (res && res.record && res.record.duToanDocId) {
+          moXemTruocDocSauThamDinhAdmin(res.record);
+        }
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi phê duyệt Dự toán", e.message, "error");
+      }
+    }
+
+    async function admTuChoiDuToan() {
+      const maHD = document.getElementById("adm-select-hd-dutoan").value;
+      const item = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
+      if (!item) return;
+
+      const { value: lyDo } = await Swal.fire({
+        icon: "warning",
+        title: "Từ chối Dự toán & Yêu cầu đơn vị sửa",
+        html: `<div class="text-xs text-slate-600 text-left">Hệ thống sẽ <b>tự động mở khóa Bước 3 (Dự toán)</b> cho đơn vị <b>${item.tenDonVi}</b> chỉnh sửa và gửi email thông báo kèm lý do bên dưới.</div>`,
+        input: "textarea",
+        inputPlaceholder: "Nhập lý do cụ thể (VD: Vượt định mức chi tiêu nội bộ mục in ấn backdrop, cần điều chỉnh lại đơn giá...)",
+        inputAttributes: { rows: 3 },
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-circle-xmark mr-1"></i> Xác nhận Từ chối',
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#dc2626",
+        inputValidator: (v) => !String(v || "").trim() ? "Vui lòng nhập lý do từ chối để đơn vị biết cần sửa nội dung nào!" : null
+      });
+      if (!lyDo) return;
+
+      Swal.fire({ title: "Đang từ chối Dự toán, mở khóa & gửi email...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await guiLenServerHoatDong_({
+          maHD,
+          role: "ADMIN",
+          tenDonVi: item.tenDonVi,
+          username: item.username,
+          duToanDaDuyet: false,
+          duToanTuChoi: true,
+          lyDoTuChoiDuToan: lyDo.trim(),
+          chkToTrinh: false,
+          duToanLocked: false,
+          dangTrinhKy: false,
+          trangThaiBuoc: "TU_CHOI_DT",
+          timelineEvent: {
+            actor: "Ban Quản Trị",
+            role: "ADMIN",
+            type: "REJECT",
+            title: "Từ chối Dự toán — Yêu cầu đơn vị chỉnh sửa",
+            detail: lyDo.trim()
+          },
+          notifyEvent: {
+            type: "ADMIN_REJECT_DT",
+            actor: "Ban Quản Trị",
+            detail: lyDo.trim()
+          }
+        }, false);
+        Swal.close();
+        if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
+        const mailNote = (res && res.mailResult && res.mailResult.sent)
+          ? ` Đã gửi email kèm lý do đến ${res.mailResult.to}.`
+          : " (Lưu ý: đơn vị chưa có email liên hệ ở mục Thông tin chung).";
+        Swal.fire("Đã từ chối & mở khóa", `Đơn vị đã có thể chỉnh sửa và nộp lại Dự toán.${mailNote}`, "success");
+      } catch (e) {
+        Swal.close();
+        Swal.fire("Lỗi từ chối Dự toán", e.message, "error");
       }
     }
 
