@@ -1177,8 +1177,11 @@
         const cleanNoiDung = String(it.noiDung || it.tenHoatDong || "").trim().toLowerCase();
         const cleanDonVi = String(it.emailDonVi || it.tenDonVi || "").trim().toLowerCase();
         const baseCode = (it.maDon || "").replace(/_\d+$/, "");
+        const loaiClean = String(it.loai || "").trim();
 
-        const groupKey = baseCode || `${cleanDonVi}_${cleanNoiDung}_${it.batDau}`;
+        const groupKey = baseCode
+          ? `${baseCode}_${loaiClean}`
+          : `${cleanDonVi}_${loaiClean}_${cleanNoiDung}_${it.batDau}`;
 
         if (!mapGroup.has(groupKey)) {
           const groupItem = { 
