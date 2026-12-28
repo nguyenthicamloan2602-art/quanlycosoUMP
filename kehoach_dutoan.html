@@ -474,10 +474,10 @@
 
                 <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200">
                   <div class="text-slate-600 font-bold">
-                    Trong đó Kinh phí Đoàn – Hội (Trường): <span id="lbl-tong-kinh-phi-truong-dau-nam" class="font-extrabold text-indigo-700">0 đ</span>
+                    Kinh phí dự toán BGH cho CLB (tính vào ngân sách CLB): <span id="lbl-tong-kinh-phi-truong-dau-nam" class="font-extrabold text-indigo-700">0 đ</span>
                   </div>
                   <div class="text-sm font-bold text-slate-700">
-                    Tổng dự trù kinh phí đầu năm: <span id="lbl-tong-du-toan-dau-nam" class="font-black text-sky-700 text-base">0 đ</span>
+                    Tổng kinh phí hoạt động (tất cả nguồn): <span id="lbl-tong-du-toan-dau-nam" class="font-black text-sky-700 text-base">0 đ</span>
                   </div>
                 </div>
               </div>
@@ -894,24 +894,24 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán đăng ký đầu năm</span>
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán đầu năm (BGH cho CLB)</span>
           <div id="adm-stat-dtdk" class="text-2xl font-black text-slate-800">0 đ</div>
-          <p class="text-[11px] text-slate-500">Tổng kinh phí dự trù ban đầu</p>
+          <p class="text-[11px] text-slate-500">Chỉ tính BGH cho CLB • Sheet Theo dõi (Cột E)</p>
         </div>
         <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán theo tờ trình</span>
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Dự toán theo tờ trình (CLB)</span>
           <div id="adm-stat-dtduyet" class="text-2xl font-black text-sky-700">0 đ</div>
-          <p class="text-[11px] text-slate-500">Tổng kinh phí trình phê duyệt</p>
+          <p class="text-[11px] text-slate-500">Chỉ tính BGH cho CLB • Sheet Theo dõi (Cột F)</p>
         </div>
         <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Quyết toán thực tế</span>
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Quyết toán thực tế (CLB)</span>
           <div id="adm-stat-thucte" class="text-2xl font-black text-emerald-700">0 đ</div>
-          <p class="text-[11px] text-slate-500">Tổng chứng từ thanh toán thực tế</p>
+          <p class="text-[11px] text-slate-500">Chỉ tính BGH cho CLB • Sheet Theo dõi (Cột G)</p>
         </div>
         <div class="glass-card rounded-2xl p-5 space-y-1">
-          <span class="text-[11px] font-extrabold uppercase text-slate-400">Chênh lệch kinh phí</span>
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Chênh lệch kinh phí (CLB)</span>
           <div id="adm-stat-chenhlech" class="text-2xl font-black text-indigo-700">0 đ</div>
-          <p class="text-[11px] text-slate-500">Dự toán tờ trình − Thực tế</p>
+          <p class="text-[11px] text-slate-500">Dự toán tờ trình − Thực tế • Sheet Theo dõi (Cột H)</p>
         </div>
       </div>
 
@@ -1114,14 +1114,28 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer select-none">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                  <div>
+                    <label class="block font-bold text-sky-900 mb-1">Dự toán đầu năm — Cột E Sheet Theo dõi (đ)</label>
+                    <input type="text" inputmode="numeric" id="adm-info-dt-daunam" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this)" class="w-full p-2.5 rounded-xl border border-sky-200 bg-white money-input font-black text-sky-800 text-sm">
+                    <p class="text-[10.5px] text-slate-500 mt-1">Đồng bộ 2 chiều với Cột E Sheet Theo dõi Kinh phí (nếu là Nguồn CLB sẽ cộng vào tổng BGH CLB).</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+                    <div class="flex justify-between items-center">
+                      <span class="text-slate-500 font-semibold">Tổng kinh phí (tất cả nguồn):</span>
+                      <span id="adm-info-tong-kinhphi-all" class="font-extrabold text-slate-800">0 đ</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-slate-500 font-semibold">Dự toán BGH cho CLB:</span>
+                      <span id="adm-info-tong-dt-daunam" class="font-black text-sky-700 text-sm">0 đ</span>
+                    </div>
+                  </div>
+                </div>
+                <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer select-none pt-1 border-t border-slate-200/80 w-full">
                   <input type="checkbox" id="adm-info-phatsinh" class="w-4 h-4 rounded text-violet-600">
                   <span>Hoạt động phát sinh thêm (không có kinh phí đăng ký đầu năm)</span>
                 </label>
-                <div class="text-slate-600 font-bold">
-                  Tổng dự toán đăng ký ban đầu: <span id="adm-info-tong-dt-daunam" class="font-black text-sky-700 text-sm">0 đ</span>
-                </div>
               </div>
 
               <!-- Bảng chi tiết dự toán ban đầu của đơn vị (như bên User) -->
@@ -2103,9 +2117,23 @@
       renderNguonKinhPhiCheckboxes();
     }
 
+    function isNguonBghClbOption_(loai) {
+      const s = String(loai || "").toLowerCase().trim();
+      if (!s) return false;
+      if (s.includes("tập huấn") || s.includes("nguồn kinh phí khác")) return false;
+      return s.includes("câu lạc bộ được ban giám hiệu") || s.includes("dự toán kinh phí hoạt động đoàn - hội");
+    }
+
+    function isNguonBghKhacOption_(loai) {
+      const s = String(loai || "").toLowerCase().trim();
+      if (!s) return false;
+      return s.includes("tập huấn") || s.includes("nguồn kinh phí khác được ban giám hiệu");
+    }
+
     function capNhatTongNguonKinhPhiLabel() {
       let totalAll = 0;
-      let totalTruong = 0;
+      let totalClbBgh = 0;
+      let totalOtherBgh = 0;
       (hoSo.nguonKinhPhi || []).forEach((src, sIdx) => {
         if (!src.selected) { src.soTien = 0; return; }
         const subTotal = (src.chiTietItems || []).reduce((s, r) => {
@@ -2117,15 +2145,26 @@
         const lblSub = document.getElementById(`lbl-sub-nguon-${sIdx}`);
         if (lblSub) lblSub.innerText = `${subTotal.toLocaleString("vi-VN")} đ`;
         totalAll += subTotal;
-        if (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").toLowerCase().includes("ban giám hiệu")) totalTruong += subTotal;
+        if (isNguonBghClbOption_(src.loai)) totalClbBgh += subTotal;
+        else if (isNguonBghKhacOption_(src.loai)) totalOtherBgh += subTotal;
       });
-      const hasBghSelected = (hoSo.nguonKinhPhi || []).some(
-        src => src && src.selected && (String(src.loai || "").includes("Đoàn - Hội") || String(src.loai || "").toLowerCase().includes("ban giám hiệu"))
-      );
+
+      const hasClbSelected = (hoSo.nguonKinhPhi || []).some(src => src && src.selected && isNguonBghClbOption_(src.loai));
+      const hasOtherBghSelected = (hoSo.nguonKinhPhi || []).some(src => src && src.selected && isNguonBghKhacOption_(src.loai));
+
+      // tongKinhPhiDuKien = TỔNG KINH PHÍ (tất cả nguồn)
+      // duToanClbBgh = CHỈ tính kinh phí dự toán BGH cho CLB (không cộng quỹ đơn vị / tài trợ / nguồn BGH khác)
       hoSo.tongKinhPhiDuKien = totalAll;
-      hoSo.duToanDauNam = hasBghSelected ? totalTruong : totalAll;
+      hoSo.duToanClbBgh = totalClbBgh;
+      if (hasClbSelected) {
+        hoSo.duToanDauNam = totalClbBgh;
+      } else if (hasOtherBghSelected) {
+        hoSo.duToanDauNam = totalOtherBgh;
+      } else {
+        hoSo.duToanDauNam = 0;
+      }
       document.getElementById("lbl-tong-du-toan-dau-nam").innerText = `${totalAll.toLocaleString("vi-VN")} đ`;
-      document.getElementById("lbl-tong-kinh-phi-truong-dau-nam").innerText = `${totalTruong.toLocaleString("vi-VN")} đ`;
+      document.getElementById("lbl-tong-kinh-phi-truong-dau-nam").innerText = `${totalClbBgh.toLocaleString("vi-VN")} đ`;
     }
 
     function toggleChonNguonKinhPhi(sIdx, checked) {
@@ -2335,6 +2374,8 @@
           soLuongThamGia: hoSo.soLuongThamGia,
           emailDonVi: hoSo.emailDonVi,
           nguonKinhPhi: hoSo.nguonKinhPhi,
+          tongKinhPhiDuKien: hoSo.tongKinhPhiDuKien || 0,
+          duToanClbBgh: hoSo.duToanClbBgh || 0,
           duToanDauNam: hoSo.duToanDauNam,
           loaiNguonBGH: hoSo.loaiNguonBGH,
           tinhVaoNguonCLB: hoSo.tinhVaoNguonCLB,
@@ -3981,9 +4022,18 @@
     function renderAdminDuTruBanDau_(item) {
       const box = document.getElementById("adm-info-dutru-container");
       const lblTong = document.getElementById("adm-info-tong-dt-daunam");
+      const lblAll = document.getElementById("adm-info-tong-kinhphi-all");
+      const inpDtDauNam = document.getElementById("adm-info-dt-daunam");
       if (!box) return;
+
+      const bucket = getAdminFundBucket_(item);
       const dtDauNam = Number(item.duToanDauNam || 0);
-      if (lblTong) lblTong.innerText = `${dtDauNam.toLocaleString("vi-VN")} đ`;
+      const dtClbBgh = bucket === "CLB" ? dtDauNam : 0;
+      const tongAll = Number(item.tongKinhPhiDuKien || 0) || dtDauNam;
+
+      if (inpDtDauNam) inpDtDauNam.value = formatMoneyDisplay(dtDauNam);
+      if (lblTong) lblTong.innerText = `${dtClbBgh.toLocaleString("vi-VN")} đ`;
+      if (lblAll) lblAll.innerText = `${tongAll.toLocaleString("vi-VN")} đ`;
 
       const nguons = Array.isArray(item.nguonKinhPhi) ? item.nguonKinhPhi.filter(n => n && n.selected) : [];
       if (!nguons.length) {
@@ -4054,6 +4104,7 @@
       const emailMoi = (document.getElementById("adm-info-email")?.value || "").trim();
       const loaiNguonMoi = document.getElementById("adm-info-loai-nguon")?.value || "BGH_CLB_DOAN_HOI";
       const phatSinhMoi = Boolean(document.getElementById("adm-info-phatsinh")?.checked);
+      const dtDauNamMoi = parseMoneyVN(document.getElementById("adm-info-dt-daunam")?.value);
 
       const oldBucket = getAdminFundBucket_(item);
       const oldLoai = oldBucket === "OTHER" ? "BGH_NGUON_KHAC" : (oldBucket === "NO_FUND" ? "KHONG_TINH_BGH" : "BGH_CLB_DOAN_HOI");
@@ -4088,6 +4139,9 @@
           soLuongThamGia: soLuongMoi,
           doiTuongThamGia: doiTuongMoi,
           emailDonVi: emailMoi,
+          duToanDauNam: dtDauNamMoi,
+          duToanClbBgh: loaiNguonMoi === "BGH_CLB_DOAN_HOI" ? dtDauNamMoi : 0,
+          duToanDauNamEditedOnSheet: dtDauNamMoi !== Number(item.duToanDauNam || 0),
           loaiNguonBGH: loaiNguonMoi,
           tinhVaoNguonCLB: (loaiNguonMoi === "BGH_CLB_DOAN_HOI"),
           nguonKinhPhi: updatedNguonArr,
@@ -4295,29 +4349,14 @@
     }
 
     function renderAdminAll() {
+      // 4 thẻ thống kê đầu trang CHỈ tính kinh phí BGH cho CLB (Tab 1: "Theo dõi Kinh phí {năm}")
+      // Không cộng Nguồn BGH khác (Tab 2) và Không xin kinh phí (Tab 3).
+      // Mọi chỉnh sửa trực tiếp ở Cột E, F, G, H trên Tab "Theo dõi Kinh phí" sẽ cập nhật ngay khi tải lại / bấm Cập nhật.
       const clbList = danhSachHoatDongKinhPhi.filter(isNguonCLB_);
-      const tab1Rows = danhSachHoatDongKinhPhi.filter(x => x.sheetTabBucket === "CLB");
-      const sheetClbSum = currentSheetSummaries && currentSheetSummaries.CLB;
-      const canUseSheetSummary = Boolean(
-        sheetClbSum &&
-        clbList.length > 0 &&
-        tab1Rows.length === clbList.length &&
-        clbList.every(x => x.sheetTabBucket === "CLB")
-      );
-
-      // Đọc trực tiếp dòng TỔNG CỘNG trên Google Sheet (tab Theo dõi Kinh phí) để Web & Sheet khớp 100%
-      const tongDTDK = canUseSheetSummary
-        ? Number(sheetClbSum.duToanDauNam || 0)
-        : clbList.reduce((s, x) => s + Number(x.duToanDauNam || 0), 0);
-      const tongDTDuyet = canUseSheetSummary
-        ? Number(sheetClbSum.duToanToTrinh || 0)
-        : clbList.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
-      const tongThucTe = canUseSheetSummary
-        ? Number(sheetClbSum.thanhToanThucTe || 0)
-        : clbList.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
-      const tongChenhLech = canUseSheetSummary
-        ? Number(sheetClbSum.chenhLech || 0)
-        : clbList.reduce((s, x) => s + getRowChenhLech_(x), 0);
+      const tongDTDK = clbList.reduce((s, x) => s + Number(x.duToanDauNam || 0), 0);
+      const tongDTDuyet = clbList.reduce((s, x) => s + Number(x.duToanToTrinh || 0), 0);
+      const tongThucTe = clbList.reduce((s, x) => s + Number(x.thanhToanThucTe || 0), 0);
+      const tongChenhLech = clbList.reduce((s, x) => s + getRowChenhLech_(x), 0);
 
       document.getElementById("adm-stat-dtdk").innerText = `${tongDTDK.toLocaleString("vi-VN")} đ`;
       document.getElementById("adm-stat-dtduyet").innerText = `${tongDTDuyet.toLocaleString("vi-VN")} đ`;
