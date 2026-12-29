@@ -147,27 +147,28 @@
       width: 100%;
       border-collapse: collapse;
       border: none !important;
-      margin: 4pt 0;
+      margin: 0 !important;
       text-indent: 0 !important;
     }
     .kh-word-body-editor table.kh-btc-table td,
     .kh-word-body-editor table.kh-btc-table th {
       border: none !important;
       background: transparent !important;
-      padding: 2pt 0 !important;
+      padding: 6pt 0 !important;
       vertical-align: top;
       line-height: 1.15;
-      text-indent: 0 !important;
       font-weight: normal;
     }
     .kh-word-body-editor table.kh-btc-table td.kh-btc-left {
-      width: 72%;
+      width: 74%;
       text-align: left !important;
+      text-indent: 1.27cm !important;
       padding-right: 10px !important;
     }
     .kh-word-body-editor table.kh-btc-table td.kh-btc-right {
-      width: 28%;
+      width: 26%;
       text-align: right !important;
+      text-indent: 0 !important;
       white-space: nowrap;
     }
     .kh-word-body-editor ul,
@@ -3084,6 +3085,38 @@
           if (k === "l") { e.preventDefault(); khFormat("justifyLeft"); return; }
           if (k === "r") { e.preventDefault(); khFormat("justifyRight"); return; }
           if (k === "s") { e.preventDefault(); luuNhapBuoc2(); return; }
+        }
+
+        // Hỗ trợ nhấn Tab để chuyển giữa cột trái/phải và tự thêm dòng BTC mới khi ở ô cuối
+        if (e.key === "Tab" && !e.shiftKey) {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount) {
+            let td = sel.anchorNode;
+            while (td && td.nodeName !== "TD") td = td.parentNode;
+            const btcTbl = td && td.closest ? td.closest("table.kh-btc-table") : null;
+            if (td && btcTbl) {
+              e.preventDefault();
+              const tr = td.parentNode;
+              if (td.classList.contains("kh-btc-left") && tr.children[1]) {
+                const range = document.createRange();
+                range.selectNodeContents(tr.children[1]);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              } else {
+                let nextTr = tr.nextElementSibling;
+                if (!nextTr) {
+                  nextTr = document.createElement("tr");
+                  nextTr.innerHTML = `<td class="kh-btc-left">- Họ và tên - Chức vụ/Đơn vị</td><td class="kh-btc-right">Thành viên;</td>`;
+                  tr.parentNode.appendChild(nextTr);
+                  khPushHistory_(true);
+                }
+                const range = document.createRange();
+                range.selectNodeContents(nextTr.children[0]);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
+          }
         }
       });
     }
