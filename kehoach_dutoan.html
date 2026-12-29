@@ -5468,23 +5468,81 @@
       const item = danhSachHoatDongKinhPhi.find(x => x.maHD === maHD);
       if (!item) return;
 
-      const { value: scope } = await Swal.fire({
-        icon: "question",
-        title: "Chọn nội dung cần mở khóa sửa",
-        text: `Đơn vị: ${item.tenDonVi}`,
-        input: "radio",
-        inputOptions: {
-          QT: "Mở khóa Quyết toán (cho đơn vị chỉnh sửa và bấm Chuyển lại)",
-          KH: "Mở khóa Kế hoạch tổ chức (để nộp lại KH)",
-          DT: "Mở khóa Tờ trình & Dự toán",
-          ALL: "Mở khóa cả Kế hoạch và Dự toán",
-          STEP1: "Mở khóa Bước 1 (Thông tin chung & Dự toán ban đầu — chỉ dùng khi nhập sai)"
+      const safeUnitName = String(item.tenDonVi || "Đơn vị").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const unlockOptions = [
+        {
+          value: "QT",
+          title: "Mở khóa Quyết toán & Chứng từ",
+          desc: "Cho phép đơn vị chỉnh sửa hóa đơn, minh chứng và bấm Chuyển duyệt lại.",
+          badge: "Quyết toán",
+          badgeCls: "bg-purple-100 text-purple-800"
         },
-        inputValue: "DT",
+        {
+          value: "KH",
+          title: "Mở khóa Kế hoạch tổ chức",
+          desc: "Cho phép đơn vị chỉnh sửa hoặc tải lại tệp Kế hoạch tổ chức.",
+          badge: "Bước 2",
+          badgeCls: "bg-indigo-100 text-indigo-800"
+        },
+        {
+          value: "DT",
+          title: "Mở khóa Tờ trình & Dự toán",
+          desc: "Cho phép đơn vị điều chỉnh bảng dự toán và gửi thẩm định lại.",
+          badge: "Bước 3",
+          badgeCls: "bg-sky-100 text-sky-800"
+        },
+        {
+          value: "ALL",
+          title: "Mở khóa cả Kế hoạch và Dự toán",
+          desc: "Mở đồng thời Bước 2 (Kế hoạch) và Bước 3 (Tờ trình & Dự toán).",
+          badge: "Bước 2 + 3",
+          badgeCls: "bg-amber-100 text-amber-900"
+        },
+        {
+          value: "STEP1",
+          title: "Mở khóa Bước 1 — Thông tin chung & Dự toán ban đầu",
+          desc: "Chỉ dùng khi đơn vị nhập sai thông tin chung hoặc dự trù kinh phí đầu năm.",
+          badge: "Bước 1",
+          badgeCls: "bg-rose-100 text-rose-800"
+        }
+      ];
+
+      const { value: scope } = await Swal.fire({
+        title: '<span class="text-lg font-extrabold text-slate-800">Chọn nội dung cần mở khóa sửa</span>',
+        html: `
+          <div class="text-left space-y-2.5 mt-1">
+            <div class="text-xs font-semibold text-slate-500 text-center pb-1">
+              Đơn vị: <span class="text-slate-800 font-bold">${safeUnitName}</span>
+            </div>
+            <div class="space-y-2">
+              ${unlockOptions.map(opt => `
+                <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-amber-50/60 hover:border-amber-300 cursor-pointer transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/80 has-[:checked]:ring-1 has-[:checked]:ring-amber-400">
+                  <input type="radio" name="sw-unlock-scope" value="${opt.value}" ${opt.value === "DT" ? "checked" : ""} class="mt-1 w-4 h-4 accent-amber-600 shrink-0 cursor-pointer">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-slate-800 text-[13.5px] leading-snug">${opt.title}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${opt.badgeCls}">${opt.badge}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">${opt.desc}</div>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `,
+        width: 560,
         showCancelButton: true,
-        confirmButtonText: "Mở khóa ngay",
+        confirmButtonText: '<i class="fa-solid fa-unlock mr-1.5"></i>Mở khóa ngay',
         cancelButtonText: "Hủy",
-        confirmButtonColor: "#d97706"
+        confirmButtonColor: "#d97706",
+        preConfirm: () => {
+          const checked = document.querySelector('input[name="sw-unlock-scope"]:checked');
+          if (!checked) {
+            Swal.showValidationMessage("Vui lòng chọn một nội dung cần mở khóa!");
+            return false;
+          }
+          return checked.value;
+        }
       });
       if (!scope) return;
 
