@@ -764,7 +764,7 @@
                 <div class="font-black uppercase text-sm text-amber-900">
                   <i class="fa-solid fa-lock mr-1.5"></i> Chưa mở khóa mục lập Dự toán kinh phí
                 </div>
-                <p id="dt-lock-banner-text">Mục này chỉ mở khóa khi hoạt động có đăng ký nguồn <b>Kinh phí BGH duyệt</b> và <b>Kế hoạch tổ chức đã được Văn phòng / BGH phê duyệt</b>.</p>
+                <p id="dt-lock-banner-text">Mục này mở khóa ngay sau khi hoạt động có đăng ký nguồn <b>Kinh phí BGH duyệt</b> và đơn vị đã dự thảo <b>Kế hoạch tổ chức</b> ở Bước 2.</p>
               </div>
 
               <div id="dt-form-wrap" class="space-y-4">
@@ -991,13 +991,13 @@
               <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="CHO_DUYET_DT_DAUNAM">Chờ duyệt DT ban đầu</option>
+                <option value="CHO_DUYET_KH">Chờ duyệt KH</option>
+                <option value="CHO_DUYET_DT">Chờ duyệt dự toán</option>
+                <option value="MO_QT">Đã duyệt DT (Mở QT)</option>
+                <option value="QT_NHAP">QT nháp</option>
+                <option value="CHO_DUYET_QT">Chờ duyệt quyết toán</option>
+                <option value="DA_XONG">Đã xong</option>
                 <option value="TU_CHOI_DT_DAUNAM">Từ chối / Không cho phép tổ chức</option>
-                <option value="CHO_DUYET_KH">Chờ duyệt Kế hoạch</option>
-                <option value="CHUA_NOP">Chưa nộp tờ trình</option>
-                <option value="CHO_DUYET_DT">Chờ duyệt dự toán (Tờ trình)</option>
-                <option value="TU_CHOI_DT">Bị từ chối dự toán (Tờ trình)</option>
-                <option value="QUA_HAN_QT">Chậm / Quá hạn quyết toán</option>
-                <option value="DA_QT">Đã nộp quyết toán</option>
               </select>
               <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
@@ -1204,15 +1204,15 @@
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                   <h3 class="font-extrabold text-sm uppercase text-slate-800">3. Thẩm định Dự toán &amp; Tờ trình</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Bấm trực tiếp vào bảng để chỉnh sửa số liệu. Khi bấm <b>Lưu &amp; Xuất Docs</b>, hệ thống sẽ tự động duyệt dự toán và xuất Tờ trình.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp số liệu và bấm <b>Lưu &amp; Xuất Docs</b> để xuất Tờ trình trình ký. Khi BGH phê duyệt, tải file PDF duyệt ở bên dưới để tự động mở Quyết toán.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <a id="adm-btn-doc-dt" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold items-center gap-1.5 transition">
                     <i class="fa-solid fa-file-word text-sky-600"></i> Mở Tờ trình Docs
                   </a>
                   <button type="button" onclick="admThemDongDuToan()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">+ Thêm mục</button>
-                  <button type="button" onclick="admLuuDuToan()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-check"></i> Lưu &amp; Xuất Docs (Duyệt)
+                  <button type="button" onclick="admLuuDuToan()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold shadow-2xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i> Lưu &amp; Xuất Docs
                   </button>
                 </div>
               </div>
@@ -1516,8 +1516,11 @@
         dangTrinhKy: false,
         chkKeHoach: false,
         chkToTrinh: false,
+        hoanThanhTatCa: false,
         chkToChucXong: false,
         ngayXacNhanToChuc: "",
+        qtTrangThai: "",
+        qtLocked: false,
         chkThanhToan: false,
         duToanToTrinh: 0,
         thanhToanThucTe: 0,
@@ -1945,9 +1948,11 @@
                 ${(!item.khongChoPhepToChuc && item.duToanDauNamYeuCauSua) ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold"><i class="fa-solid fa-pen-to-square mr-0.5"></i>Yêu cầu sửa DT ban đầu</span>` : ""}
                 ${(!item.khongChoPhepToChuc && !item.duToanDauNamYeuCauSua && item.duToanDauNamTuChoi) ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-xmark mr-0.5"></i>Chuyển nguồn KP (Từ chối nguồn cũ)</span>` : ""}
                 ${(!item.khongChoPhepToChuc && !item.duToanDauNamYeuCauSua && !item.duToanDauNamTuChoi && item.duToanDauNamDaDuyet) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã duyệt DT ban đầu</span>` : ""}
+                ${(item.hoanThanhTatCa || item.chkToChucXong) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã xong</span>` : ""}
+                ${(!(item.hoanThanhTatCa || item.chkToChucXong) && (item.qtTrangThai === "CHO_DUYET" || item.chkThanhToan)) ? `<span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[10px] font-extrabold">Chờ duyệt quyết toán</span>` : ""}
+                ${(!(item.hoanThanhTatCa || item.chkToChucXong) && item.qtTrangThai === "NHAP") ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-extrabold">QT nháp</span>` : ""}
+                ${(!(item.hoanThanhTatCa || item.chkToChucXong) && !item.duToanTuChoi && (item.approvedDuToanFileUrl || item.duToanDaDuyet) && !item.qtTrangThai && !item.chkThanhToan) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-lock-open mr-0.5"></i>Đã duyệt DT — Mở QT</span>` : ""}
                 ${item.duToanTuChoi ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-xmark mr-0.5"></i>Từ chối DT tờ trình — Cần sửa</span>` : ""}
-                ${(!item.duToanTuChoi && item.duToanDaDuyet) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã duyệt DT tờ trình</span>` : ""}
-                ${(() => { const qh = tinhTrangThaiQuaHanQT_(item); return qh ? `<span class="px-1.5 py-0.5 rounded ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-100 text-amber-900"} text-[10px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>${qh.label}</span>` : ""; })()}
               </div>
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-sky-600 shrink-0"></i>
@@ -2062,20 +2067,27 @@
             : (hoSo.duToanDauNamDaDuyet
               ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">DT ban đầu: Đã duyệt</span>`
               : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">DT ban đầu: Chờ duyệt</span>`)));
+      const isDoneAll = Boolean(hoSo.hoanThanhTatCa || hoSo.chkToChucXong);
+      const dtApproved = Boolean(hoSo.approvedDuToanFileUrl || hoSo.duToanDaDuyet) && !hoSo.duToanTuChoi;
       const dtBadge = hoSo.duToanTuChoi
         ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">DT tờ trình: Từ chối (Cần sửa)</span>`
-        : (hoSo.duToanDaDuyet
-          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">DT tờ trình: Đã duyệt</span>`
+        : (dtApproved
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">DT tờ trình: Đã duyệt (Mở QT)</span>`
           : (hoSo.chkToTrinh
-            ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">DT tờ trình: Chờ thẩm định</span>`
-            : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">DT tờ trình: Chưa nộp</span>`));
-      const qh = tinhTrangThaiQuaHanQT_(hoSo);
+            ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">DT tờ trình: Đã dự thảo</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">DT tờ trình: Chưa lập</span>`));
+      const qtBadge = isDoneAll
+        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white">Đã xong</span>`
+        : ((hoSo.qtTrangThai === "CHO_DUYET" || hoSo.chkThanhToan)
+          ? `<span class="px-2.5 py-1 rounded-full bg-purple-600 text-white">Chờ duyệt quyết toán</span>`
+          : (hoSo.qtTrangThai === "NHAP"
+            ? `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">QT nháp</span>`
+            : ""));
       box.innerHTML = `
         ${dtBanDauBadge}
-        <span class="px-2.5 py-1 rounded-full ${hoSo.chkKeHoach ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">Kế hoạch: ${hoSo.chkKeHoach ? "Đã nộp" : "Chưa lập"}</span>
-        <span class="px-2.5 py-1 rounded-full ${hoSo.bghPheDuyet ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}">BGH duyệt KH: ${hoSo.bghPheDuyet ? "Đã duyệt" : "Chờ duyệt"}</span>
+        <span class="px-2.5 py-1 rounded-full ${hoSo.bghPheDuyet ? "bg-sky-100 text-sky-800" : (hoSo.chkKeHoach ? "bg-indigo-100 text-indigo-800" : "bg-slate-100 text-slate-500")}">Kế hoạch: ${hoSo.bghPheDuyet ? "BGH đã duyệt" : (hoSo.chkKeHoach ? "Chờ duyệt KH" : "Chưa lập")}</span>
         ${hasDoanHoi ? dtBadge : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Không xin KP BGH</span>`}
-        ${qh ? `<span class="px-2.5 py-1 rounded-full ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-100 text-amber-900"}">${qh.label}</span>` : ""}
+        ${qtBadge}
       `;
     }
 
@@ -2845,9 +2857,11 @@
         hoSo.dangTrinhKy = true;
 
         renderStep2Form();
+        renderStep3Form();
         renderStatusBadgesUser();
         taiDuLieuHoatDongKinhPhi();
-        Swal.fire("Hoàn tất", "Đã lưu tệp Kế hoạch vào hồ sơ chương trình!", "success");
+        await Swal.fire({ icon: "success", title: "Đã lưu tệp Kế hoạch!", text: isDuToanUnlocked_() ? "Bạn có thể tiếp tục nhập bảng Dự toán ở Bước 3." : "", timer: 1600, showConfirmButton: false });
+        if (isDuToanUnlocked_()) chuyenUserStep(3);
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi tải tệp", e.message, "error");
@@ -2924,8 +2938,8 @@
     // =========================================================================
     function isDuToanUnlocked_() {
       if (hoSo.khongChoPhepToChuc) return false;
-      // Chỉ mở khóa Bước 3 (Tờ trình & Dự toán) khi hoạt động có nguồn BGH và KẾ HOẠCH ĐÃ ĐƯỢC ADMIN / BGH PHÊ DUYỆT
-      return Boolean(hasNguonBGH_(hoSo) && hoSo.bghPheDuyet);
+      // Đơn vị được lập dự toán ngay sau khi đã dự thảo / nộp Kế hoạch ở Bước 2 (và có nguồn kinh phí BGH)
+      return Boolean(hasNguonBGH_(hoSo) && (hoSo.chkKeHoach || hoSo.bghPheDuyet));
     }
 
     function isStep3Locked_() {
@@ -2944,10 +2958,8 @@
             lockTxt.innerHTML = `Hoạt động này <b>không được phép tổ chức</b> (${hoSo.lyDoTuChoiDuToanDauNam || "Không được Văn phòng phê duyệt"}).`;
           } else if (!hasNguonBGH_(hoSo)) {
             lockTxt.innerHTML = `Hoạt động hiện không đăng ký nguồn kinh phí <b>Ban Giám hiệu phê duyệt</b> nên không cần lập Tờ trình Dự toán.`;
-          } else if (hoSo.chkKeHoach) {
-            lockTxt.innerHTML = `Kế hoạch tổ chức của đơn vị đã được nộp và đang <b>chờ Văn phòng / Ban Giám hiệu phê duyệt</b>. Mục lập Tờ trình Dự toán sẽ tự động mở khóa ngay sau khi Kế hoạch được phê duyệt.`;
           } else {
-            lockTxt.innerHTML = `Mục này chỉ mở khóa sau khi đơn vị hoàn thiện <b>Kế hoạch tổ chức</b> ở Bước 2 và được <b>Văn phòng / Ban Giám hiệu phê duyệt Kế hoạch</b>.`;
+            lockTxt.innerHTML = `Mục này mở khóa ngay sau khi đơn vị hoàn thiện dự thảo <b>Kế hoạch tổ chức</b> ở Bước 2.`;
           }
         }
         return;
@@ -4013,13 +4025,14 @@
       if (elPs) elPs.checked = Boolean(item.isHoatDongThayThe || item.khongCoKinhPhiDauNam);
       renderAdminDuTruBanDau_(item);
 
-      const st3 = Boolean(item.chkToChucXong);
+      const isDoneAll = Boolean(item.hoanThanhTatCa || item.chkToChucXong);
       const btnTc = document.getElementById("adm-det-btn-tc");
       if (btnTc) {
-        btnTc.className = st3
-          ? "px-3.5 py-2 rounded-xl border font-bold transition bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700"
-          : "px-3.5 py-2 rounded-xl border font-bold transition bg-white text-slate-700 border-slate-300 hover:border-emerald-500";
-        btnTc.innerHTML = st3 ? `<i class="fa-solid fa-check mr-1"></i> Đã tổ chức` : `Xác nhận đã tổ chức`;
+        btnTc.className = isDoneAll
+          ? "px-3.5 py-2 rounded-xl border font-extrabold transition bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700"
+          : "px-3.5 py-2 rounded-xl border font-extrabold transition bg-white text-emerald-700 border-emerald-400 hover:bg-emerald-50";
+        btnTc.innerHTML = isDoneAll ? `<i class="fa-solid fa-circle-check mr-1"></i> Đã xong` : `<i class="fa-solid fa-check mr-1"></i> Xong`;
+        btnTc.title = "Xác nhận hoàn thành tất cả các bước của hoạt động";
       }
 
       const khSubmitted = Boolean(item.chkKeHoach || item.uploadedKeHoachFileName || item.keHoachDocUrl);
@@ -4027,18 +4040,18 @@
       const khStatusEl = document.getElementById("adm-det-kh-status");
       if (khStatusEl) {
         const badgeState = khApproved
-          ? ' • <span class="text-emerald-700 font-bold">BGH đã phê duyệt (Đã mở khóa Bước 3 Dự toán)</span>'
-          : ' • <span class="text-amber-700 font-bold">Chờ BGH phê duyệt (Bước 3 Dự toán đang khóa)</span>';
+          ? ' • <span class="text-emerald-700 font-bold">BGH đã phê duyệt KH (Ngoài bảng chuyển sang Chờ duyệt dự toán)</span>'
+          : ' • <span class="text-amber-700 font-bold">Chờ duyệt KH (Tải file KH BGH đã ký để chuyển sang bước Chờ duyệt dự toán)</span>';
         if (item.uploadedKeHoachFileName) {
           khStatusEl.innerHTML = `Đã có tệp Kế hoạch: <b class="text-indigo-800">${item.uploadedKeHoachFileName}</b>${badgeState}`;
         } else if (item.keHoachDocUrl) {
-          khStatusEl.innerHTML = `Đơn vị đã soạn Kế hoạch trên hệ thống${badgeState}`;
+          khStatusEl.innerHTML = `Đơn vị đã dự thảo Kế hoạch trên hệ thống${badgeState}`;
         } else if (khApproved) {
-          khStatusEl.innerHTML = `<span class="text-emerald-700 font-bold">BGH đã xác nhận phê duyệt Kế hoạch</span> (chưa đính kèm tệp).`;
+          khStatusEl.innerHTML = `<span class="text-emerald-700 font-bold">BGH đã phê duyệt Kế hoạch</span> (chưa đính kèm tệp).`;
         } else if (khSubmitted) {
-          khStatusEl.innerHTML = `Đơn vị đã đánh dấu nộp Kế hoạch${badgeState}`;
+          khStatusEl.innerHTML = `Đơn vị đã nộp dự thảo Kế hoạch${badgeState}`;
         } else {
-          khStatusEl.innerHTML = `Chưa có tệp Kế hoạch tải lên • <span class="text-slate-500 font-semibold">Bước 3 Dự toán đang khóa cho đến khi BGH duyệt KH.</span>`;
+          khStatusEl.innerHTML = `Chưa có tệp Kế hoạch tải lên • <span class="text-slate-500 font-semibold">Tải file KH BGH đã ký để hoàn tất duyệt Kế hoạch.</span>`;
         }
       }
       const btnBgh = document.getElementById("adm-det-btn-bgh");
@@ -4096,7 +4109,7 @@
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <div class="text-[11px] font-bold text-slate-500 uppercase">Chênh lệch (DT − TT)</div>
             <div class="text-base font-black ${chenhLech < 0 ? "text-rose-600" : "text-indigo-700"}">${chenhLech.toLocaleString("vi-VN")} đ</div>
-            <div class="text-[11px] text-slate-500">${item.chkThanhToan ? '<span class="text-emerald-700 font-bold">Đã nộp quyết toán</span>' : "Đang cập nhật"}</div>
+            <div class="text-[11px] text-slate-500">${(item.hoanThanhTatCa || item.chkToChucXong) ? '<span class="text-emerald-700 font-extrabold">Đã xong tất cả</span>' : ((item.qtTrangThai === "CHO_DUYET" || item.chkThanhToan) ? '<span class="text-purple-700 font-extrabold">Chờ duyệt quyết toán</span>' : (item.qtTrangThai === "NHAP" ? '<span class="text-sky-700 font-bold">QT nháp</span>' : ((item.approvedDuToanFileUrl || item.duToanDaDuyet) ? '<span class="text-emerald-700 font-bold">Đã mở quyết toán</span>' : "Chưa mở quyết toán")))}</div>
           </div>
         `;
       }
@@ -4629,7 +4642,73 @@
     async function admToggleToChucTrongDetail() {
       const item = danhSachHoatDongKinhPhi.find(x => x.maHD === activeAdminDetailMaHD);
       if (!item) return;
-      await admUpdateRowField(item.maHD, "chkToChucXong", !Boolean(item.chkToChucXong));
+      const isDoneAll = Boolean(item.hoanThanhTatCa || item.chkToChucXong);
+      await admToggleHoanThanhTatCa(item.maHD, !isDoneAll);
+    }
+
+    async function admToggleHoanThanhTatCa(maHD, markDone) {
+      const idx = danhSachHoatDongKinhPhi.findIndex(x => x.maHD === maHD);
+      if (idx === -1) return;
+      const targetItem = danhSachHoatDongKinhPhi[idx];
+
+      if (markDone) {
+        const ask = await Swal.fire({
+          icon: "question",
+          title: "Xác nhận XONG tất cả cho hoạt động này?",
+          html: `<div class="text-sm text-slate-600 leading-relaxed">Hoạt động: <b class="text-slate-900">${targetItem.tenHoatDong}</b><br>Hệ thống sẽ xác nhận hoàn tất toàn bộ quy trình (bao gồm phê duyệt Quyết toán) và khóa chỉnh sửa bên đơn vị.</div>`,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa-solid fa-circle-check mr-1"></i> Xác nhận Xong',
+          cancelButtonText: "Hủy",
+          confirmButtonColor: "#059669"
+        });
+        if (!ask.isConfirmed) return;
+      }
+
+      targetItem.hoanThanhTatCa = Boolean(markDone);
+      targetItem.chkToChucXong = Boolean(markDone);
+      if (markDone) {
+        targetItem.chkThanhToan = true;
+        targetItem.qtTrangThai = "DA_DUYET";
+        targetItem.qtLocked = true;
+        targetItem.dangTrinhKy = false;
+        targetItem.ngayXacNhanToChuc = targetItem.ngayXacNhanToChuc || getNgayLapISO();
+      } else {
+        if (targetItem.qtTrangThai === "DA_DUYET") {
+          targetItem.qtTrangThai = targetItem.chkThanhToan ? "CHO_DUYET" : "";
+        }
+      }
+      renderAdminAll();
+
+      try {
+        await guiLenServerHoatDong_({
+          maHD,
+          role: "ADMIN",
+          tenDonVi: targetItem.tenDonVi,
+          username: targetItem.username,
+          hoanThanhTatCa: Boolean(markDone),
+          chkToChucXong: Boolean(markDone),
+          ...(markDone ? {
+            chkThanhToan: true,
+            qtTrangThai: "DA_DUYET",
+            qtLocked: true,
+            dangTrinhKy: false,
+            trangThaiBuoc: "HOAN_THANH",
+            ngayXacNhanToChuc: targetItem.ngayXacNhanToChuc
+          } : {
+            qtTrangThai: targetItem.qtTrangThai,
+            trangThaiBuoc: targetItem.qtTrangThai === "CHO_DUYET" ? "CHO_DUYET_QT" : "MO_QUYET_TOAN"
+          }),
+          timelineEvent: {
+            actor: "Ban Quản Trị",
+            role: "ADMIN",
+            type: markDone ? "APPROVE" : "INFO",
+            title: markDone ? "Xác nhận XONG tất cả (Hoàn tất hoạt động & Quyết toán)" : "Bỏ xác nhận Xong",
+            detail: ""
+          }
+        }, true);
+      } catch (e) {
+        Swal.fire("Lỗi cập nhật", e.message, "error");
+      }
     }
 
     async function admToggleBghTrongDetail() {
@@ -4681,7 +4760,7 @@
       const item = danhSachHoatDongKinhPhi.find(x => x.maHD === activeAdminDetailMaHD);
       if (!item || !file) return;
 
-      Swal.fire({ title: "Đang tải tệp Kế hoạch lên Drive & mở khóa Dự toán...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: "Đang tải tệp Kế hoạch BGH đã ký lên Drive...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const base64Data = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -4713,7 +4792,7 @@
         if (!json.success) throw new Error(json.message || "Không thể tải tệp Kế hoạch.");
         await taiDuLieuHoatDongKinhPhi();
         if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
-        Swal.fire("Hoàn tất", "Đã lưu tệp Kế hoạch lên Drive và mở khóa bước Dự toán!", "success");
+        Swal.fire("Hoàn tất", "Đã lưu tệp Kế hoạch BGH đã ký lên Drive! Trạng thái ngoài bảng đã chuyển sang Chờ duyệt dự toán.", "success");
       } catch (e) {
         Swal.close();
         Swal.fire("Lỗi tải tệp Kế hoạch", e.message, "error");
@@ -4868,23 +4947,36 @@
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
 
+      const getQtState_ = (it) => {
+        if (it.hoanThanhTatCa || it.chkToChucXong) return "DA_DUYET";
+        const s = String(it.qtTrangThai || "").trim().toUpperCase();
+        if (s) return s;
+        if (it.chkThanhToan) return "CHO_DUYET";
+        if ((Array.isArray(it.danhSachHoaDon) && it.danhSachHoaDon.length > 0) || Number(it.thanhToanThucTe || 0) > 0) return "NHAP";
+        return "";
+      };
+
       const filtered = danhSachHoatDongKinhPhi.filter(item => {
         const bucket = getAdminFundBucket_(item);
         if (activeAdminFundTab !== bucket) return false;
         if (dvFilter !== "ALL" && String(item.tenDonVi || "Đơn vị").trim() !== dvFilter) return false;
-        const choDuyetDtDauNam = (!item.duToanDauNamDaDuyet && !item.duToanDauNamTuChoi && !item.duToanDauNamYeuCauSua && !item.khongChoPhepToChuc);
-        const choDuyetKh = (Boolean(item.chkKeHoach) && !Boolean(item.bghPheDuyet) && !item.khongChoPhepToChuc);
-        const chuaNop = (hasNguonBGH_(item) && !item.chkToTrinh && Number(item.duToanToTrinh || 0) === 0 && !item.khongChoPhepToChuc);
-        const choDuyetDt = (hasNguonBGH_(item) && item.chkToTrinh && !item.duToanDaDuyet && !item.duToanTuChoi && !item.khongChoPhepToChuc);
+        const isDoneAll = Boolean(item.hoanThanhTatCa || item.chkToChucXong);
+        const daDuyetKH = Boolean(item.bghPheDuyet);
+        const daDuyetDT = Boolean(item.approvedDuToanFileUrl || item.duToanDaDuyet) && !item.duToanTuChoi;
+        const qtSt = getQtState_(item);
+        const choDuyetDtDauNam = (!item.duToanDauNamDaDuyet && !item.duToanDauNamTuChoi && !item.duToanDauNamYeuCauSua && !item.khongChoPhepToChuc && !isDoneAll);
+        const choDuyetKh = (Boolean(item.chkKeHoach) && !daDuyetKH && !item.khongChoPhepToChuc && !isDoneAll);
+        const choDuyetDt = (hasNguonBGH_(item) && daDuyetKH && !daDuyetDT && !item.khongChoPhepToChuc && !isDoneAll);
+        const moQt = (daDuyetDT && !qtSt && !isDoneAll && !item.khongChoPhepToChuc);
+
         if (stFilter === "CHO_DUYET_DT_DAUNAM" && !choDuyetDtDauNam) return false;
-        if (stFilter === "YEU_CAU_SUA_DT_DAUNAM" && !item.duToanDauNamYeuCauSua) return false;
         if (stFilter === "TU_CHOI_DT_DAUNAM" && !(item.duToanDauNamTuChoi || item.khongChoPhepToChuc)) return false;
         if (stFilter === "CHO_DUYET_KH" && !choDuyetKh) return false;
-        if (stFilter === "CHUA_NOP" && !chuaNop) return false;
         if (stFilter === "CHO_DUYET_DT" && !choDuyetDt) return false;
-        if (stFilter === "TU_CHOI_DT" && !item.duToanTuChoi) return false;
-        if (stFilter === "QUA_HAN_QT" && !tinhTrangThaiQuaHanQT_(item)) return false;
-        if (stFilter === "DA_QT" && !item.chkThanhToan) return false;
+        if (stFilter === "MO_QT" && !moQt) return false;
+        if (stFilter === "QT_NHAP" && !(qtSt === "NHAP" && !isDoneAll)) return false;
+        if (stFilter === "CHO_DUYET_QT" && !(qtSt === "CHO_DUYET" && !isDoneAll)) return false;
+        if (stFilter === "DA_XONG" && !isDoneAll) return false;
         if (kw && !(`${item.tenDonVi} ${item.tenHoatDong} ${item.vphsvPhuTrach}`).toLowerCase().includes(kw)) return false;
         return true;
       }).sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
@@ -4915,42 +5007,66 @@
 
         const isPhatSinh = Boolean(item.isHoatDongThayThe || item.khongCoKinhPhiDauNam);
         const khongChoToChuc = Boolean(item.khongChoPhepToChuc);
-        const yeuCauSuaDTBanDau = Boolean(item.duToanDauNamYeuCauSua) && !khongChoToChuc;
-        const biTuChoiDTBanDau = Boolean(item.duToanDauNamTuChoi) && !khongChoToChuc;
+        const isDoneAll = Boolean(item.hoanThanhTatCa || item.chkToChucXong);
+        const yeuCauSuaDTBanDau = Boolean(item.duToanDauNamYeuCauSua) && !khongChoToChuc && !isDoneAll;
+        const biTuChoiDTBanDau = Boolean(item.duToanDauNamTuChoi) && !khongChoToChuc && !isDoneAll;
         const daDuyetDTBanDau = Boolean(item.duToanDauNamDaDuyet) && !biTuChoiDTBanDau && !yeuCauSuaDTBanDau && !khongChoToChuc;
         const biTuChoiDT = Boolean(item.duToanTuChoi);
-        const daDuyetDT = Boolean(item.duToanDaDuyet || item.approvedDuToanFileUrl) && !biTuChoiDT;
-        const choDuyetDT = Boolean(coXinBGH && item.chkToTrinh && !daDuyetDT && !biTuChoiDT && !khongChoToChuc);
-        const choDuyetKH = Boolean(item.chkKeHoach && !item.bghPheDuyet && !khongChoToChuc);
-        const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0 && !biTuChoiDT && !khongChoToChuc);
-        const qh = tinhTrangThaiQuaHanQT_(item);
+        const daDuyetKH = Boolean(item.bghPheDuyet);
+        const daDuyetDT = Boolean(item.approvedDuToanFileUrl || item.duToanDaDuyet) && !biTuChoiDT;
+        const qtSt = getQtState_(item);
+        const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0 && !biTuChoiDT && !khongChoToChuc && !isDoneAll);
+
+        // Thẻ trạng thái chính xác theo luồng: Chờ duyệt KH -> Chờ duyệt dự toán -> Mở QT -> QT nháp -> Chờ duyệt quyết toán -> Đã xong
+        let stageBadgeHtml = "";
+        if (khongChoToChuc) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-ban mr-0.5"></i>Không cho phép TC</span>`;
+        } else if (isDoneAll) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã xong</span>`;
+        } else if (qtSt === "CHO_DUYET") {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-hourglass-half mr-0.5"></i>Chờ duyệt quyết toán</span>`;
+        } else if (qtSt === "NHAP") {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9.5px] font-extrabold"><i class="fa-solid fa-file-pen mr-0.5"></i>QT nháp</span>`;
+        } else if (daDuyetDT) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-lock-open mr-0.5"></i>Đã duyệt DT (Mở QT)</span>`;
+        } else if (daDuyetKH && coXinBGH) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt dự toán</span>`;
+        } else if (item.chkKeHoach && !daDuyetKH) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt KH</span>`;
+        } else if (biTuChoiDT) {
+          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-xmark mr-0.5"></i>Từ chối DT</span>`;
+        }
+
         const rowBg = khongChoToChuc
           ? "bg-rose-100/80 hover:bg-rose-200/70"
-          : ((biTuChoiDT || biTuChoiDTBanDau || yeuCauSuaDTBanDau)
-            ? "bg-orange-50/90 hover:bg-orange-100/70"
-            : (isPhatSinh
-              ? "bg-violet-50/90 hover:bg-violet-100/70"
-              : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50"))));
+          : (isDoneAll
+            ? "bg-emerald-50/70 hover:bg-emerald-100/60"
+            : (qtSt === "CHO_DUYET"
+              ? "bg-purple-50/70 hover:bg-purple-100/60"
+              : ((biTuChoiDT || biTuChoiDTBanDau || yeuCauSuaDTBanDau)
+                ? "bg-orange-50/90 hover:bg-orange-100/70"
+                : (isPhatSinh
+                  ? "bg-violet-50/90 hover:bg-violet-100/70"
+                  : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50"))))));
 
-        const st1 = Boolean(item.bghPheDuyet);
-        const st2 = !biTuChoiDT && Boolean(item.chkToTrinh || item.duToanDaDuyet);
-        const st3 = Boolean(item.chkToChucXong);
-        const st4 = Boolean(item.chkThanhToan);
+        const st1 = Boolean(daDuyetKH || isDoneAll);
+        const st2 = Boolean(daDuyetDT || isDoneAll);
+        const st3 = Boolean(qtSt === "CHO_DUYET" || qtSt === "DA_DUYET" || isDoneAll);
+        const st4 = Boolean(isDoneAll);
         const doneCount = [st1, st2, st3, st4].filter(Boolean).length;
 
         let currentStageLabel = "Mới đăng ký";
-        if (khongChoToChuc) currentStageLabel = "Không cho phép tổ chức";
-        else if (st4) currentStageLabel = "Đã nộp quyết toán";
-        else if (st3) currentStageLabel = "Đã tổ chức – Chờ QT";
-        else if (biTuChoiDT) currentStageLabel = "Từ chối DT – Chờ sửa";
-        else if (daDuyetDT) currentStageLabel = "Đã duyệt Dự toán";
-        else if (st2) currentStageLabel = "Chờ duyệt Dự toán";
-        else if (st1) currentStageLabel = "Đã duyệt KH – Chờ DT";
-        else if (choDuyetKH) currentStageLabel = "Đã nộp KH – Chờ duyệt";
-        else if (yeuCauSuaDTBanDau) currentStageLabel = "Yêu cầu sửa DT ban đầu";
+        if (khongChoToChuc) currentStageLabel = "Không cho phép TC";
+        else if (isDoneAll) currentStageLabel = "Đã xong tất cả";
+        else if (qtSt === "CHO_DUYET") currentStageLabel = "Chờ duyệt quyết toán";
+        else if (qtSt === "NHAP") currentStageLabel = "QT nháp";
+        else if (daDuyetDT) currentStageLabel = "Đã mở quyết toán";
+        else if (daDuyetKH && coXinBGH) currentStageLabel = "Chờ duyệt dự toán";
+        else if (item.chkKeHoach && !daDuyetKH) currentStageLabel = "Chờ duyệt KH";
+        else if (daDuyetDTBanDau) currentStageLabel = "Đã duyệt DT ban đầu";
         else if (biTuChoiDTBanDau) currentStageLabel = "Đã chuyển nguồn KP";
 
-        const dot = (ok, title) => `<span title="${title}" class="w-5 h-5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center shrink-0 ${ok ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-500"}">${ok ? '<i class="fa-solid fa-check text-[9px]"></i>' : '•'}</span>`;
+        const dot = (ok, title) => `<span title="${title}" class="w-5 h-5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center shrink-0 ${ok ? (isDoneAll ? "bg-emerald-600 text-white" : "bg-sky-600 text-white") : "bg-slate-200 text-slate-500"}">${ok ? '<i class="fa-solid fa-check text-[9px]"></i>' : '•'}</span>`;
 
         return `
           <tr onclick="moChiTietHoSoAdmin('${item.maHD}')" class="${rowBg} hover:bg-sky-50/70 transition align-top cursor-pointer group">
@@ -4961,15 +5077,9 @@
                 ${isPhatSinh ? `<span class="px-1.5 py-0.5 rounded bg-violet-200 text-violet-900 text-[9.5px] font-extrabold">Phát sinh thêm</span>` : ""}
                 ${item.loaiNguonBGH === "BGH_NGUON_KHAC" ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">Nguồn BGH khác</span>` : ""}
                 ${item.loaiNguonBGH === "KHONG_TINH_BGH" ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9.5px] font-extrabold">Không xin KP</span>` : ""}
-                ${khongChoToChuc ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-ban mr-0.5"></i>Không cho phép TC</span>` : ""}
-                ${daDuyetDTBanDau ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-check mr-0.5"></i>Đã duyệt DT đầu năm</span>` : ""}
-                ${yeuCauSuaDTBanDau ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold"><i class="fa-solid fa-pen-to-square mr-0.5"></i>Yêu cầu sửa DT đầu năm</span>` : ""}
-                ${biTuChoiDTBanDau ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-repeat mr-0.5"></i>Chuyển nguồn KP</span>` : ""}
-                ${choDuyetKH ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold">Chờ duyệt KH</span>` : ""}
-                ${daDuyetDT ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-check mr-0.5"></i>Đã duyệt DT</span>` : ""}
-                ${choDuyetDT ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Chờ duyệt DT</span>` : ""}
-                ${biTuChoiDT ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-xmark mr-0.5"></i>Từ chối DT</span>` : ""}
-                ${qh ? `<span class="px-1.5 py-0.5 rounded ${qh.level === "DANGER" ? "bg-rose-600 text-white" : "bg-amber-200 text-amber-950"} text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>${qh.label}</span>` : ""}
+                ${(daDuyetDTBanDau && !stageBadgeHtml) ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-check mr-0.5"></i>Đã duyệt DT đầu năm</span>` : ""}
+                ${(biTuChoiDTBanDau && !khongChoToChuc) ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-repeat mr-0.5"></i>Chuyển nguồn KP</span>` : ""}
+                ${stageBadgeHtml}
               </div>
               <div class="font-bold text-slate-800 group-hover:text-sky-700 text-xs leading-snug mt-1 flex items-center justify-between gap-2">
                 <span>${item.tenHoatDong}</span>
@@ -4989,19 +5099,19 @@
             <td class="px-2.5 py-2.5">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-1">
-                  ${dot(st1, "1. Kế hoạch tổ chức")}
+                  ${dot(st1, "1. BGH duyệt Kế hoạch")}
                   <span class="h-0.5 flex-1 ${st2 ? "bg-sky-500" : "bg-slate-200"}"></span>
-                  ${dot(st2, "2. Tờ trình dự toán")}
+                  ${dot(st2, "2. BGH duyệt Dự toán (Mở QT)")}
                   <span class="h-0.5 flex-1 ${st3 ? "bg-sky-500" : "bg-slate-200"}"></span>
-                  ${dot(st3, "3. Tổ chức xong")}
-                  <span class="h-0.5 flex-1 ${st4 ? "bg-sky-500" : "bg-slate-200"}"></span>
-                  ${dot(st4, "4. Nộp quyết toán")}
+                  ${dot(st3, "3. Đơn vị chuyển Quyết toán")}
+                  <span class="h-0.5 flex-1 ${st4 ? "bg-emerald-500" : "bg-slate-200"}"></span>
+                  ${dot(st4, "4. Xong tất cả")}
                 </div>
                 <div class="flex items-center justify-between gap-1 text-[10.5px]">
                   <span class="font-bold text-slate-700 truncate">${doneCount}/4 • ${currentStageLabel}</span>
-                  <button type="button" onclick="event.stopPropagation(); admUpdateRowField('${item.maHD}', 'chkToChucXong', ${!st3})"
-                    class="px-2 py-0.5 rounded border font-bold shrink-0 transition ${st3 ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-300 hover:border-emerald-500"}">
-                    ${st3 ? "✓ Đã TC" : "Xác nhận TC"}
+                  <button type="button" onclick="event.stopPropagation(); admToggleHoanThanhTatCa('${item.maHD}', ${!isDoneAll})"
+                    class="px-2.5 py-0.5 rounded border font-extrabold shrink-0 transition ${isDoneAll ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700" : "bg-white text-emerald-700 border-emerald-400 hover:bg-emerald-50"}">
+                    ${isDoneAll ? "✓ Đã xong" : "Xong"}
                   </button>
                 </div>
               </div>
@@ -5262,6 +5372,7 @@
         text: `Đơn vị: ${item.tenDonVi}`,
         input: "radio",
         inputOptions: {
+          QT: "Mở khóa Quyết toán (cho đơn vị chỉnh sửa và bấm Chuyển lại)",
           KH: "Mở khóa Kế hoạch tổ chức (để nộp lại KH)",
           DT: "Mở khóa Tờ trình & Dự toán",
           ALL: "Mở khóa cả Kế hoạch và Dự toán",
@@ -5276,6 +5387,7 @@
       if (!scope) return;
 
       const scopeLabelMap = {
+        QT: "Quyết toán & Chứng từ",
         KH: "Kế hoạch tổ chức",
         DT: "Tờ trình & Dự toán",
         ALL: "Kế hoạch và Dự toán",
@@ -5298,6 +5410,13 @@
         }
       };
 
+      if (scope === "QT") {
+        payload.qtLocked = false;
+        payload.qtTrangThai = "NHAP";
+        payload.chkThanhToan = false;
+        payload.hoanThanhTatCa = false;
+        payload.chkToChucXong = false;
+      }
       if (scope === "STEP1") {
         payload.step1Locked = false;
         payload.step1UnlockedByAdmin = true;
@@ -5383,7 +5502,8 @@
       if (!item) return;
       renderAdmDuToanRows();
       const total = admEditingDuToanItems.reduce((s, x) => s + (Number(x.thanhTienDT) || 0), 0);
-      Swal.fire({ title: "Đang lưu, phê duyệt Dự toán & xuất Tờ trình Docs...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const alreadyHasApprovedFile = Boolean(item.approvedDuToanFileUrl);
+      Swal.fire({ title: "Đang lưu số liệu & xuất Tờ trình Docs...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await guiLenServerHoatDong_({
           maHD,
@@ -5394,19 +5514,19 @@
           duToanToTrinh: total,
           chkToTrinh: true,
           duToanLocked: true,
-          duToanDaDuyet: true,
+          duToanDaDuyet: alreadyHasApprovedFile,
           duToanTuChoi: false,
           lyDoTuChoiDuToan: "",
-          dangTrinhKy: false,
-          trangThaiBuoc: "DA_DUYET_DT",
+          dangTrinhKy: !alreadyHasApprovedFile,
+          trangThaiBuoc: alreadyHasApprovedFile ? "MO_QUYET_TOAN" : "CHO_DUYET_DT",
           generateDocType: "DU_TOAN",
           templateId: TEMPLATE_DRIVE_IDS.DU_TOAN,
           timelineEvent: {
             actor: "Ban Quản Trị",
             role: "ADMIN",
-            type: "APPROVE",
-            title: "Thẩm định, phê duyệt & xuất Tờ trình Dự toán",
-            detail: `Tổng dự toán phê duyệt: ${total.toLocaleString("vi-VN")} đ (${admEditingDuToanItems.length} hạng mục)`
+            type: "INFO",
+            title: "Lưu thẩm định & xuất Tờ trình Dự toán trình ký",
+            detail: `Tổng dự toán: ${total.toLocaleString("vi-VN")} đ (${admEditingDuToanItems.length} hạng mục)`
           }
         }, false);
         Swal.close();
@@ -5414,11 +5534,11 @@
         if (res && res.record && res.record.duToanDocId) {
           moXemTruocDocSauThamDinhAdmin(res.record);
         } else {
-          Swal.fire({ icon: "success", title: "Đã lưu & phê duyệt Dự toán!", timer: 1600, showConfirmButton: false });
+          Swal.fire({ icon: "success", title: "Đã lưu & xuất Tờ trình Dự toán!", timer: 1600, showConfirmButton: false });
         }
       } catch (e) {
         Swal.close();
-        Swal.fire("Lỗi lưu & duyệt Dự toán", e.message, "error");
+        Swal.fire("Lỗi lưu Dự toán", e.message, "error");
       }
     }
 
