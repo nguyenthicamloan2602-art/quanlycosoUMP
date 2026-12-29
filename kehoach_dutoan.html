@@ -430,16 +430,19 @@
                 </span>
               </div>
 
-              <div id="dt-daunam-rejected-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-1">
-                <div id="dt-daunam-rejected-title" class="font-black uppercase text-rose-800 flex items-center gap-1.5">
+              <div id="dt-daunam-rejected-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-sm text-rose-950 space-y-1.5 leading-relaxed">
+                <div id="dt-daunam-rejected-title" class="font-extrabold uppercase text-rose-800 flex items-center gap-2 text-sm">
                   <i class="fa-solid fa-circle-xmark text-rose-600"></i> Yêu cầu chỉnh sửa Dự toán ban đầu
                 </div>
-                <div id="dt-daunam-rejected-reason" class="font-semibold text-rose-900"></div>
-                <div id="dt-daunam-rejected-hint" class="text-[11px] text-rose-700">Hệ thống đã tự động mở khóa Bước 1 bên dưới. Vui lòng điều chỉnh và bấm <b>Lưu</b> để gửi duyệt lại.</div>
+                <div id="dt-daunam-rejected-reason" class="font-semibold text-rose-950 text-sm leading-relaxed"></div>
+                <div id="dt-daunam-rejected-hint" class="text-[13px] text-rose-700">Hệ thống đã tự động mở khóa Bước 1 bên dưới. Vui lòng điều chỉnh và bấm <b>Lưu</b> để gửi duyệt lại.</div>
               </div>
 
-              <div id="dt-daunam-approved-banner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-extrabold flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-check text-emerald-600"></i> Thông tin &amp; Dự toán đăng ký ban đầu đã được Văn phòng / BGH phê duyệt.
+              <div id="dt-daunam-approved-banner" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 space-y-1.5 leading-relaxed">
+                <div class="font-extrabold text-emerald-900 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> Thông tin &amp; Dự toán đăng ký ban đầu đã được Văn phòng / BGH phê duyệt.
+                </div>
+                <div id="dt-daunam-approved-note" class="hidden pt-1.5 border-t border-emerald-200/80 text-sm text-emerald-950 font-medium leading-relaxed"></div>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -804,15 +807,15 @@
                   </div>
                 </div>
 
-                <div id="dt-rejected-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-1">
-                  <div class="font-black uppercase text-rose-800 flex items-center gap-1.5">
+                <div id="dt-rejected-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-sm text-rose-950 space-y-1.5 leading-relaxed">
+                  <div class="font-extrabold uppercase text-rose-800 flex items-center gap-2">
                     <i class="fa-solid fa-circle-xmark text-rose-600"></i> Dự toán bị từ chối — Cần chỉnh sửa &amp; nộp lại
                   </div>
-                  <div id="dt-rejected-reason" class="font-semibold text-rose-900"></div>
-                  <div class="text-[11px] text-rose-700">Hệ thống đã tự động mở khóa bảng dự toán bên dưới. Vui lòng điều chỉnh và bấm <b>Xem trước Tờ trình &amp; Lưu</b> để gửi duyệt lại.</div>
+                  <div id="dt-rejected-reason" class="font-semibold text-rose-950"></div>
+                  <div class="text-[13px] text-rose-700">Hệ thống đã tự động mở khóa bảng dự toán bên dưới. Vui lòng điều chỉnh và bấm <b>Xem trước Tờ trình &amp; Lưu</b> để gửi duyệt lại.</div>
                 </div>
 
-                <div id="dt-approved-banner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+                <div id="dt-approved-banner" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 flex flex-wrap items-center justify-between gap-2">
                   <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-check text-emerald-600"></i> Tờ trình Dự toán đã được Văn phòng / BGH phê duyệt.
                   </div>
@@ -988,7 +991,6 @@
               <select id="flt-trangthai-select" onchange="renderAdminTheoDoiTable()" class="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="CHO_DUYET_DT_DAUNAM">Chờ duyệt DT ban đầu</option>
-                <option value="YEU_CAU_SUA_DT_DAUNAM">Yêu cầu sửa DT ban đầu</option>
                 <option value="TU_CHOI_DT_DAUNAM">Từ chối / Không cho phép tổ chức</option>
                 <option value="CHO_DUYET_KH">Chờ duyệt Kế hoạch</option>
                 <option value="CHUA_NOP">Chưa nộp tờ trình</option>
@@ -1088,12 +1090,9 @@
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                   <h3 class="font-extrabold text-sm uppercase text-slate-800">1. Thông tin chung &amp; Dự toán đăng ký ban đầu</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp số liệu dự toán bên dưới, sau đó chọn <b>Sửa</b> (lưu sửa / yêu cầu đơn vị sửa), <b>Phê duyệt</b> hoặc <b>Từ chối</b>.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Chỉnh sửa trực tiếp thông tin &amp; số liệu dự toán bên dưới, sau đó bấm <b>Phê duyệt</b> (có thể kèm lời nhắn) hoặc <b>Từ chối</b>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
-                  <button type="button" onclick="admSuaDuToanBanDau()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs transition">
-                    <i class="fa-solid fa-pen-to-square"></i> Sửa
-                  </button>
                   <button type="button" onclick="admPheDuyetDuToanBanDau()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-2xs transition">
                     <i class="fa-solid fa-circle-check"></i> Phê duyệt
                   </button>
@@ -1103,7 +1102,7 @@
                 </div>
               </div>
 
-              <div id="adm-dt-daunam-approval-status-bar" class="hidden p-3.5 rounded-xl border text-xs"></div>
+              <div id="adm-dt-daunam-approval-status-bar" class="hidden p-4 rounded-xl border text-sm leading-relaxed"></div>
               <div id="adm-dt-daunam-ctnb-warning-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1"></div>
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 text-xs">
@@ -1508,6 +1507,7 @@
         duToanDauNamDaDuyet: false,
         duToanDauNamTuChoi: false,
         lyDoTuChoiDuToanDauNam: "",
+        loiNhanDuyetDuToanDauNam: "",
         duToanLocked: false,
         duToanDaDuyet: false,
         duToanTuChoi: false,
@@ -1894,7 +1894,7 @@
                   <span class="px-2 py-0.5 rounded-full font-bold ${st.badge}">${roleLabel}</span>
                   <span class="font-semibold text-slate-600">${ev.actor || ""}</span>
                 </div>
-                ${ev.detail ? `<div class="text-xs text-slate-700 pt-1 border-t border-slate-200/60 mt-1">${ev.detail}</div>` : ""}
+                ${ev.detail ? `<div class="text-sm text-slate-700 pt-1.5 border-t border-slate-200/60 mt-1 leading-relaxed">${ev.detail}</div>` : ""}
               </div>
             `;
           }).join("")}
@@ -2138,17 +2138,17 @@
         const rejTxt1 = document.getElementById("dt-daunam-rejected-reason");
         const hint1 = document.getElementById("dt-daunam-rejected-hint");
         if (hoSo.khongChoPhepToChuc) {
-          rej1.className = "p-4 rounded-xl bg-rose-100 border-2 border-rose-400 text-xs text-rose-950 space-y-1";
+          rej1.className = "p-4 rounded-xl bg-rose-100 border-2 border-rose-400 text-sm text-rose-950 space-y-1.5 leading-relaxed";
           if (title1) title1.innerHTML = `<i class="fa-solid fa-ban text-rose-700"></i> Hoạt động KHÔNG ĐƯỢC PHÉP TỔ CHỨC`;
           if (rejTxt1) rejTxt1.innerText = hoSo.lyDoTuChoiDuToanDauNam ? ("Lý do: " + hoSo.lyDoTuChoiDuToanDauNam) : "Văn phòng không phê duyệt tổ chức hoạt động này.";
           if (hint1) hint1.innerText = "Hồ sơ đã bị khóa toàn bộ các bước tiếp theo. Vui lòng liên hệ Văn phòng Đoàn – Hội nếu cần trao đổi thêm.";
         } else if (hoSo.duToanDauNamYeuCauSua) {
-          rej1.className = "p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1";
+          rej1.className = "p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-950 space-y-1.5 leading-relaxed";
           if (title1) title1.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Yêu cầu chỉnh sửa Dự toán ban đầu`;
           if (rejTxt1) rejTxt1.innerText = hoSo.lyDoTuChoiDuToanDauNam ? ("Góp ý của Văn phòng: " + hoSo.lyDoTuChoiDuToanDauNam) : "Văn phòng yêu cầu điều chỉnh lại thông tin / dự toán ban đầu.";
           if (hint1) hint1.innerHTML = `Hệ thống đã tự động mở khóa Bước 1 bên dưới. Vui lòng điều chỉnh và bấm <b>Lưu</b> để gửi duyệt lại.`;
         } else if (hoSo.duToanDauNamTuChoi) {
-          rej1.className = "p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-1";
+          rej1.className = "p-4 rounded-xl bg-rose-50 border border-rose-300 text-sm text-rose-950 space-y-1.5 leading-relaxed";
           if (title1) title1.innerHTML = `<i class="fa-solid fa-repeat text-rose-600"></i> Không duyệt nguồn kinh phí cũ — Đã chuyển sang: ${getLoaiNguonLabel_(hoSo.loaiNguonBGH)}`;
           if (rejTxt1) rejTxt1.innerText = hoSo.lyDoTuChoiDuToanDauNam ? ("Lý do: " + hoSo.lyDoTuChoiDuToanDauNam) : "Văn phòng đã điều chuyển sang nguồn kinh phí phù hợp.";
           if (hint1) hint1.innerText = "Đơn vị tiếp tục triển khai hoạt động theo nguồn kinh phí đã được Văn phòng điều chỉnh.";
@@ -2156,7 +2156,14 @@
       }
       const app1 = document.getElementById("dt-daunam-approved-banner");
       if (app1) {
-        app1.classList.toggle("hidden", !(hoSo.duToanDauNamDaDuyet && !showAlert1));
+        const showApp1 = Boolean(hoSo.duToanDauNamDaDuyet && !showAlert1);
+        app1.classList.toggle("hidden", !showApp1);
+        const appNote1 = document.getElementById("dt-daunam-approved-note");
+        if (appNote1) {
+          const noteStr = String(hoSo.loiNhanDuyetDuToanDauNam || "").trim();
+          appNote1.classList.toggle("hidden", !noteStr);
+          if (noteStr) appNote1.innerHTML = `<b>Lời nhắn của Văn phòng:</b> ${noteStr}`;
+        }
       }
       document.getElementById("hd_ten_hoat_dong").value = hoSo.tenChuongTrinh || "";
       document.getElementById("hd_thoi_gian_to_chuc").value = hoSo.thoiGianToChuc || "";
@@ -2263,6 +2270,10 @@
       const locked = isStep1Locked_();
 
       box.innerHTML = (hoSo.nguonKinhPhi || []).map((src, sIdx) => {
+        // Nguồn kinh phí BGH khác chỉ dành cho Ban Quản Trị sử dụng (ẩn với đơn vị trực thuộc trừ khi đã được QTV gán sẵn)
+        if (!isAdminMode && isNguonBghKhacOption_(src.loai) && !src.selected) {
+          return "";
+        }
         const subTotal = src.selected
           ? (src.chiTietItems || []).reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0)
           : 0;
@@ -4320,24 +4331,25 @@
       const stBar1 = document.getElementById("adm-dt-daunam-approval-status-bar");
       if (stBar1) {
         if (item.khongChoPhepToChuc) {
-          stBar1.className = "p-3.5 rounded-xl border-2 border-rose-400 bg-rose-100 text-rose-950 text-xs space-y-1";
-          stBar1.innerHTML = `<div class="font-extrabold text-rose-800"><i class="fa-solid fa-ban text-rose-700 mr-1"></i>ĐÃ TỪ CHỐI — KHÔNG CHO PHÉP TỔ CHỨC HOẠT ĐỘNG NÀY</div><div><b>Lý do:</b> ${item.lyDoTuChoiDuToanDauNam || "Không được phê duyệt tổ chức"}</div>`;
+          stBar1.className = "p-4 rounded-xl border-2 border-rose-400 bg-rose-100 text-rose-950 text-sm space-y-1.5 leading-relaxed";
+          stBar1.innerHTML = `<div class="font-extrabold text-rose-800"><i class="fa-solid fa-ban text-rose-700 mr-1.5"></i>ĐÃ TỪ CHỐI — KHÔNG CHO PHÉP TỔ CHỨC HOẠT ĐỘNG NÀY</div><div><b>Lý do:</b> ${item.lyDoTuChoiDuToanDauNam || "Không được phê duyệt tổ chức"}</div>`;
           stBar1.classList.remove("hidden");
         } else if (item.duToanDauNamYeuCauSua) {
-          stBar1.className = "p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs space-y-1";
-          stBar1.innerHTML = `<div class="font-extrabold text-amber-900"><i class="fa-solid fa-pen-to-square text-amber-600 mr-1"></i>Đang yêu cầu đơn vị sửa Dự toán ban đầu (Đã mở khóa Bước 1)</div><div><b>Góp ý:</b> ${item.lyDoTuChoiDuToanDauNam || "Yêu cầu điều chỉnh lại số liệu"}</div>`;
+          stBar1.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm space-y-1.5 leading-relaxed";
+          stBar1.innerHTML = `<div class="font-extrabold text-amber-900"><i class="fa-solid fa-pen-to-square text-amber-600 mr-1.5"></i>Đang yêu cầu đơn vị sửa Dự toán ban đầu (Đã mở khóa Bước 1)</div><div><b>Góp ý:</b> ${item.lyDoTuChoiDuToanDauNam || "Yêu cầu điều chỉnh lại số liệu"}</div>`;
           stBar1.classList.remove("hidden");
         } else if (item.duToanDauNamTuChoi) {
-          stBar1.className = "p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-xs space-y-1";
-          stBar1.innerHTML = `<div class="font-extrabold text-rose-800"><i class="fa-solid fa-repeat text-rose-600 mr-1"></i>Đã từ chối nguồn kinh phí cũ — Chuyển sang: ${getLoaiNguonLabel_(item.loaiNguonBGH)}</div><div><b>Lý do:</b> ${item.lyDoTuChoiDuToanDauNam || "Chuyển nguồn kinh phí khác"}</div>`;
+          stBar1.className = "p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-sm space-y-1.5 leading-relaxed";
+          stBar1.innerHTML = `<div class="font-extrabold text-rose-800"><i class="fa-solid fa-repeat text-rose-600 mr-1.5"></i>Đã từ chối nguồn kinh phí cũ — Chuyển sang: ${getLoaiNguonLabel_(item.loaiNguonBGH)}</div><div><b>Lý do:</b> ${item.lyDoTuChoiDuToanDauNam || "Chuyển nguồn kinh phí khác"}</div>`;
           stBar1.classList.remove("hidden");
         } else if (item.duToanDauNamDaDuyet) {
-          stBar1.className = "p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs font-bold flex items-center gap-2";
-          stBar1.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span>Dự toán đăng ký ban đầu đã được phê duyệt (${dtDauNam.toLocaleString("vi-VN")} đ).</span>`;
+          const noteApp = String(item.loiNhanDuyetDuToanDauNam || "").trim();
+          stBar1.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm space-y-1.5 leading-relaxed";
+          stBar1.innerHTML = `<div class="font-extrabold text-emerald-900 flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> <span>Dự toán đăng ký ban đầu đã được phê duyệt (${dtDauNam.toLocaleString("vi-VN")} đ).</span></div>${noteApp ? `<div class="pt-1.5 border-t border-emerald-200/80 text-emerald-950"><b>Lời nhắn của QTV:</b> ${noteApp}</div>` : ""}`;
           stBar1.classList.remove("hidden");
         } else {
-          stBar1.className = "p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold flex items-center gap-2";
-          stBar1.innerHTML = `<i class="fa-solid fa-hourglass-half text-amber-600"></i> <span>Dự toán đăng ký ban đầu đang chờ Văn phòng xử lý (Sửa / Phê duyệt / Từ chối).</span>`;
+          stBar1.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-bold flex items-center gap-2 leading-relaxed";
+          stBar1.innerHTML = `<i class="fa-solid fa-hourglass-half text-amber-600"></i> <span>Dự toán đăng ký ban đầu đang chờ Văn phòng xử lý (Chỉnh sửa trực tiếp bên dưới rồi bấm Phê duyệt hoặc Từ chối).</span>`;
           stBar1.classList.remove("hidden");
         }
       }
@@ -4382,129 +4394,52 @@
       };
     }
 
-    async function admSuaDuToanBanDau() {
-      const item = danhSachHoatDongKinhPhi.find(x => x.maHD === activeAdminDetailMaHD);
-      if (!item) return;
-      const st = admCollectStep1FormState_(item);
-
-      const { value: formRes } = await Swal.fire({
-        icon: "info",
-        title: "Chỉnh sửa / Yêu cầu sửa Dự toán ban đầu",
-        html: `
-          <div class="text-left text-xs text-slate-700 space-y-3 mt-1">
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div>Hoạt động: <b>${st.tenMoi}</b></div>
-              <div>Nguồn kinh phí: <b class="text-indigo-700">${getLoaiNguonLabel_(st.loaiNguonMoi)}</b> • Dự toán đầu năm: <b class="text-sky-700">${st.dtDauNamMoi.toLocaleString("vi-VN")} đ</b></div>
-            </div>
-            <div class="space-y-2">
-              <label class="flex items-start gap-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer">
-                <input type="radio" name="sw-sua-mode" value="REQUEST_UNIT" checked class="mt-0.5 text-amber-600">
-                <div>
-                  <div class="font-extrabold text-amber-950">Yêu cầu đơn vị sửa (vẫn cho phép tổ chức bằng nguồn kinh phí này)</div>
-                  <div class="text-[11px] text-amber-800">Lưu các số liệu QTV vừa điều chỉnh (nếu có) và tự mở khóa Bước 1 cho đơn vị sửa lại theo góp ý.</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-2 p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 cursor-pointer">
-                <input type="radio" name="sw-sua-mode" value="ADMIN_DIRECT" class="mt-0.5 text-sky-600">
-                <div>
-                  <div class="font-extrabold text-sky-950">Chỉ lưu số liệu / thông tin QTV vừa sửa trực tiếp</div>
-                  <div class="text-[11px] text-sky-800">Cập nhật ngay các con số dự toán &amp; thông tin lên Web và Google Sheet (vẫn khóa Bước 1 bên đơn vị).</div>
-                </div>
-              </label>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Ghi chú / Nội dung yêu cầu chỉnh sửa (bắt buộc nếu chọn Yêu cầu đơn vị sửa):</label>
-              <textarea id="sw-sua-note" rows="3" placeholder="VD: Giảm định mức in ấn backdrop xuống 1.500.000đ, tách rõ số lượng nước uống..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs"></textarea>
-            </div>
-          </div>
-        `,
-        width: 560,
-        showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-pen-to-square mr-1"></i> Xác nhận lưu',
-        cancelButtonText: "Hủy",
-        confirmButtonColor: "#d97706",
-        preConfirm: () => {
-          const mode = document.querySelector('input[name="sw-sua-mode"]:checked')?.value || "REQUEST_UNIT";
-          const note = (document.getElementById("sw-sua-note")?.value || "").trim();
-          if (mode === "REQUEST_UNIT" && !note) {
-            Swal.showValidationMessage("Vui lòng nhập góp ý / nội dung yêu cầu đơn vị chỉnh sửa!");
-            return false;
-          }
-          return { mode, note };
-        }
-      });
-      if (!formRes) return;
-
-      const isRequestUnit = formRes.mode === "REQUEST_UNIT";
-      Swal.fire({ title: isRequestUnit ? "Đang lưu & mở khóa Bước 1 yêu cầu đơn vị sửa..." : "Đang lưu số liệu chỉnh sửa...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        await guiLenServerHoatDong_({
-          maHD: item.maHD,
-          role: "ADMIN",
-          tenDonVi: item.tenDonVi,
-          username: item.username,
-          tenHoatDong: st.tenMoi,
-          tenChuongTrinh: st.tenMoi,
-          thoiGianToChuc: st.thoiGianMoi,
-          soLuongThamGia: st.soLuongMoi,
-          doiTuongThamGia: st.doiTuongMoi,
-          duToanDauNam: st.dtDauNamMoi,
-          duToanClbBgh: st.loaiNguonMoi === "BGH_CLB_DOAN_HOI" ? st.dtDauNamMoi : 0,
-          tongKinhPhiDuKien: st.tongAll,
-          duToanDauNamEditedOnSheet: st.dtDauNamMoi !== Number(item.duToanDauNam || 0),
-          loaiNguonBGH: st.loaiNguonMoi,
-          tinhVaoNguonCLB: (st.loaiNguonMoi === "BGH_CLB_DOAN_HOI"),
-          nguonKinhPhi: st.cleanedNguon,
-          isHoatDongThayThe: st.phatSinhMoi,
-          khongCoKinhPhiDauNam: st.phatSinhMoi,
-          khongChoPhepToChuc: false,
-          ...(isRequestUnit ? {
-            duToanDauNamDaDuyet: false,
-            duToanDauNamTuChoi: false,
-            duToanDauNamYeuCauSua: true,
-            lyDoTuChoiDuToanDauNam: formRes.note,
-            step1Locked: false,
-            step1UnlockedByAdmin: true
-          } : {}),
-          timelineEvent: {
-            actor: "Ban Quản Trị",
-            role: "ADMIN",
-            type: isRequestUnit ? "UNLOCK" : "INFO",
-            title: isRequestUnit ? "Yêu cầu đơn vị sửa Dự toán ban đầu" : "QTV chỉnh sửa trực tiếp Thông tin & Dự toán ban đầu",
-            detail: isRequestUnit
-              ? formRes.note
-              : `Dự toán đầu năm: ${st.dtDauNamMoi.toLocaleString("vi-VN")} đ (${getLoaiNguonLabel_(st.loaiNguonMoi)})${formRes.note ? " — " + formRes.note : ""}`
-          }
-        }, false);
-        Swal.close();
-        if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
-        Swal.fire({
-          icon: "success",
-          title: isRequestUnit ? "Đã yêu cầu đơn vị sửa & mở khóa Bước 1!" : "Đã lưu chỉnh sửa số liệu & đồng bộ Sheet!",
-          timer: 1800,
-          showConfirmButton: false
-        });
-      } catch (e) {
-        Swal.close();
-        Swal.fire("Lỗi lưu chỉnh sửa", e.message, "error");
-      }
-    }
-
     async function admPheDuyetDuToanBanDau() {
       const item = danhSachHoatDongKinhPhi.find(x => x.maHD === activeAdminDetailMaHD);
       if (!item) return;
       const st = admCollectStep1FormState_(item);
+      const prevNote = String(item.loiNhanDuyetDuToanDauNam || "").trim();
 
-      const ask = await Swal.fire({
+      const { value: approveRes } = await Swal.fire({
         icon: "question",
         title: "Xác nhận PHÊ DUYỆT Dự toán ban đầu?",
-        html: `<div class="text-xs text-slate-600 space-y-1"><div>Hoạt động: <b>${st.tenMoi}</b></div><div>Dự toán đầu năm phê duyệt: <b class="text-emerald-700 text-sm">${st.dtDauNamMoi.toLocaleString("vi-VN")} đ</b> (${getLoaiNguonLabel_(st.loaiNguonMoi)})</div><div>Hệ thống sẽ lưu toàn bộ số liệu bạn vừa chỉnh sửa, chốt khóa Bước 1 và đồng bộ Google Sheet.</div></div>`,
+        html: `
+          <div class="text-left text-[14.5px] text-slate-700 space-y-3.5 mt-2 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+              <div>Hoạt động: <b class="text-slate-900">${st.tenMoi}</b></div>
+              <div>Dự toán đầu năm phê duyệt: <b class="text-emerald-700 text-base">${st.dtDauNamMoi.toLocaleString("vi-VN")} đ</b> <span class="text-slate-600">(${getLoaiNguonLabel_(st.loaiNguonMoi)})</span></div>
+              <div class="text-[13px] text-slate-600">Hệ thống sẽ lưu toàn bộ thông tin &amp; số liệu bạn vừa điều chỉnh, chốt khóa Bước 1 và đồng bộ Google Sheet.</div>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100/80 cursor-pointer select-none">
+              <input type="checkbox" id="sw-approve-has-note" ${prevNote ? "checked" : ""}
+                onchange="const box = document.getElementById('sw-approve-note-wrap'); if(box) box.classList.toggle('hidden', !this.checked); if(this.checked) document.getElementById('sw-approve-note')?.focus();"
+                class="w-4 h-4 rounded text-emerald-600 cursor-pointer">
+              <span class="font-bold text-slate-800 text-[14.5px]">Có lời nhắn / lưu ý thêm cho đơn vị</span>
+            </label>
+
+            <div id="sw-approve-note-wrap" class="${prevNote ? "" : "hidden"} space-y-1.5">
+              <label for="sw-approve-note" class="block font-bold text-slate-700 text-[14px]">Nội dung lời nhắn gửi đơn vị:</label>
+              <textarea id="sw-approve-note" rows="3" placeholder="VD: Đã điều chỉnh định mức in ấn theo quy chế chi tiêu nội bộ, đơn vị triển khai theo số tiền đã duyệt..." class="w-full p-3 border border-slate-300 rounded-xl text-[14.5px] leading-relaxed text-slate-800 focus:border-emerald-500 focus:outline-none">${prevNote.replace(/</g, "&lt;")}</textarea>
+            </div>
+          </div>
+        `,
+        width: 620,
         showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-circle-check mr-1"></i> Phê duyệt ngay',
+        confirmButtonText: '<i class="fa-solid fa-circle-check mr-1.5"></i> Phê duyệt ngay',
         cancelButtonText: "Hủy",
-        confirmButtonColor: "#059669"
+        confirmButtonColor: "#059669",
+        preConfirm: () => {
+          const hasNote = Boolean(document.getElementById("sw-approve-has-note")?.checked);
+          const note = (document.getElementById("sw-approve-note")?.value || "").trim();
+          if (hasNote && !note) {
+            Swal.showValidationMessage("Vui lòng nhập lời nhắn cho đơn vị hoặc bỏ tick mục lời nhắn!");
+            return false;
+          }
+          return { hasNote, note: hasNote ? note : "" };
+        }
       });
-      if (!ask.isConfirmed) return;
+      if (!approveRes) return;
 
       Swal.fire({ title: "Đang phê duyệt & đồng bộ dữ liệu...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
@@ -4532,6 +4467,7 @@
           duToanDauNamYeuCauSua: false,
           duToanDauNamTuChoi: false,
           lyDoTuChoiDuToanDauNam: "",
+          loiNhanDuyetDuToanDauNam: approveRes.note,
           step1Locked: true,
           step1UnlockedByAdmin: false,
           timelineEvent: {
@@ -4539,7 +4475,7 @@
             role: "ADMIN",
             type: "APPROVE",
             title: "Phê duyệt Dự toán đăng ký ban đầu",
-            detail: `Dự toán đầu năm phê duyệt: ${st.dtDauNamMoi.toLocaleString("vi-VN")} đ (${getLoaiNguonLabel_(st.loaiNguonMoi)})`
+            detail: `Dự toán đầu năm phê duyệt: ${st.dtDauNamMoi.toLocaleString("vi-VN")} đ (${getLoaiNguonLabel_(st.loaiNguonMoi)})${approveRes.note ? " • Lời nhắn: " + approveRes.note : ""}`
           }
         }, false);
         Swal.close();
@@ -4560,44 +4496,37 @@
         icon: "warning",
         title: "Từ chối nguồn kinh phí / Không cho phép tổ chức",
         html: `
-          <div class="text-left text-xs text-slate-700 space-y-3 mt-1">
-            <div class="text-slate-600">Chọn hướng xử lý bắt buộc đối với hoạt động <b>${st.tenMoi}</b>:</div>
-            <div class="space-y-2">
-              <label class="flex items-start gap-2 p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 cursor-pointer">
-                <input type="radio" name="sw-rej-action" value="SWITCH_OTHER_BGH" checked class="mt-0.5 text-indigo-600">
+          <div class="text-left text-[14.5px] text-slate-700 space-y-3.5 mt-2 leading-relaxed">
+            <div class="text-slate-600">Chọn hướng xử lý bắt buộc đối với hoạt động <b class="text-slate-900">${st.tenMoi}</b>:</div>
+            <div class="space-y-2.5">
+              <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100/80 cursor-pointer">
+                <input type="radio" name="sw-rej-action" value="SWITCH_NO_FUND" checked class="mt-1 w-4 h-4 text-slate-700">
                 <div>
-                  <div class="font-extrabold text-indigo-950">Chuyển sang Nguồn BGH khác / Quỹ Tập huấn</div>
-                  <div class="text-[11px] text-indigo-800">Không tính vào kinh phí CLB; tự động chuyển hồ sơ sang tab <b>Nguồn khác</b>.</div>
+                  <div class="font-extrabold text-slate-900 text-[14.5px]">Chuyển sang Không xin kinh phí BGH (Quỹ đơn vị / Tài trợ / Tự túc)</div>
+                  <div class="text-[13px] text-slate-600 mt-0.5">Không cấp kinh phí BGH; vẫn cho tổ chức bằng nguồn tự túc và chuyển hồ sơ sang tab <b>Không xin kinh phí</b>.</div>
                 </div>
               </label>
-              <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer">
-                <input type="radio" name="sw-rej-action" value="SWITCH_NO_FUND" class="mt-0.5 text-slate-700">
+              <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100/70 cursor-pointer">
+                <input type="radio" name="sw-rej-action" value="REJECT_ACTIVITY" class="mt-1 w-4 h-4 text-rose-600">
                 <div>
-                  <div class="font-extrabold text-slate-900">Chuyển sang Không xin kinh phí BGH (Quỹ đơn vị / Tài trợ / Tự túc)</div>
-                  <div class="text-[11px] text-slate-600">Không cấp kinh phí BGH; vẫn cho tổ chức bằng nguồn tự túc và chuyển sang tab <b>Không xin kinh phí</b>.</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-2 p-2.5 rounded-xl border border-rose-300 bg-rose-50 cursor-pointer">
-                <input type="radio" name="sw-rej-action" value="REJECT_ACTIVITY" class="mt-0.5 text-rose-600">
-                <div>
-                  <div class="font-extrabold text-rose-900">Không cho phép tổ chức hoạt động này</div>
-                  <div class="text-[11px] text-rose-800">Hủy cấp kinh phí (0 đ), khóa toàn bộ các bước tiếp theo và đánh dấu <b>Không cho phép tổ chức</b>.</div>
+                  <div class="font-extrabold text-rose-900 text-[14.5px]">Không cho phép tổ chức hoạt động này</div>
+                  <div class="text-[13px] text-rose-800 mt-0.5">Hủy cấp kinh phí (0 đ), khóa toàn bộ các bước tiếp theo và đánh dấu <b>Không cho phép tổ chức</b>.</div>
                 </div>
               </label>
             </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Lý do từ chối <span class="text-rose-500">*</span></label>
-              <textarea id="sw-rej-reason" rows="3" placeholder="Nhập lý do cụ thể (VD: Chiến dịch Mùa hè Xanh có chỉ đạo riêng, không tính vào kinh phí CLB BGH duyệt...)" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs"></textarea>
+            <div class="space-y-1.5">
+              <label for="sw-rej-reason" class="block font-bold text-slate-700 text-[14px]">Lý do từ chối <span class="text-rose-500">*</span></label>
+              <textarea id="sw-rej-reason" rows="3" placeholder="Nhập lý do cụ thể (VD: Chiến dịch Mùa hè Xanh có chỉ đạo riêng, không tính vào kinh phí CLB BGH duyệt...)" class="w-full p-3 border border-slate-300 rounded-xl text-[14.5px] leading-relaxed text-slate-800 focus:border-rose-500 focus:outline-none"></textarea>
             </div>
           </div>
         `,
-        width: 580,
+        width: 620,
         showCancelButton: true,
-        confirmButtonText: '<i class="fa-solid fa-circle-xmark mr-1"></i> Xác nhận Từ chối',
+        confirmButtonText: '<i class="fa-solid fa-circle-xmark mr-1.5"></i> Xác nhận Từ chối',
         cancelButtonText: "Hủy",
         confirmButtonColor: "#dc2626",
         preConfirm: () => {
-          const action = document.querySelector('input[name="sw-rej-action"]:checked')?.value || "SWITCH_OTHER_BGH";
+          const action = document.querySelector('input[name="sw-rej-action"]:checked')?.value || "SWITCH_NO_FUND";
           const reason = (document.getElementById("sw-rej-reason")?.value || "").trim();
           if (!reason) {
             Swal.showValidationMessage("Vui lòng nhập lý do từ chối!");
@@ -4616,18 +4545,7 @@
       let isBan = false;
       let titleLog = "";
 
-      if (rejForm.action === "SWITCH_OTHER_BGH") {
-        targetLoaiNguon = "BGH_NGUON_KHAC";
-        updatedNguon[0].selected = false;
-        updatedNguon[0].soTien = 0;
-        updatedNguon[1].selected = true;
-        if (carryItems.length && !updatedNguon[1].chiTietItems.some(c => String(c.noiDung || "").trim() || Number(c.donGia || 0) > 0)) {
-          updatedNguon[1].chiTietItems = JSON.parse(JSON.stringify(carryItems));
-        }
-        nextDtDauNam = updatedNguon[1].chiTietItems.reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0) || st.dtDauNamMoi;
-        updatedNguon[1].soTien = nextDtDauNam;
-        titleLog = "Từ chối nguồn CLB — Chuyển sang Nguồn BGH khác / Quỹ Tập huấn";
-      } else if (rejForm.action === "SWITCH_NO_FUND") {
+      if (rejForm.action === "SWITCH_NO_FUND") {
         targetLoaiNguon = "KHONG_TINH_BGH";
         updatedNguon[0].selected = false;
         updatedNguon[0].soTien = 0;
@@ -4675,6 +4593,7 @@
           duToanDauNamYeuCauSua: false,
           duToanDauNamTuChoi: true,
           lyDoTuChoiDuToanDauNam: rejForm.reason,
+          loiNhanDuyetDuToanDauNam: "",
           step1Locked: true,
           step1UnlockedByAdmin: false,
           ...(isBan ? {
