@@ -947,13 +947,16 @@
             <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Ký hiệu màu</div>
             <div class="flex flex-col gap-1.5 text-[11px] font-semibold">
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-100 text-rose-800">
-                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Chưa nộp tờ trình
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Chưa nộp tờ trình / Không TC
               </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100 text-amber-900">
                 <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Đang trình ký
               </span>
-              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-orange-100 text-orange-900">
-                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span> Từ chối dự toán
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-100 text-purple-800">
+                <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span> Chờ duyệt quyết toán
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span> Đã xong
               </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-violet-100 text-violet-900">
                 <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span> Phát sinh thêm
@@ -4040,8 +4043,8 @@
       const khStatusEl = document.getElementById("adm-det-kh-status");
       if (khStatusEl) {
         const badgeState = khApproved
-          ? ' • <span class="text-emerald-700 font-bold">BGH đã phê duyệt KH (Ngoài bảng chuyển sang Chờ duyệt dự toán)</span>'
-          : ' • <span class="text-amber-700 font-bold">Chờ duyệt KH (Tải file KH BGH đã ký để chuyển sang bước Chờ duyệt dự toán)</span>';
+          ? ' • <span class="text-emerald-700 font-bold">BGH đã phê duyệt KH</span>'
+          : ' • <span class="text-amber-700 font-bold">Chờ duyệt KH (Tải file KH BGH đã ký để bỏ thẻ Chờ duyệt KH)</span>';
         if (item.uploadedKeHoachFileName) {
           khStatusEl.innerHTML = `Đã có tệp Kế hoạch: <b class="text-indigo-800">${item.uploadedKeHoachFileName}</b>${badgeState}`;
         } else if (item.keHoachDocUrl) {
@@ -4964,9 +4967,10 @@
         const daDuyetKH = Boolean(item.bghPheDuyet);
         const daDuyetDT = Boolean(item.approvedDuToanFileUrl || item.duToanDaDuyet) && !item.duToanTuChoi;
         const qtSt = getQtState_(item);
+        const hasSubmittedDt = Boolean(item.chkToTrinh || Number(item.duToanToTrinh || 0) > 0);
         const choDuyetDtDauNam = (!item.duToanDauNamDaDuyet && !item.duToanDauNamTuChoi && !item.duToanDauNamYeuCauSua && !item.khongChoPhepToChuc && !isDoneAll);
         const choDuyetKh = (Boolean(item.chkKeHoach) && !daDuyetKH && !item.khongChoPhepToChuc && !isDoneAll);
-        const choDuyetDt = (hasNguonBGH_(item) && daDuyetKH && !daDuyetDT && !item.khongChoPhepToChuc && !isDoneAll);
+        const choDuyetDt = (hasNguonBGH_(item) && (daDuyetKH || hasSubmittedDt) && !daDuyetDT && !item.khongChoPhepToChuc && !isDoneAll);
         const moQt = (daDuyetDT && !qtSt && !isDoneAll && !item.khongChoPhepToChuc);
 
         if (stFilter === "CHO_DUYET_DT_DAUNAM" && !choDuyetDtDauNam) return false;
@@ -5017,25 +5021,32 @@
         const qtSt = getQtState_(item);
         const chuaNop = (coXinBGH && !item.chkToTrinh && dtToTrinh === 0 && !biTuChoiDT && !khongChoToChuc && !isDoneAll);
 
-        // Thẻ trạng thái chính xác theo luồng: Chờ duyệt KH -> Chờ duyệt dự toán -> Mở QT -> QT nháp -> Chờ duyệt quyết toán -> Đã xong
-        let stageBadgeHtml = "";
+        const hasSubmittedDt = Boolean(item.chkToTrinh || dtToTrinh > 0);
+        const isChoDuyetKH = Boolean(item.chkKeHoach && !daDuyetKH && !khongChoToChuc && !isDoneAll);
+        const isChoDuyetDT = Boolean(coXinBGH && (daDuyetKH || hasSubmittedDt) && !daDuyetDT && !khongChoToChuc && !isDoneAll);
+
+        // Gắn đầy đủ tất cả thẻ đang chờ duyệt (VD: vừa Chờ duyệt KH vừa Chờ duyệt dự toán -> hiển thị cả 2 thẻ để Admin không bỏ sót)
+        const stageBadges = [];
         if (khongChoToChuc) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-ban mr-0.5"></i>Không cho phép TC</span>`;
+          stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-ban mr-0.5"></i>Không cho phép TC</span>`);
         } else if (isDoneAll) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã xong</span>`;
-        } else if (qtSt === "CHO_DUYET") {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-hourglass-half mr-0.5"></i>Chờ duyệt quyết toán</span>`;
-        } else if (qtSt === "NHAP") {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9.5px] font-extrabold"><i class="fa-solid fa-file-pen mr-0.5"></i>QT nháp</span>`;
-        } else if (daDuyetDT) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-lock-open mr-0.5"></i>Đã duyệt DT (Mở QT)</span>`;
-        } else if (daDuyetKH && coXinBGH) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt dự toán</span>`;
-        } else if (item.chkKeHoach && !daDuyetKH) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt KH</span>`;
-        } else if (biTuChoiDT) {
-          stageBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-xmark mr-0.5"></i>Từ chối DT</span>`;
+          stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-circle-check mr-0.5"></i>Đã xong</span>`);
+        } else {
+          if (isChoDuyetKH) {
+            stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt KH</span>`);
+          }
+          if (isChoDuyetDT) {
+            stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold"><i class="fa-solid fa-clock mr-0.5"></i>Chờ duyệt dự toán</span>`);
+          }
+          if (qtSt === "CHO_DUYET") {
+            stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9.5px] font-extrabold"><i class="fa-solid fa-hourglass-half mr-0.5"></i>Chờ duyệt quyết toán</span>`);
+          } else if (qtSt === "NHAP") {
+            stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9.5px] font-extrabold"><i class="fa-solid fa-file-pen mr-0.5"></i>QT nháp</span>`);
+          } else if (daDuyetDT) {
+            stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold"><i class="fa-solid fa-lock-open mr-0.5"></i>Đã duyệt DT (Mở QT)</span>`);
+          }
         }
+        const stageBadgeHtml = stageBadges.join("");
 
         const rowBg = khongChoToChuc
           ? "bg-rose-100/80 hover:bg-rose-200/70"
@@ -5043,11 +5054,9 @@
             ? "bg-emerald-50/70 hover:bg-emerald-100/60"
             : (qtSt === "CHO_DUYET"
               ? "bg-purple-50/70 hover:bg-purple-100/60"
-              : ((biTuChoiDT || biTuChoiDTBanDau || yeuCauSuaDTBanDau)
-                ? "bg-orange-50/90 hover:bg-orange-100/70"
-                : (isPhatSinh
-                  ? "bg-violet-50/90 hover:bg-violet-100/70"
-                  : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50"))))));
+              : (isPhatSinh
+                ? "bg-violet-50/90 hover:bg-violet-100/70"
+                : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50")))));
 
         const st1 = Boolean(daDuyetKH || isDoneAll);
         const st2 = Boolean(daDuyetDT || isDoneAll);
@@ -5058,11 +5067,12 @@
         let currentStageLabel = "Mới đăng ký";
         if (khongChoToChuc) currentStageLabel = "Không cho phép TC";
         else if (isDoneAll) currentStageLabel = "Đã xong tất cả";
-        else if (qtSt === "CHO_DUYET") currentStageLabel = "Chờ duyệt quyết toán";
-        else if (qtSt === "NHAP") currentStageLabel = "QT nháp";
-        else if (daDuyetDT) currentStageLabel = "Đã mở quyết toán";
-        else if (daDuyetKH && coXinBGH) currentStageLabel = "Chờ duyệt dự toán";
-        else if (item.chkKeHoach && !daDuyetKH) currentStageLabel = "Chờ duyệt KH";
+        else if (qtSt === "CHO_DUYET") currentStageLabel = isChoDuyetKH ? "Chờ duyệt KH & QT" : "Chờ duyệt quyết toán";
+        else if (qtSt === "NHAP") currentStageLabel = isChoDuyetKH ? "Chờ duyệt KH • QT nháp" : "QT nháp";
+        else if (isChoDuyetKH && isChoDuyetDT) currentStageLabel = "Chờ duyệt KH & DT";
+        else if (daDuyetDT) currentStageLabel = isChoDuyetKH ? "Chờ duyệt KH • Mở QT" : "Đã mở quyết toán";
+        else if (isChoDuyetDT) currentStageLabel = "Chờ duyệt dự toán";
+        else if (isChoDuyetKH) currentStageLabel = "Chờ duyệt KH";
         else if (daDuyetDTBanDau) currentStageLabel = "Đã duyệt DT ban đầu";
         else if (biTuChoiDTBanDau) currentStageLabel = "Đã chuyển nguồn KP";
 

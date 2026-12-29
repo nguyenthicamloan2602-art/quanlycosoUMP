@@ -110,11 +110,11 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="luuHoSoQuyetToanLenServer(false)" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+        <button id="btn-qt-luu-nhap" onclick="luuHoSoQuyetToanLenServer(false)" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
           <i class="fa-solid fa-floppy-disk text-sky-600"></i> Lưu nháp
         </button>
-        <button onclick="luuHoSoQuyetToanLenServer(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Hoàn tất &amp; Cập nhật Sheet
+        <button id="btn-qt-chuyen" onclick="luuHoSoQuyetToanLenServer(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-paper-plane"></i> Chuyển
         </button>
       </div>
     </div>
@@ -144,7 +144,7 @@
             <label class="block text-[11px] font-extrabold uppercase tracking-wider text-rose-600 whitespace-nowrap">
               Ảnh CT * <span id="badge-so-img-ct" class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] whitespace-nowrap">0 ảnh</span>
             </label>
-            <button type="button" onclick="document.getElementById('input-files-img-ct').click()" class="px-2.5 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-bold transition whitespace-nowrap shrink-0">
+            <button id="btn-upload-img-ct" type="button" onclick="document.getElementById('input-files-img-ct').click()" class="px-2.5 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-bold transition whitespace-nowrap shrink-0">
               <i class="fa-solid fa-upload mr-1"></i>Tải ảnh
             </button>
             <input type="file" id="input-files-img-ct" multiple accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="handleExtraQtFiles('hinhAnhChuongTrinh', event)">
@@ -161,8 +161,11 @@
         </div>
       </div>
 
+      <!-- BANNER TRẠNG THÁI MỞ KHÓA / NHÁP / CHỜ DUYỆT / XONG -->
+      <div id="qt-workflow-status-banner" class="hidden p-4 rounded-2xl border text-sm leading-relaxed"></div>
+
       <!-- 4 CỘT NẠP CHỨNG TỪ -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div id="qt-cards-4col" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- Cột 1: Hóa đơn điện tử -->
         <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-3 flex flex-col justify-between">
           <div class="space-y-2.5">
@@ -293,6 +296,7 @@
       </div>
     </section>
 
+    <div id="qt-tabs-workspace" class="space-y-5">
     <!-- THANH ĐIỀU HƯỚNG 4 BIỂU MẪU -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 text-xs font-bold shadow-2xs">
       <button onclick="chuyenTab(1)" id="tab-btn-1" class="py-3 px-3 rounded-xl bg-sky-600 text-white shadow-sm transition flex items-center justify-center gap-2">
@@ -512,6 +516,7 @@
       </div>
     </section>
 
+    </div>
   </main>
 
   <!-- MODAL XEM TRƯỚC VĂN BẢN WORD -->
@@ -767,6 +772,13 @@
         quyetToan: { minhChungCK: [], hinhAnhChuongTrinh: [] },
         linkHinhAnh: "",
         danhSachChiSheet: null,
+        approvedDuToanFileUrl: "",
+        duToanDaDuyet: false,
+        qtTrangThai: "",
+        qtLocked: false,
+        hoanThanhTatCa: false,
+        chkToChucXong: false,
+        chkThanhToan: false,
         savedDocs: { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" }
       };
     }
@@ -1108,7 +1120,16 @@
             return;
           }
 
-          sel.innerHTML = allActivitiesList.map(a => `<option value="${a.maHD}">${a.tenHoatDong}</option>`).join("");
+          sel.innerHTML = allActivitiesList.map(a => {
+            const tag = (a.hoanThanhTatCa || a.chkToChucXong)
+              ? " [Đã xong]"
+              : ((a.qtTrangThai === "CHO_DUYET" || a.chkThanhToan)
+                ? " [Chờ duyệt QT]"
+                : (a.qtTrangThai === "NHAP"
+                  ? " [QT nháp]"
+                  : (isQuyetToanOpenedForUser_(a) ? " [Đã mở QT]" : " [Chưa mở QT - Chờ BGH duyệt DT]")));
+            return `<option value="${a.maHD}">${a.tenHoatDong}${tag}</option>`;
+          }).join("");
           const targetMaHD = (autoSelectMaHD && allActivitiesList.some(a => a.maHD === autoSelectMaHD))
             ? autoSelectMaHD
             : allActivitiesList[0].maHD;
@@ -1240,7 +1261,9 @@
 
             if (hasNewSync) {
               renderAll();
-              luuHoSoQuyetToanLenServer(false, true);
+              if (!isQuyetToanLockedForUser_(hoSo)) {
+                luuHoSoQuyetToanLenServer(false, true);
+              }
             }
           }
         } catch (e) {
@@ -1249,7 +1272,131 @@
       }
     }
 
+    function isQuyetToanOpenedForUser_(item) {
+      if (isAdminMode) return true;
+      if (!item || !item.maHD || item.khongChoPhepToChuc) return false;
+      return Boolean(
+        item.approvedDuToanFileUrl ||
+        item.duToanDaDuyet ||
+        item.hoanThanhTatCa ||
+        item.chkToChucXong ||
+        item.chkThanhToan ||
+        item.qtTrangThai === "NHAP" ||
+        item.qtTrangThai === "CHO_DUYET" ||
+        item.qtTrangThai === "DA_DUYET" ||
+        (Array.isArray(item.danhSachHoaDon) && item.danhSachHoaDon.length > 0) ||
+        Number(item.thanhToanThucTe || 0) > 0
+      );
+    }
+
+    function isQuyetToanLockedForUser_(item) {
+      if (isAdminMode) return false;
+      if (!item || !item.maHD) return true;
+      if (!isQuyetToanOpenedForUser_(item)) return true;
+      return Boolean(
+        item.qtLocked ||
+        item.hoanThanhTatCa ||
+        item.chkToChucXong ||
+        item.qtTrangThai === "CHO_DUYET" ||
+        item.qtTrangThai === "DA_DUYET" ||
+        item.chkThanhToan
+      );
+    }
+
+    function applyQuyetToanLockUI_() {
+      const btnDraft = document.getElementById("btn-qt-luu-nhap");
+      const btnSubmit = document.getElementById("btn-qt-chuyen");
+      const banner = document.getElementById("qt-workflow-status-banner");
+      const cards4 = document.getElementById("qt-cards-4col");
+      const tabsWs = document.getElementById("qt-tabs-workspace");
+      const inpTen = document.getElementById("inp_ten_chuong_trinh");
+      const btnImg = document.getElementById("btn-upload-img-ct");
+
+      if (btnSubmit) {
+        btnSubmit.innerHTML = isAdminMode
+          ? `<i class="fa-solid fa-cloud-arrow-up"></i> Lưu &amp; Cập nhật Sheet`
+          : `<i class="fa-solid fa-paper-plane"></i> Chuyển`;
+      }
+
+      const opened = isQuyetToanOpenedForUser_(hoSo);
+      const locked = isQuyetToanLockedForUser_(hoSo);
+      const isDoneAll = Boolean(hoSo.hoanThanhTatCa || hoSo.chkToChucXong || hoSo.qtTrangThai === "DA_DUYET");
+      const isWaitingApprove = !isDoneAll && Boolean(hoSo.qtTrangThai === "CHO_DUYET" || hoSo.qtLocked || hoSo.chkThanhToan);
+      const isDraft = !isDoneAll && !isWaitingApprove && hoSo.qtTrangThai === "NHAP";
+
+      if (banner) {
+        if (!hoSo.maHD) {
+          banner.classList.add("hidden");
+        } else if (!opened && !isAdminMode) {
+          banner.className = "p-5 rounded-2xl border-2 border-amber-300 bg-amber-50 text-amber-950 text-sm space-y-1.5 leading-relaxed";
+          banner.innerHTML = `
+            <div class="font-extrabold text-amber-900 flex items-center gap-2">
+              <i class="fa-solid fa-lock text-amber-600"></i> Chưa mở khóa Quyết toán cho hoạt động này
+            </div>
+            <div>Hoạt động chỉ được mở mục Quyết toán sau khi <b>Văn phòng tải bản Dự toán đã được Ban Giám hiệu phê duyệt</b> lên hệ thống.</div>
+          `;
+          banner.classList.remove("hidden");
+        } else if (isDoneAll) {
+          banner.className = "p-4 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm font-semibold flex items-center gap-2 leading-relaxed";
+          banner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-base"></i> <span>Hồ sơ đã được Văn phòng xác nhận <b>XONG</b> tất cả các bước.${isAdminMode ? " (QTV vẫn có quyền chỉnh sửa)" : " (Chế độ chỉ xem, đã khóa chỉnh sửa)"}</span>`;
+          banner.classList.remove("hidden");
+        } else if (isWaitingApprove) {
+          banner.className = "p-4 rounded-2xl border border-purple-300 bg-purple-50 text-purple-950 text-sm font-semibold flex items-center gap-2 leading-relaxed";
+          banner.innerHTML = `<i class="fa-solid fa-hourglass-half text-purple-600 text-base"></i> <span>Hồ sơ Quyết toán đã được <b>Chuyển</b> về Văn phòng — <b>Chờ duyệt quyết toán</b>.${isAdminMode ? " (QTV có thể kiểm tra, chỉnh sửa và bấm nút Xong ngoài Bảng theo dõi)" : " Đơn vị không thể chỉnh sửa sau khi chuyển (chỉ xem)."}</span>`;
+          banner.classList.remove("hidden");
+        } else if (isDraft) {
+          banner.className = "p-3.5 rounded-2xl border border-sky-200 bg-sky-50 text-sky-950 text-sm font-medium flex items-center gap-2 leading-relaxed";
+          banner.innerHTML = `<i class="fa-solid fa-file-pen text-sky-600"></i> <span>Trạng thái hiện tại: <b>QT nháp</b> (đã lưu tạm, có thể tiếp tục chỉnh sửa). Khi hoàn thiện xong, bấm nút <b>Chuyển</b> ở góc trên phải để gửi Văn phòng duyệt.</span>`;
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
+      if (cards4) cards4.classList.toggle("hidden", !opened && !isAdminMode);
+      if (tabsWs) tabsWs.classList.toggle("hidden", !opened && !isAdminMode);
+
+      if (btnDraft) btnDraft.classList.toggle("hidden", locked && !isAdminMode);
+      if (btnSubmit) btnSubmit.classList.toggle("hidden", locked && !isAdminMode);
+      if (inpTen) inpTen.disabled = locked && !isAdminMode;
+      if (btnImg) btnImg.classList.toggle("hidden", locked && !isAdminMode);
+
+      const containers = [cards4, tabsWs].filter(Boolean);
+      containers.forEach(c => {
+        c.querySelectorAll("input, textarea, select").forEach(el => {
+          if (el.id === "select-hd-bien-ban") return;
+          el.disabled = Boolean(locked && !isAdminMode);
+        });
+        c.querySelectorAll("button").forEach(btn => {
+          const id = btn.id || "";
+          const onclickStr = String(btn.getAttribute("onclick") || "");
+          const isViewOnlyBtn =
+            id.startsWith("tab-btn-") ||
+            onclickStr.includes("chuyenTab(") ||
+            onclickStr.includes("xemTruoc") ||
+            onclickStr.includes("moXem") ||
+            onclickStr.includes("moModal") ||
+            onclickStr.includes("xemAnh") ||
+            onclickStr.includes("xemFile") ||
+            onclickStr.includes("copyLink") ||
+            onclickStr.includes("kiemTraSTK") ||
+            onclickStr.includes("reload");
+          if (!isViewOnlyBtn) {
+            btn.disabled = Boolean(locked && !isAdminMode);
+            btn.classList.toggle("opacity-45", Boolean(locked && !isAdminMode));
+            btn.classList.toggle("pointer-events-none", Boolean(locked && !isAdminMode));
+          }
+        });
+      });
+    }
+
     async function luuHoSoQuyetToanLenServer(isSubmitFinal, isSilent = false) {
+      if (!isAdminMode && isQuyetToanLockedForUser_(hoSo)) {
+        if (!isSilent) {
+          Swal.fire("Hồ sơ đã khóa chỉnh sửa", "Hồ sơ Quyết toán hiện đang ở trạng thái chỉ xem (chưa mở khóa hoặc đã chuyển duyệt).", "info");
+        }
+        return null;
+      }
       if (!hoSo.maHD) {
         if (!isSilent) {
           Swal.fire(
@@ -1266,12 +1413,22 @@
         if (!isSilent) Swal.fire("Thiếu thông tin", "Vui lòng nhập Tên chương trình / hoạt động.", "warning");
         return null;
       }
-      if (isSubmitFinal && !isSilent) {
+      if (isSubmitFinal && !isSilent && !isAdminMode) {
         const imgs = (hoSo.quyetToan && Array.isArray(hoSo.quyetToan.hinhAnhChuongTrinh)) ? hoSo.quyetToan.hinhAnhChuongTrinh : [];
         if (!imgs.length && !hoSo.linkHinhAnh) {
-          Swal.fire("Thiếu hình ảnh chương trình", "Vui lòng tải lên ít nhất 01 hình ảnh minh chứng tổ chức chương trình trước khi hoàn tất.", "warning");
+          Swal.fire("Thiếu hình ảnh chương trình", "Vui lòng tải lên ít nhất 01 hình ảnh minh chứng tổ chức chương trình trước khi Chuyển.", "warning");
           return null;
         }
+        const askChuyen = await Swal.fire({
+          icon: "question",
+          title: "Xác nhận CHUYỂN hồ sơ Quyết toán?",
+          html: `<div class="text-sm text-slate-600 leading-relaxed">Sau khi bấm <b>Chuyển</b>, hồ sơ sẽ được gửi về Văn phòng (trạng thái <b>Chờ duyệt quyết toán</b>) và đơn vị sẽ <b>không thể chỉnh sửa được nữa</b>.<br>Bạn đã kiểm tra đầy đủ hóa đơn, minh chứng chuyển khoản và hình ảnh chưa?</div>`,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa-solid fa-paper-plane mr-1"></i> Xác nhận Chuyển',
+          cancelButtonText: "Kiểm tra lại",
+          confirmButtonColor: "#059669"
+        });
+        if (!askChuyen.isConfirmed) return null;
       }
       hoSo.tenChuongTrinh = tenCT;
 
@@ -1320,7 +1477,33 @@
           linkHinhAnh: document.getElementById("inp_link_hinh_anh").value.trim(),
           danhSachChiSheet: hoSo.danhSachChiSheet || null,
           savedDocs: hoSo.savedDocs || { BIEN_BAN: {}, GDN: {}, BANG_KE: {}, QUYET_TOAN: "" },
-          ...(isSubmitFinal ? { chkThanhToan: true, trangThaiBuoc: "DA_QUYET_TOAN" } : {})
+          ...(!isAdminMode
+            ? (isSubmitFinal
+              ? {
+                  qtTrangThai: "CHO_DUYET",
+                  qtLocked: true,
+                  chkThanhToan: true,
+                  trangThaiBuoc: "CHO_DUYET_QT",
+                  timelineEvent: {
+                    actor: hoSo.tenDonVi || u.tenDonVi || u.hoTen || "Đơn vị",
+                    role: "USER",
+                    type: "SUBMIT",
+                    title: "Đơn vị chuyển hồ sơ Quyết toán chờ duyệt",
+                    detail: `Tổng thực chi quyết toán: ${Number(tongTT || 0).toLocaleString("vi-VN")} đ`
+                  }
+                }
+              : {
+                  qtTrangThai: "NHAP",
+                  qtLocked: false,
+                  chkThanhToan: false,
+                  trangThaiBuoc: "QT_NHAP"
+                })
+            : (isSubmitFinal
+              ? {
+                  qtTrangThai: hoSo.hoanThanhTatCa ? "DA_DUYET" : (hoSo.qtTrangThai || "NHAP"),
+                  trangThaiBuoc: hoSo.hoanThanhTatCa ? "HOAN_THANH" : (hoSo.qtTrangThai === "CHO_DUYET" ? "CHO_DUYET_QT" : "QT_NHAP")
+                }
+              : {}))
         };
 
         const res = await fetch(GEMINI_BACKEND_URL, {
@@ -1357,12 +1540,39 @@
           }
         }
 
+        if (!isAdminMode) {
+          if (isSubmitFinal) {
+            hoSo.qtTrangThai = "CHO_DUYET";
+            hoSo.qtLocked = true;
+            hoSo.chkThanhToan = true;
+          } else {
+            hoSo.qtTrangThai = "NHAP";
+            hoSo.qtLocked = false;
+            hoSo.chkThanhToan = false;
+          }
+        }
+        const idxCache = allActivitiesList.findIndex(a => a.maHD === hoSo.maHD);
+        if (idxCache !== -1) {
+          allActivitiesList[idxCache] = {
+            ...allActivitiesList[idxCache],
+            ...(json.record || {}),
+            qtTrangThai: hoSo.qtTrangThai,
+            qtLocked: hoSo.qtLocked,
+            chkThanhToan: hoSo.chkThanhToan,
+            thanhToanThucTe: tongTT
+          };
+        }
+        applyQuyetToanLockUI_();
+
         isDirtyQT = false;
         if (!isSilent) {
           Swal.fire({
             icon: "success",
-            title: isSubmitFinal ? "Đã hoàn tất & cập nhật Google Sheet!" : "Đã lưu bản nháp!",
-            timer: 1600,
+            title: isSubmitFinal
+              ? (isAdminMode ? "Đã lưu & cập nhật Google Sheet!" : "Đã Chuyển hồ sơ Quyết toán về Văn phòng!")
+              : "Đã lưu bản nháp (QT nháp)!",
+            text: (!isAdminMode && isSubmitFinal) ? "Hồ sơ đã chuyển sang trạng thái Chờ duyệt quyết toán và khóa chỉnh sửa." : "",
+            timer: 1800,
             showConfirmButton: false
           });
         }
@@ -1379,6 +1589,9 @@
     }
 
     async function uploadFileQuyetToanLenDrive_(file, prefixTag) {
+      if (!isAdminMode && isQuyetToanLockedForUser_(hoSo)) {
+        throw new Error("Hồ sơ Quyết toán đã khóa chỉnh sửa.");
+      }
       const selMaHD = document.getElementById("select-activity-from-sheet")?.value || hoSo.maHD;
       const tenCT = document.getElementById("inp_ten_chuong_trinh").value.trim();
 
@@ -2787,6 +3000,7 @@
       renderDanhSachGDN();
       renderDanhSachBangKe();
       renderBangQuyetToan();
+      applyQuyetToanLockUI_();
     }
 
     function renderHeaderLists() {
@@ -2856,6 +3070,7 @@
     }
 
     async function xoaFileMinhChungQT(field, idx) {
+      if (!isAdminMode && isQuyetToanLockedForUser_(hoSo)) return;
       const list = (hoSo.quyetToan && Array.isArray(hoSo.quyetToan[field])) ? hoSo.quyetToan[field] : [];
       const item = list[idx];
       if (!item) return;
@@ -2876,6 +3091,7 @@
     }
 
     async function xoaHoaDon(id) {
+      if (!isAdminMode && isQuyetToanLockedForUser_(hoSo)) return;
       const hd = (hoSo.danhSachHoaDon || []).find(x => x.id === id);
       if (!hd) return;
       const ask = await Swal.fire({
