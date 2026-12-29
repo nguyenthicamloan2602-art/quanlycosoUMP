@@ -944,13 +944,13 @@
           </div>
 
           <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
-            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Ký hiệu màu</div>
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Ký hiệu màu dòng</div>
             <div class="flex flex-col gap-1.5 text-[11px] font-semibold">
-              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-100 text-rose-800">
-                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Chưa nộp tờ trình / Không TC
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span> Mới đăng ký / Đang làm
               </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100 text-amber-900">
-                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Đang trình ký
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> Chờ duyệt KH / Dự toán
               </span>
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-100 text-purple-800">
                 <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span> Chờ duyệt quyết toán
@@ -958,8 +958,8 @@
               <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span> Đã xong
               </span>
-              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-violet-100 text-violet-900">
-                <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span> Phát sinh thêm
+              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-100 text-rose-800">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Không cho phép TC
               </span>
             </div>
           </div>
@@ -5048,15 +5048,16 @@
         }
         const stageBadgeHtml = stageBadges.join("");
 
+        // Màu nền dòng khớp 100% với thẻ trạng thái đang hiển thị (không phụ thuộc cờ dangTrinhKy cũ hay tô đỏ khi mới đăng ký)
         const rowBg = khongChoToChuc
           ? "bg-rose-100/80 hover:bg-rose-200/70"
           : (isDoneAll
-            ? "bg-emerald-50/70 hover:bg-emerald-100/60"
+            ? "bg-emerald-50/80 hover:bg-emerald-100/70"
             : (qtSt === "CHO_DUYET"
-              ? "bg-purple-50/70 hover:bg-purple-100/60"
-              : (isPhatSinh
-                ? "bg-violet-50/90 hover:bg-violet-100/70"
-                : (item.dangTrinhKy ? "bg-amber-50/80" : (chuaNop ? "bg-rose-50/80" : "bg-white hover:bg-slate-50")))));
+              ? "bg-purple-50/80 hover:bg-purple-100/70"
+              : ((isChoDuyetKH || isChoDuyetDT)
+                ? "bg-amber-50/90 hover:bg-amber-100/70"
+                : "bg-white hover:bg-slate-50")));
 
         const st1 = Boolean(daDuyetKH || isDoneAll);
         const st2 = Boolean(daDuyetDT || isDoneAll);
