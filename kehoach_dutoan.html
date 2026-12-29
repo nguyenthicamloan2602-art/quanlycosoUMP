@@ -1002,6 +1002,14 @@
                 <option value="DA_XONG">Đã xong</option>
                 <option value="TU_CHOI_DT_DAUNAM">Từ chối / Không cho phép tổ chức</option>
               </select>
+              <div class="relative inline-flex items-center">
+                <i class="fa-solid fa-arrow-down-wide-short text-sky-600 absolute left-2.5 pointer-events-none"></i>
+                <select id="flt-sort-select" onchange="renderAdminTheoDoiTable()" title="Sắp xếp danh sách hoạt động" class="pl-7 pr-2.5 py-1.5 border border-sky-200 rounded-xl bg-sky-50/70 text-sky-900 font-bold outline-none cursor-pointer">
+                  <option value="UNIT">Sắp xếp: Theo đơn vị</option>
+                  <option value="TIME_ASC">Sắp xếp: Thời gian tổ chức</option>
+                  <option value="AMOUNT_DESC">Sắp xếp: Số tiền giảm dần</option>
+                </select>
+              </div>
               <button onclick="taiDuLieuHoatDongKinhPhi(this)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold whitespace-nowrap transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> Cập nhật
               </button>
@@ -4949,6 +4957,69 @@
       const kw = (document.getElementById("flt-search-all").value || "").toLowerCase().trim();
       const dvFilter = document.getElementById("flt-donvi-select").value;
       const stFilter = document.getElementById("flt-trangthai-select").value;
+      const sortBy = document.getElementById("flt-sort-select")?.value || "UNIT";
+
+      const parseStartTimeMs_ = (rawStr) => {
+        const s = String(rawStr || "").trim();
+        if (!s) return Number.MAX_SAFE_INTEGER;
+        const yearFallbackMatch = s.match(/\b(20\d{2})\b/);
+        const fallbackYear = yearFallbackMatch ? Number(yearFallbackMatch[1]) : (Number(workingYear) || 2026);
+
+        // 1. YYYY-MM-DD
+        let m = s.match(/\b(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+
+        // 2. DD/MM - DD/MM/YYYY (VD: 15/09 - 20/09/2027)
+        m = s.match(/(?:^|[^\d\/\-.])(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*(?:[-–—]|đến|tới)\s*\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(20\d{2})\b/i);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 31 && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
+          return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+        }
+
+        // 3. DD-DD/MM/YYYY (VD: 15-20/12/2026)
+        m = s.match(/(?:^|[^\d\/\-.])(\d{1,2})\s*[-–—]\s*\d{1,2}\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(20\d{2})\b/);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 31 && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
+          return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+        }
+
+        // 4. DD/MM/YYYY (lấy ngày bắt đầu đầu tiên trong chuỗi)
+        m = s.match(/\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(20\d{2})\b/);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 31 && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
+          return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+        }
+
+        // 5. Quý Q/YYYY
+        m = s.match(/qu[ýy]\s*([1-4])\b/i);
+        if (m) return new Date(fallbackYear, (Number(m[1]) - 1) * 3, 1).getTime();
+
+        // 6. Tháng MM-MM/YYYY hoặc Tháng MM–MM/YYYY (VD: Tháng 03–04/2027)
+        m = s.match(/th[áa]ng\s*(\d{1,2})\s*[-–—]\s*\d{1,2}\s*[\/\-.]\s*(20\d{2})\b/i);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
+          return new Date(Number(m[2]), Number(m[1]) - 1, 1).getTime();
+        }
+
+        // 7. Tháng MM/YYYY hoặc MM/YYYY (VD: Tháng 11/2027 đến tháng 01/2028)
+        m = s.match(/(?:th[áa]ng\s*|\b)(\d{1,2})\s*[\/\-.]\s*(20\d{2})\b/i);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
+          return new Date(Number(m[2]), Number(m[1]) - 1, 1).getTime();
+        }
+
+        // 8. DD/MM (không ghi năm ở ngày đầu, lấy năm chung trong chuỗi)
+        m = s.match(/\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?!\s*[\/\-.]\s*\d)\b/);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 31 && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
+          return new Date(fallbackYear, Number(m[2]) - 1, Number(m[1])).getTime();
+        }
+
+        // 9. Chỉ có năm YYYY
+        if (yearFallbackMatch) return new Date(fallbackYear, 11, 31).getTime();
+        return Number.MAX_SAFE_INTEGER;
+      };
+
+      const getSortAmount_ = (it) => {
+        return Number(it.duToanToTrinh || 0)
+          || Number(it.duToanDauNam || 0)
+          || Number(it.thanhToanThucTe || 0)
+          || Number(it.tongKinhPhiDuKien || 0);
+      };
 
       const getQtState_ = (it) => {
         if (it.hoanThanhTatCa || it.chkToChucXong) return "DA_DUYET";
@@ -4983,7 +5054,26 @@
         if (stFilter === "DA_XONG" && !isDoneAll) return false;
         if (kw && !(`${item.tenDonVi} ${item.tenHoatDong} ${item.vphsvPhuTrach}`).toLowerCase().includes(kw)) return false;
         return true;
-      }).sort((a, b) => String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi"));
+      }).sort((a, b) => {
+        if (sortBy === "TIME_ASC") {
+          const ta = parseStartTimeMs_(a.thoiGianToChuc);
+          const tb = parseStartTimeMs_(b.thoiGianToChuc);
+          if (ta !== tb) return ta - tb;
+          return String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi");
+        }
+        if (sortBy === "AMOUNT_DESC") {
+          const ma = getSortAmount_(a);
+          const mb = getSortAmount_(b);
+          if (ma !== mb) return mb - ma;
+          const da = Number(a.duToanDauNam || 0);
+          const db = Number(b.duToanDauNam || 0);
+          if (da !== db) return db - da;
+          return String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi");
+        }
+        const cmpUnit = String(a.tenDonVi || "").localeCompare(String(b.tenDonVi || ""), "vi");
+        if (cmpUnit !== 0) return cmpUnit;
+        return parseStartTimeMs_(a.thoiGianToChuc) - parseStartTimeMs_(b.thoiGianToChuc);
+      });
 
       const tbody = document.getElementById("tbody-admin-theodoi");
       const tfoot = document.getElementById("tfoot-admin-theodoi");
@@ -4998,9 +5088,10 @@
       let unitCounter = 0;
       let lastUnit = null;
 
-      tbody.innerHTML = filtered.map(item => {
+      tbody.innerHTML = filtered.map((item, rowIdx) => {
         const uName = String(item.tenDonVi || "Đơn vị").trim();
         if (uName !== lastUnit) { unitCounter += 1; lastUnit = uName; }
+        const sttDisplay = (sortBy === "UNIT") ? unitCounter : (rowIdx + 1);
 
         const coXinBGH = hasNguonBGH_(item);
         const dtDauNam = Number(item.duToanDauNam || 0);
@@ -5081,7 +5172,7 @@
 
         return `
           <tr onclick="moChiTietHoSoAdmin('${item.maHD}')" class="${rowBg} hover:bg-sky-50/70 transition align-top cursor-pointer group">
-            <td class="px-2 py-3 text-center font-bold text-slate-500">${unitCounter}</td>
+            <td class="px-2 py-3 text-center font-bold text-slate-500">${sttDisplay}</td>
             <td class="px-3 py-3">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10.5px] font-extrabold text-sky-700 uppercase tracking-tight">${uName}</span>
