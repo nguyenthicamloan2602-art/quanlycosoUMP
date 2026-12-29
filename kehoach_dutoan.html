@@ -92,13 +92,107 @@
       max-width: 820px;
       margin: 0 auto;
       background: #ffffff;
-      padding: 42px 52px;
+      /* Mô phỏng đúng lề chuẩn A4: Trên 2cm, Phải 2cm, Dưới 2cm, Trái 2.5cm */
+      padding: 46px 46px 46px 60px;
       box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.14);
       border: 1px solid #cbd5e1;
       color: #000000;
       font-family: "Times New Roman", Times, serif !important;
-      font-size: 14.5px;
-      line-height: 1.45;
+      font-size: 15px;
+      line-height: 1.15;
+    }
+    .kh-locked-zone {
+      position: relative;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      user-select: none;
+    }
+    .kh-locked-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: #e2e8f0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .kh-word-body-editor {
+      width: 100%;
+      min-height: 460px;
+      background: #ffffff;
+      border: 1.5px dashed #38bdf8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: "Times New Roman", Times, serif !important;
+      font-size: 15px;
+      line-height: 1.15;
+      color: #000000;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .kh-word-body-editor:focus {
+      background: #fffdf7;
+      border: 1.5px solid #0284c7;
+    }
+    .kh-word-body-editor[contenteditable="false"] {
+      background: transparent;
+      border-color: transparent;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .kh-word-body-editor p,
+    .kh-word-body-editor > div {
+      margin-top: 6pt;
+      margin-bottom: 6pt;
+      line-height: 1.15;
+      text-indent: 1.27cm;
+      text-align: justify;
+    }
+    .kh-word-body-editor ul,
+    .kh-word-body-editor ol {
+      margin: 6pt 0;
+      padding-left: 1.65cm;
+    }
+    .kh-word-body-editor ul { list-style-type: disc; }
+    .kh-word-body-editor ol { list-style-type: decimal; }
+    .kh-word-body-editor li {
+      margin: 4pt 0;
+      line-height: 1.15;
+      text-indent: 0;
+      text-align: justify;
+    }
+    .kh-word-body-editor table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0;
+      text-indent: 0 !important;
+    }
+    .kh-word-body-editor th,
+    .kh-word-body-editor td {
+      border: 1px solid #000000;
+      padding: 5px 8px;
+      min-width: 60px;
+      vertical-align: middle;
+      line-height: 1.15;
+      text-indent: 0 !important;
+    }
+    .kh-word-body-editor th p,
+    .kh-word-body-editor td p,
+    .kh-word-body-editor th div,
+    .kh-word-body-editor td div {
+      margin: 2pt 0 !important;
+      text-indent: 0 !important;
+    }
+    .kh-word-body-editor th {
+      font-weight: bold;
+      text-align: center;
+      background: #f8fafc;
     }
     .kh-a4-canvas * {
       font-family: "Times New Roman", Times, serif !important;
@@ -595,14 +689,14 @@
               <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                   <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-800">2. Kế hoạch tổ chức chương trình</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Soạn trực tiếp trên văn bản mẫu bên dưới hoặc tải lên tệp Kế hoạch đã ban hành của đơn vị.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Phần đầu và phần cuối được khóa chuẩn thể thức. Soạn thảo nội dung ở vùng giữa như Word, bấm <b>Chỉnh thể thức &amp; Lưu</b> để căn chuẩn tự động (đoạn 6pt–6pt, dòng 1.15, thụt 1.27cm, lề 2.5/2cm).</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span id="badge-step2-locked" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
                     <i class="fa-solid fa-lock mr-1"></i> Đã lưu &amp; khóa chỉnh sửa
                   </span>
                   <button type="button" id="btn-xem-truoc-kh" onclick="moXemTruocKeHoachUser()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                    <i class="fa-solid fa-file-word"></i> Xuất bản xem trước &amp; Lưu
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Chỉnh thể thức &amp; Xem trước / Lưu
                   </button>
                 </div>
               </div>
@@ -644,9 +738,9 @@
                 </div>
               </div>
 
-              <!-- TRANG SOẠN THẢO MÔ PHỎNG ĐÚNG MẪU Mau_Ke_hoach_to_chuc_v2.docx -->
+              <!-- TRANG SOẠN THẢO A4 (KHÓA ĐẦU / CUỐI, SOẠN GIỮA NHƯ WORD) -->
               <div id="kh-editor-sheet-wrap" class="kh-editor-sheet">
-                <!-- THANH CÔNG CỤ ĐỊNH DẠNG (RICH TEXT TOOLBAR) -->
+                <!-- THANH CÔNG CỤ WORD (RICH TEXT TOOLBAR) -->
                 <div id="kh-rich-toolbar" class="kh-rich-toolbar">
                   <button type="button" class="kh-tb-btn" title="In đậm (Ctrl+B)" onmousedown="event.preventDefault(); khFormat('bold')"><b>B</b></button>
                   <button type="button" class="kh-tb-btn" title="In nghiêng (Ctrl+I)" onmousedown="event.preventDefault(); khFormat('italic')"><i>I</i></button>
@@ -661,184 +755,104 @@
                   <button type="button" class="kh-tb-btn" title="Danh sách gạch đầu dòng" onmousedown="event.preventDefault(); khFormat('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
                   <button type="button" class="kh-tb-btn" title="Danh sách đánh số" onmousedown="event.preventDefault(); khFormat('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
                   <div class="kh-tb-sep"></div>
-                  <button type="button" class="kh-tb-btn gap-1" title="Chèn bảng mới" onmousedown="event.preventDefault(); khInsertTable()"><i class="fa-solid fa-table"></i><span class="hidden sm:inline">Thêm bảng</span></button>
+                  <button type="button" class="kh-tb-btn gap-1" title="Chèn bảng mới" onmousedown="event.preventDefault(); khInsertTable()"><i class="fa-solid fa-table"></i><span class="hidden sm:inline">Bảng</span></button>
                   <button type="button" class="kh-tb-btn" title="Thêm dòng vào bảng đang chọn" onmousedown="event.preventDefault(); khAddTableRow()"><i class="fa-solid fa-plus"></i> Dòng</button>
+                  <div class="kh-tb-sep"></div>
+                  <button type="button" class="kh-tb-btn gap-1 !bg-indigo-50 !text-indigo-800 !border-indigo-200 hover:!bg-indigo-100" title="Chèn nhanh mục ĐGRL theo QĐ 1714" onmousedown="event.preventDefault(); khChenQuyenLoiQD1714()"><i class="fa-solid fa-award"></i><span>+ QĐ 1714</span></button>
+                  <button type="button" class="kh-tb-btn gap-1 !bg-sky-50 !text-sky-800 !border-sky-200 hover:!bg-sky-100" title="Chèn nhanh bảng Ban Tổ chức mẫu" onmousedown="event.preventDefault(); khChenBangBTC()"><i class="fa-solid fa-users-line"></i><span>+ Bảng BTC</span></button>
+                  <button type="button" class="kh-tb-btn gap-1 !bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700" title="Chuẩn hóa Times New Roman, 6pt–6pt, dòng 1.15, thụt 1.27cm" onmousedown="event.preventDefault(); khChinhTheThucChuan(true)"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Chỉnh thể thức</span></button>
                   <div class="kh-tb-sep"></div>
                   <button type="button" class="kh-tb-btn" title="Hoàn tác" onmousedown="event.preventDefault(); khFormat('undo')"><i class="fa-solid fa-rotate-left"></i></button>
                   <button type="button" class="kh-tb-btn" title="Làm lại" onmousedown="event.preventDefault(); khFormat('redo')"><i class="fa-solid fa-rotate-right"></i></button>
                   <button type="button" class="kh-tb-btn" title="Xóa định dạng" onmousedown="event.preventDefault(); khFormat('removeFormat')"><i class="fa-solid fa-eraser"></i></button>
                 </div>
+
                 <div class="kh-a4-canvas space-y-3" spellcheck="false">
 
-                  <!-- TIÊU ĐỀ CƠ QUAN BAN HÀNH -->
-                  <div class="text-left space-y-0.5">
-                    <div class="text-[13px] font-bold uppercase leading-tight">HỘI SINH VIÊN VIỆT NAM THÀNH PHỐ HỒ CHÍ MINH</div>
-                    <div class="text-[13px] font-bold uppercase leading-tight">BCH ĐẠI HỌC Y DƯỢC TPHCM</div>
-                  </div>
-
-                  <!-- DÒNG SỐ KÝ HIỆU & NGÀY THÁNG -->
-                  <div class="flex flex-wrap justify-between items-center gap-2 pt-1 text-[13.5px]">
-                    <div>
-                      Số: <input type="text" id="kh_so_ky_hieu" value="   /KH-BTK" disabled
-                        oninput="if(hoSo.keHoach) hoSo.keHoach.soKyHieu = this.value"
-                        class="kh-doc-inline-input w-28 text-center">
+                  <!-- PHẦN TRÊN KHÓA CỨNG (TỪ TIÊU ĐỀ ĐẾN HẾT I. MỤC ĐÍCH, YÊU CẦU:) -->
+                  <div id="kh-locked-header" class="kh-locked-zone space-y-2">
+                    <div class="flex justify-between items-center">
+                      <span class="kh-locked-tag"><i class="fa-solid fa-lock"></i> Phần đầu khóa cố định — Tự động theo thể thức</span>
+                      <span class="text-[10.5px] font-sans font-bold text-slate-400">Lề A4: Trái 2.5cm • Trên/Dưới/Phải 2.0cm</span>
                     </div>
-                    <div id="kh-doc-header-ngay" class="italic">TP. Hồ Chí Minh, ngày ... tháng ... năm 2026</div>
-                  </div>
 
-                  <!-- TIÊU ĐỀ KẾ HOẠCH -->
-                  <div class="text-center pt-2 pb-1 space-y-0.5">
-                    <div class="text-[15.5px] font-bold uppercase tracking-wide">KẾ HOẠCH</div>
-                    <div class="text-[14.5px] font-bold">
-                      Tổ chức <span id="kh-doc-title-chuongtrinh"></span>
+                    <div class="text-left space-y-0.5">
+                      <div class="text-[13.5px] font-bold uppercase leading-tight">HỘI SINH VIÊN VIỆT NAM THÀNH PHỐ HỒ CHÍ MINH</div>
+                      <div class="text-[13.5px] font-bold uppercase leading-tight">BCH ĐẠI HỌC Y DƯỢC TPHCM</div>
                     </div>
-                    <div class="text-center tracking-widest text-xs pt-0.5">———</div>
-                  </div>
 
-                  <!-- I. MỤC ĐÍCH, YÊU CẦU -->
-                  <div class="space-y-1.5">
-                    <div class="font-bold">I. MỤC ĐÍCH, YÊU CẦU:</div>
-                    <div class="pl-4 space-y-1.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2 pt-1 text-[14px]">
                       <div>
-                        <div class="font-bold">1. Mục đích:</div>
-                        <div id="kh_muc_dich" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
+                        Số: <input type="text" id="kh_so_ky_hieu" value="   /KH-BTK" disabled
+                          oninput="if(hoSo.keHoach) hoSo.keHoach.soKyHieu = this.value"
+                          class="kh-doc-inline-input w-28 text-center">
                       </div>
-                      <div>
-                        <div class="font-bold">2. Yêu cầu:</div>
-                        <div id="kh_yeu_cau" contenteditable="true" spellcheck="false" class="kh-doc-richtext mt-0.5"></div>
-                      </div>
+                      <div id="kh-doc-header-ngay" class="italic">TP. Hồ Chí Minh, ngày ... tháng ... năm 2026</div>
                     </div>
-                  </div>
 
-                  <!-- II. NỘI DUNG CHƯƠNG TRÌNH -->
-                  <div class="space-y-1.5">
-                    <div class="font-bold">II. NỘI DUNG CHƯƠNG TRÌNH:</div>
-                    <div class="pl-4 space-y-1.5">
-                      <div>
-                        <span class="font-bold">1. Thời gian:</span>
-                        <span id="kh-doc-thoigian" class="ml-1">---</span>
+                    <div class="text-center pt-2 pb-1 space-y-0.5">
+                      <div class="text-[16px] font-bold uppercase tracking-wide">KẾ HOẠCH</div>
+                      <div class="text-[15px] font-bold">
+                        Tổ chức <span id="kh-doc-title-chuongtrinh"></span>
                       </div>
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="font-bold">2. Địa điểm:</span>
-                        <input type="text" id="kh_dia_diem" placeholder="Nhập địa điểm tổ chức (VD: Giảng đường 3D, Đại học Y Dược TP. Hồ Chí Minh)..." class="kh-doc-inline-input flex-1 min-w-[260px]">
-                      </div>
-                      <div>
-                        <div class="font-bold">3. Đối tượng tham gia:</div>
-                        <div id="kh-doc-doituong" class="pl-2">---</div>
-                      </div>
-                      <div>
-                        <div class="font-bold">4. Nội dung:</div>
-                        <div id="kh_noi_dung" contenteditable="true" spellcheck="false" data-placeholder="- Nhập chi tiết nội dung, hình thức tổ chức chương trình..." class="kh-doc-richtext mt-0.5" style="min-height:96px;"></div>
-                      </div>
+                      <div class="text-center tracking-widest text-xs pt-0.5">———</div>
                     </div>
+
+                    <div class="font-bold pt-1" style="text-indent: 1.27cm;">I. MỤC ĐÍCH, YÊU CẦU:</div>
                   </div>
 
-                  <!-- III. KINH PHÍ THỰC HIỆN VÀ QUYỀN LỢI SINH VIÊN THAM GIA -->
-                  <div class="space-y-1.5">
-                    <div class="font-bold">III. KINH PHÍ THỰC HIỆN VÀ QUYỀN LỢI SINH VIÊN THAM GIA:</div>
-                    <div class="pl-4 space-y-1.5">
-                      <div>
-                        <div class="font-bold">1. Nguồn kinh phí:</div>
-                        <div id="kh-doc-nguon-kinh-phi" class="pl-2 space-y-0.5"></div>
-                      </div>
-                      <div>
-                        <span class="font-bold">2. Dự trù kinh phí:</span> Bảng dự trù kinh phí đính kèm theo Kế hoạch.
-                      </div>
-                      <div class="space-y-1.5">
-                        <div class="font-bold">3. Quyền lợi sinh viên tham gia: <span class="font-normal italic text-[13px]">(Tích chọn mục ĐGRL theo QĐ 1714/QĐ-ĐHYD)</span></div>
-                        <div id="kh-quyen-loi-checklist" class="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 max-h-48 overflow-y-auto text-[13px]"></div>
-                        <div id="kh_quyen_loi_khac" contenteditable="true" spellcheck="false" data-placeholder="- Nhập thêm quyền lợi khác nếu có..." class="kh-doc-richtext"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- IV. TỔ CHỨC THỰC HIỆN -->
-                  <div class="space-y-1.5">
-                    <div class="font-bold">IV. TỔ CHỨC THỰC HIỆN:</div>
-                    <div class="pl-4 space-y-2">
-                      <div>
-                        <div class="font-bold">1. Ban Chỉ đạo:</div>
-                        <ul class="pl-2 space-y-0.5 text-[13.5px]">
-                          <li>- PGS. TS. Nguyễn Văn Chinh - Phó Hiệu Trưởng Đại học Y Dược TP. Hồ Chí Minh;</li>
-                          <li>- ThS. BS. Nguyễn Hoài Phong - Ủy viên Ban Thường vụ Đảng ủy Đại học Y Dược TP. Hồ Chí Minh;</li>
-                          <li>- TS. Huỳnh Hồ Ngọc Quỳnh - Trưởng phòng Công tác sinh viên;</li>
-                          <li>- TS. BS. Nguyễn Ngọc Tú - Bí thư Đoàn Đại học Y Dược TP. Hồ Chí Minh;</li>
-                          <li>- Đ/c Nguyễn Hoàng Nhật Uyên - Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh;</li>
-                          <li>- CN. Nguyễn Văn Thiên - Phó Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh.</li>
-                        </ul>
-                      </div>
-                      <div class="space-y-1.5">
-                        <div class="flex justify-between items-center">
-                          <div class="font-bold">2. Ban Tổ chức:</div>
-                          <button type="button" id="btn-them-btc-kh" onclick="themDongBanToChucKH()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded text-[12px] font-sans font-bold">+ Thêm thành viên BTC</button>
-                        </div>
-                        <div class="border border-slate-300 rounded overflow-hidden">
-                          <div class="grid grid-cols-12 gap-2 bg-slate-100 px-2.5 py-1.5 font-bold text-[13px] border-b border-slate-300">
-                            <div class="col-span-5">Họ và tên</div>
-                            <div class="col-span-3">Lớp</div>
-                            <div class="col-span-4">Vai trò</div>
-                          </div>
-                          <div id="kh-btc-list" class="p-2 space-y-1.5 bg-white"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- V. TIẾN ĐỘ THỰC HIỆN -->
+                  <!-- VÙNG GIỮA SOẠN THẢO TỰ DO NHƯ WORD -->
                   <div class="space-y-1">
-                    <div class="font-bold">V. TIẾN ĐỘ THỰC HIỆN:</div>
-                    <div class="pl-4">
-                      <div id="kh_tien_do" contenteditable="true" spellcheck="false" class="kh-doc-richtext" style="min-height:74px;"></div>
+                    <div id="kh-editable-zone-hint" class="flex items-center justify-between text-[11px] font-sans font-bold text-sky-700 px-1">
+                      <span><i class="fa-solid fa-pen-to-square mr-1"></i> Vùng nội dung soạn thảo (gõ, xuống dòng, in đậm/nghiêng, chèn bảng như Word)</span>
+                      <span class="text-slate-500 font-semibold">Thể thức chuẩn: 6pt–6pt • Dòng 1.15 • Thụt 1.27cm</span>
                     </div>
+                    <div id="kh-body-editor" contenteditable="true" spellcheck="false" class="kh-word-body-editor"></div>
                   </div>
 
-                  <!-- CÂU KẾT VĂN BẢN -->
-                  <div class="pt-1 indent-6">
-                    Trên đây là Kế hoạch tổ chức <span id="kh-doc-closing-chuongtrinh" class="font-semibold"></span> của <span id="kh-doc-closing-donvi" class="font-semibold"></span> trực thuộc Hội Sinh viên Việt Nam Đại học Y Dược TP. Hồ Chí Minh./.
-                  </div>
+                  <!-- PHẦN DƯỚI KHÓA CỨNG (TỪ "TRÊN ĐÂY LÀ KẾ HOẠCH..." TRỞ XUỐNG) -->
+                  <div id="kh-locked-footer" class="kh-locked-zone space-y-4">
+                    <span class="kh-locked-tag"><i class="fa-solid fa-lock"></i> Phần cuối khóa cố định — Tự động theo thể thức</span>
 
-                  <!-- KHỐI XÁC NHẬN & PHÊ DUYỆT (3 CHỮ KÝ CHUẨN MẪU) -->
-                  <div class="pt-3 space-y-6 text-center text-[13px]">
-                    <div class="grid grid-cols-2 gap-4">
-                      <div class="space-y-12">
-                        <div>
-                          <div class="font-bold uppercase">XÁC NHẬN CỦA ĐOÀN ĐH Y DƯỢC TPHCM</div>
-                          <div class="font-bold uppercase">BÍ THƯ</div>
+                    <div style="text-indent: 1.27cm; text-align: justify; line-height: 1.15;">
+                      Trên đây là Kế hoạch tổ chức <span id="kh-doc-closing-chuongtrinh" class="font-semibold"></span> của <span id="kh-doc-closing-donvi" class="font-semibold"></span> trực thuộc Hội Sinh viên Việt Nam Đại học Y Dược TP. Hồ Chí Minh./.
+                    </div>
+
+                    <div class="pt-2 space-y-6 text-center text-[13.5px]">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-12">
+                          <div>
+                            <div class="font-bold uppercase">XÁC NHẬN CỦA ĐOÀN ĐH Y DƯỢC TPHCM</div>
+                            <div class="font-bold uppercase">BÍ THƯ</div>
+                          </div>
+                          <div class="font-bold">Nguyễn Ngọc Tú</div>
                         </div>
-                        <div class="font-bold">Nguyễn Ngọc Tú</div>
-                      </div>
-                      <div class="space-y-12">
-                        <div>
-                          <div class="font-bold uppercase">TM. BTK HSV ĐH Y DƯỢC TPHCM</div>
-                          <div class="font-bold uppercase">PHÓ CHỦ TỊCH</div>
+                        <div class="space-y-12">
+                          <div>
+                            <div class="font-bold uppercase">TM. BTK HSV ĐH Y DƯỢC TPHCM</div>
+                            <div class="font-bold uppercase">PHÓ CHỦ TỊCH</div>
+                          </div>
+                          <div class="font-bold">Nguyễn Văn Thiên</div>
                         </div>
-                        <div class="font-bold">Nguyễn Văn Thiên</div>
+                      </div>
+
+                      <div class="space-y-12 pt-1">
+                        <div>
+                          <div class="font-bold uppercase">DUYỆT CỦA BAN GIÁM HIỆU</div>
+                          <div class="font-bold uppercase">PHÓ HIỆU TRƯỞNG</div>
+                        </div>
+                        <div class="font-bold">Nguyễn Văn Chinh</div>
                       </div>
                     </div>
 
-                    <div class="space-y-12 pt-1">
-                      <div>
-                        <div class="font-bold uppercase">DUYỆT CỦA BAN GIÁM HIỆU</div>
-                        <div class="font-bold uppercase">PHÓ HIỆU TRƯỞNG</div>
-                      </div>
-                      <div class="font-bold">Nguyễn Văn Chinh</div>
+                    <div class="pt-2 border-t border-dashed border-slate-300 text-[13px] space-y-0.5 leading-snug">
+                      <div class="font-bold italic">Nơi nhận:</div>
+                      <div>- Ban Giám hiệu;</div>
+                      <div>- BTV Đoàn ĐHYD;</div>
+                      <div>- BTK HSV ĐHYD;</div>
+                      <div>- <span id="kh-doc-noinhan-donvi"></span>;</div>
+                      <div>- Lưu: VPHSVNT.</div>
                     </div>
-                  </div>
-
-                  <!-- NƠI NHẬN -->
-                  <div class="pt-2 border-t border-dashed border-slate-300 text-[12.5px] space-y-0.5">
-                    <div class="font-bold italic">Nơi nhận:</div>
-                    <div>- Ban Giám hiệu;</div>
-                    <div>- BTV Đoàn ĐHYD;</div>
-                    <div>- BTK HSV ĐHYD;</div>
-                    <div class="flex items-center gap-1">
-                      <span>-</span>
-                      <input type="text" id="kh_noi_nhan_donvi"
-                        placeholder="Nhập tên đơn vị nhận (VD: Đội Cộng tác viên Văn phòng)..."
-                        class="kh-doc-inline-input flex-1 min-w-[220px]">
-                      <span>;</span>
-                    </div>
-                    <div>- Lưu: VPHSVNT.</div>
                   </div>
 
                 </div>
@@ -870,7 +884,7 @@
                       + Thêm hạng mục
                     </button>
                     <button type="button" id="btn-tra-cuu-dt" onclick="aiGoiYDuToanChoDong()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
-                      <i class="fa-solid fa-magnifying-glass-dollar"></i> Tra cứu định mức &amp; NCC
+                      <i class="fa-solid fa-building-user"></i> Tra cứu Nhà cung cấp
                     </button>
                     <button type="button" id="btn-xem-truoc-dt" onclick="moXemTruocDuToanUser()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                       <i class="fa-solid fa-file-word"></i> Xem trước Tờ trình &amp; Lưu
@@ -2995,74 +3009,46 @@
       return Boolean((hoSo.keHoachLocked || hoSo.chkKeHoach) && !isAdminMode);
     }
 
-    function renderQuyenLoiChecklistKH_() {
-      const box = document.getElementById("kh-quyen-loi-checklist");
-      if (!box) return;
-      const locked = isStep2Locked_();
-      const selectedCodes = (hoSo.keHoach && Array.isArray(hoSo.keHoach.quyenLoiCodes)) ? hoSo.keHoach.quyenLoiCodes : [];
-      box.innerHTML = QUYEN_LOI_QD1714_OPTIONS.map(opt => {
-        const checked = selectedCodes.includes(opt.code);
-        return `
-          <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:border-sky-300 cursor-pointer">
-            <input type="checkbox" value="${opt.code}" ${checked ? "checked" : ""} ${locked ? "disabled" : ""} onchange="docKeHoachTuForm_()" class="mt-0.5 rounded text-sky-600">
-            <span class="text-slate-700 leading-snug">${opt.label}</span>
-          </label>
-        `;
-      }).join("");
-    }
-
-    function renderBanToChucKH_() {
-      const box = document.getElementById("kh-btc-list");
-      if (!box) return;
-      const locked = isStep2Locked_();
-      if (!hoSo.keHoach) hoSo.keHoach = {};
-      if (!Array.isArray(hoSo.keHoach.banToChuc) || !hoSo.keHoach.banToChuc.length) {
-        hoSo.keHoach.banToChuc = [{ hoTen: "Đ/c Nguyễn Văn A", lop: "YHCT23", vaiTro: "Trưởng Ban Tổ chức" }];
-      }
-      box.innerHTML = hoSo.keHoach.banToChuc.map((m, idx) => `
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <input type="text" ${locked ? "disabled" : ""} value="${(m.hoTen || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].hoTen = this.value" placeholder="Họ và tên (VD: Đ/c Nguyễn Văn A)" class="col-span-5 p-2 rounded-lg input-field text-xs">
-          <input type="text" ${locked ? "disabled" : ""} value="${(m.lop || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].lop = this.value" placeholder="Lớp / Đơn vị (VD: YHCT23)" class="col-span-3 p-2 rounded-lg input-field text-xs">
-          <input type="text" ${locked ? "disabled" : ""} value="${(m.vaiTro || "").replace(/"/g, "&quot;")}" oninput="hoSo.keHoach.banToChuc[${idx}].vaiTro = this.value" placeholder="Nhiệm vụ (VD: Trưởng BTC)" class="col-span-3 p-2 rounded-lg input-field text-xs">
-          ${!locked ? `<button type="button" onclick="hoSo.keHoach.banToChuc.splice(${idx},1); renderBanToChucKH_();" class="col-span-1 text-rose-500 font-bold text-center">&times;</button>` : ""}
-        </div>
-      `).join("");
-    }
-
-    function themDongBanToChucKH() {
-      if (isStep2Locked_()) return;
-      if (!hoSo.keHoach) hoSo.keHoach = {};
-      if (!Array.isArray(hoSo.keHoach.banToChuc)) hoSo.keHoach.banToChuc = [];
-      hoSo.keHoach.banToChuc.push({ hoTen: "", lop: "", vaiTro: "" });
-      renderBanToChucKH_();
-    }
-
     function chuanHoaTenChuongTrinhKhongLapToChuc_(rawTen) {
       return String(rawTen || "").trim().replace(/^(tổ\s+chức\s+)+/i, "");
     }
 
     function khFormat(cmd, value = null) {
+      const editor = document.getElementById("kh-body-editor");
+      if (!editor || editor.getAttribute("contenteditable") !== "true") return;
+      editor.focus();
       document.execCommand(cmd, false, value);
     }
 
-    function khGetActiveRichBox_() {
+    function khGetBodyEditor_() {
+      const el = document.getElementById("kh-body-editor");
+      if (!el || el.getAttribute("contenteditable") !== "true") return null;
+      return el;
+    }
+
+    function khInsertHtmlAtCursor_(htmlStr) {
+      const editor = khGetBodyEditor_();
+      if (!editor) return;
+      editor.focus();
       const sel = window.getSelection();
-      if (!sel || !sel.rangeCount) return null;
-      let node = sel.anchorNode;
-      while (node) {
-        if (node.nodeType === 1 && node.classList && node.classList.contains("kh-doc-richtext")) {
-          return node;
+      let insideEditor = false;
+      if (sel && sel.rangeCount) {
+        let n = sel.anchorNode;
+        while (n) {
+          if (n === editor) { insideEditor = true; break; }
+          n = n.parentNode;
         }
-        node = node.parentNode;
       }
-      return null;
+      if (insideEditor) {
+        document.execCommand("insertHTML", false, htmlStr);
+      } else {
+        editor.insertAdjacentHTML("beforeend", htmlStr);
+      }
     }
 
     async function khInsertTable() {
-      const activeBox = khGetActiveRichBox_() || document.getElementById("kh_noi_dung");
-      if (!activeBox || activeBox.getAttribute("contenteditable") !== "true") {
-        return Swal.fire("Chọn vị trí chèn bảng", "Vui lòng bấm chuột vào ô nội dung (VD: Mục 4. Nội dung) trước khi thêm bảng.", "info");
-      }
+      const editor = khGetBodyEditor_();
+      if (!editor) return;
       const { value: dim } = await Swal.fire({
         title: "Chèn bảng vào Kế hoạch",
         html: `
@@ -3092,8 +3078,7 @@
       }
       tbHtml += `</tbody></table><p><br></p>`;
 
-      activeBox.focus();
-      document.execCommand("insertHTML", false, tbHtml);
+      khInsertHtmlAtCursor_(tbHtml);
     }
 
     function khAddTableRow() {
@@ -3114,26 +3099,361 @@
       node.parentNode.insertBefore(newTr, node.nextSibling);
     }
 
-    function setRichField_(id, htmlVal, plainVal, locked) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (htmlVal && String(htmlVal).trim()) {
-        el.innerHTML = htmlVal;
-      } else {
-        const escaped = String(plainVal || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-        el.innerHTML = escaped;
+    async function khChenQuyenLoiQD1714() {
+      const editor = khGetBodyEditor_();
+      if (!editor) return;
+      const { value: selectedTexts } = await Swal.fire({
+        title: '<span class="text-base font-extrabold text-slate-800">Chèn Quyền lợi ĐGRL (QĐ 1714/QĐ-ĐHYD)</span>',
+        html: `
+          <div class="text-left space-y-2 max-h-[55vh] overflow-y-auto pr-1 text-xs mt-1">
+            ${QUYEN_LOI_QD1714_OPTIONS.map((opt, idx) => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50/70 hover:border-sky-300 cursor-pointer">
+                <input type="checkbox" name="sw-qd1714-chk" value="${idx}" class="mt-0.5 w-4 h-4 accent-sky-600 shrink-0">
+                <span class="text-slate-700 leading-relaxed">${escapeHtmlAttr_(opt.label)}</span>
+              </label>
+            `).join("")}
+          </div>
+        `,
+        width: 640,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-plus mr-1"></i> Chèn vào Kế hoạch',
+        cancelButtonText: "Hủy",
+        confirmButtonColor: "#4f46e5",
+        preConfirm: () => {
+          const picked = Array.from(document.querySelectorAll('input[name="sw-qd1714-chk"]:checked'))
+            .map(cb => QUYEN_LOI_QD1714_OPTIONS[Number(cb.value)]?.text)
+            .filter(Boolean);
+          if (!picked.length) {
+            Swal.showValidationMessage("Vui lòng tích chọn ít nhất 01 mục quyền lợi!");
+            return false;
+          }
+          return picked;
+        }
+      });
+      if (!selectedTexts || !selectedTexts.length) return;
+      const insertHtml = selectedTexts.map(t => `<p>- ${escapeHtmlAttr_(t)}</p>`).join("");
+      khInsertHtmlAtCursor_(insertHtml);
+      khChinhTheThucChuan(false);
+    }
+
+    function khChenBangBTC() {
+      const editor = khGetBodyEditor_();
+      if (!editor) return;
+      const btcHtml = `
+        <table>
+          <thead>
+            <tr>
+              <th>Họ và tên</th>
+              <th>Lớp / Đơn vị</th>
+              <th>Vai trò</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Đ/c Nguyễn Văn A</td><td>YHCT23</td><td>Trưởng Ban Tổ chức</td></tr>
+            <tr><td>Đ/c Trần Thị B</td><td>Y2023</td><td>Phó Ban Tổ chức</td></tr>
+          </tbody>
+        </table><p><br></p>
+      `;
+      khInsertHtmlAtCursor_(btcHtml);
+      khChinhTheThucChuan(false);
+    }
+
+    function khLinesToParagraphsHtml_(rawText) {
+      return String(rawText || "")
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(line => `<p>${escapeHtmlAttr_(line)}</p>`)
+        .join("");
+    }
+
+    function khBuildDefaultBodyHtml_() {
+      const kh = hoSo.keHoach || {};
+      const namHienTai = workingYear || new Date().getFullYear();
+
+      const mucDichHtml = kh.mucDich
+        ? khLinesToParagraphsHtml_(kh.mucDich)
+        : `<p>- Thực hiện Chương trình Công tác Hội và phong trào Sinh viên năm học ${namHienTai - 1} - ${namHienTai}.</p><p>- Tạo môi trường giao lưu, học tập và rèn luyện kỹ năng cho sinh viên.</p>`;
+
+      const yeuCauHtml = kh.yeuCau
+        ? khLinesToParagraphsHtml_(kh.yeuCau)
+        : `<p>- Chương trình nhận được sự hưởng ứng tích cực từ sinh viên các đơn vị.</p><p>- Công tác tổ chức chu đáo, thiết thực, tiết kiệm và đúng quy định.</p>`;
+
+      const thoiGian = escapeHtmlAttr_(hoSo.thoiGianToChuc || "---");
+      const diaDiem = escapeHtmlAttr_(kh.diaDiem || "Giảng đường ..., Đại học Y Dược TP. Hồ Chí Minh");
+      const doiTuong = escapeHtmlAttr_(hoSo.doiTuongThamGia || "Sinh viên Đại học Y Dược TP. Hồ Chí Minh")
+        + (Number(hoSo.soLuongThamGia) > 0 ? ` (Dự kiến: ${hoSo.soLuongThamGia} sinh viên)` : "");
+
+      const noiDungHtml = kh.noiDung
+        ? khLinesToParagraphsHtml_(kh.noiDung)
+        : `<p>- Nhập chi tiết nội dung, hình thức tổ chức chương trình tại đây...</p>`;
+
+      const activeNguon = (hoSo.nguonKinhPhi || []).filter(n => n.selected && String(n.loai || "").trim());
+      const nguonHtml = activeNguon.length
+        ? activeNguon.map(n => `<p>- ${escapeHtmlAttr_(String(n.loai).trim())}.</p>`).join("")
+        : `<p>- Kinh phí tự túc / Nguồn kinh phí hoạt động của đơn vị.</p>`;
+
+      const quyenLoiHtml = kh.quyenLoiText
+        ? khLinesToParagraphsHtml_(kh.quyenLoiText)
+        : `<p>- Sinh viên tham gia chương trình được ghi nhận điểm rèn luyện theo quy định (có thể bấm nút <b>+ QĐ 1714</b> trên thanh công cụ để chèn nhanh).</p>`;
+
+      const btcArr = (Array.isArray(kh.banToChuc) && kh.banToChuc.length)
+        ? kh.banToChuc
+        : [{ hoTen: "Đ/c Nguyễn Văn A", lop: "YHCT23", vaiTro: "Trưởng Ban Tổ chức" }];
+      const btcRowsHtml = btcArr.map(m =>
+        `<tr><td>${escapeHtmlAttr_(m.hoTen || "")}</td><td>${escapeHtmlAttr_(m.lop || "")}</td><td>${escapeHtmlAttr_(m.vaiTro || "")}</td></tr>`
+      ).join("");
+
+      const tienDoHtml = kh.tienDo
+        ? khLinesToParagraphsHtml_(kh.tienDo)
+        : `<p>- Ngày .../.../${namHienTai}: Ban hành kế hoạch và triển khai công tác chuẩn bị.</p><p>- Ngày .../.../${namHienTai}: Tổ chức chương trình.</p><p>- Ngày .../.../${namHienTai}: Họp rút kinh nghiệm và hoàn tất hồ sơ quyết toán.</p>`;
+
+      return `
+        <p><b>1. Mục đích:</b></p>
+        ${mucDichHtml}
+        <p><b>2. Yêu cầu:</b></p>
+        ${yeuCauHtml}
+        <p><b>II. NỘI DUNG CHƯƠNG TRÌNH:</b></p>
+        <p><b>1. Thời gian:</b> ${thoiGian}.</p>
+        <p><b>2. Địa điểm:</b> ${diaDiem}.</p>
+        <p><b>3. Đối tượng tham gia:</b> ${doiTuong}.</p>
+        <p><b>4. Nội dung:</b></p>
+        ${noiDungHtml}
+        <p><b>III. KINH PHÍ THỰC HIỆN VÀ QUYỀN LỢI SINH VIÊN THAM GIA:</b></p>
+        <p><b>1. Nguồn kinh phí:</b></p>
+        ${nguonHtml}
+        <p><b>2. Dự trù kinh phí:</b> Bảng dự trù kinh phí đính kèm theo Kế hoạch.</p>
+        <p><b>3. Quyền lợi sinh viên tham gia:</b></p>
+        ${quyenLoiHtml}
+        <p><b>IV. TỔ CHỨC THỰC HIỆN:</b></p>
+        <p><b>1. Ban Chỉ đạo:</b></p>
+        <p>- PGS. TS. Nguyễn Văn Chinh - Phó Hiệu Trưởng Đại học Y Dược TP. Hồ Chí Minh;</p>
+        <p>- ThS. BS. Nguyễn Hoài Phong - Ủy viên Ban Thường vụ Đảng ủy Đại học Y Dược TP. Hồ Chí Minh;</p>
+        <p>- TS. Huỳnh Hồ Ngọc Quỳnh - Trưởng phòng Công tác sinh viên;</p>
+        <p>- TS. BS. Nguyễn Ngọc Tú - Bí thư Đoàn Đại học Y Dược TP. Hồ Chí Minh;</p>
+        <p>- Đ/c Nguyễn Hoàng Nhật Uyên - Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh;</p>
+        <p>- CN. Nguyễn Văn Thiên - Phó Chủ tịch Hội Sinh viên Đại học Y Dược TP. Hồ Chí Minh.</p>
+        <p><b>2. Ban Tổ chức:</b></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Họ và tên</th>
+              <th>Lớp / Đơn vị</th>
+              <th>Vai trò</th>
+            </tr>
+          </thead>
+          <tbody>${btcRowsHtml}</tbody>
+        </table>
+        <p><b>V. TIẾN ĐỘ THỰC HIỆN:</b></p>
+        ${tienDoHtml}
+      `.trim();
+    }
+
+    function khExtractInlineRuns_(node, inheritedStyle = { bold: false, italic: false, underline: false }) {
+      const runs = [];
+      const mergePush = (text, style) => {
+        if (!text) return;
+        const clean = text.replace(/\u00A0/g, " ");
+        if (!clean) return;
+        const prev = runs[runs.length - 1];
+        if (prev && prev.bold === style.bold && prev.italic === style.italic && prev.underline === style.underline) {
+          prev.text += clean;
+        } else {
+          runs.push({ text: clean, bold: style.bold, italic: style.italic, underline: style.underline });
+        }
+      };
+
+      const walk = (n, st) => {
+        if (!n) return;
+        if (n.nodeType === 3) {
+          mergePush(n.nodeValue || "", st);
+          return;
+        }
+        if (n.nodeType !== 1) return;
+        const tag = n.nodeName.toUpperCase();
+        if (tag === "BR") {
+          mergePush("\n", st);
+          return;
+        }
+        const nextSt = { ...st };
+        if (tag === "B" || tag === "STRONG" || tag === "TH") nextSt.bold = true;
+        if (tag === "I" || tag === "EM") nextSt.italic = true;
+        if (tag === "U") nextSt.underline = true;
+        if (n.style) {
+          const fw = String(n.style.fontWeight || "").toLowerCase();
+          if (fw === "bold" || Number(fw) >= 600) nextSt.bold = true;
+          if (String(n.style.fontStyle || "").toLowerCase() === "italic") nextSt.italic = true;
+          if (String(n.style.textDecoration || "").toLowerCase().includes("underline")) nextSt.underline = true;
+        }
+        Array.from(n.childNodes).forEach(ch => walk(ch, nextSt));
+      };
+
+      walk(node, inheritedStyle);
+      return runs;
+    }
+
+    function khSplitRunsByNewline_(runs) {
+      const lines = [[]];
+      (runs || []).forEach(r => {
+        const parts = String(r.text || "").split(/\r?\n/);
+        parts.forEach((part, idx) => {
+          if (idx > 0) lines.push([]);
+          if (part) {
+            lines[lines.length - 1].push({ text: part, bold: Boolean(r.bold), italic: Boolean(r.italic), underline: Boolean(r.underline) });
+          }
+        });
+      });
+      return lines.filter(line => line.some(r => r.text.trim().length > 0));
+    }
+
+    function khDetectAlign_(el, defaultAlign = "justify") {
+      if (!el || el.nodeType !== 1) return defaultAlign;
+      const raw = String((el.style && el.style.textAlign) || el.getAttribute("align") || "").toLowerCase().trim();
+      if (raw === "center") return "center";
+      if (raw === "right") return "right";
+      if (raw === "left") return "left";
+      if (raw === "justify") return "justify";
+      return defaultAlign;
+    }
+
+    function khExtractBodyBlocks_() {
+      const editor = document.getElementById("kh-body-editor");
+      if (!editor) return [];
+      const blocks = [];
+
+      const pushParaLines = (runs, align) => {
+        const split = khSplitRunsByNewline_(runs);
+        split.forEach(lineRuns => {
+          // Bỏ khoảng trắng dư đầu dòng vì Google Docs sẽ thụt lề 1.27cm tự động
+          if (lineRuns.length) lineRuns[0].text = lineRuns[0].text.replace(/^\s+/, "");
+          const fullTxt = lineRuns.map(r => r.text).join("").trim();
+          if (!fullTxt) return;
+          blocks.push({ type: "paragraph", align: align || "justify", text: fullTxt, runs: lineRuns });
+        });
+      };
+
+      const processNode = (node) => {
+        if (!node) return;
+        if (node.nodeType === 3) {
+          const t = String(node.nodeValue || "").replace(/\u00A0/g, " ").trim();
+          if (t) pushParaLines([{ text: t, bold: false, italic: false, underline: false }], "justify");
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        const tag = node.nodeName.toUpperCase();
+
+        if (tag === "TABLE") {
+          const rows = [];
+          const trList = Array.from(node.querySelectorAll("tr"));
+          trList.forEach((tr, rIdx) => {
+            const cells = Array.from(tr.children).filter(c => c.nodeName === "TD" || c.nodeName === "TH");
+            if (!cells.length) return;
+            rows.push(cells.map(cell => {
+              const isHeader = (cell.nodeName === "TH") || (tr.parentNode && tr.parentNode.nodeName === "THEAD");
+              const cRuns = khExtractInlineRuns_(cell, { bold: isHeader, italic: false, underline: false });
+              const cText = cRuns.map(r => r.text).join("").replace(/\s+\n/g, "\n").trim();
+              const allBold = isHeader || (cRuns.length > 0 && cRuns.every(r => !r.text.trim() || r.bold));
+              const allItalic = cRuns.length > 0 && cRuns.every(r => !r.text.trim() || r.italic);
+              const allUnderline = cRuns.length > 0 && cRuns.every(r => !r.text.trim() || r.underline);
+              return {
+                text: cText,
+                isHeader,
+                bold: allBold,
+                italic: allItalic,
+                underline: allUnderline,
+                align: khDetectAlign_(cell, isHeader ? "center" : "left")
+              };
+            }));
+          });
+          if (rows.length) blocks.push({ type: "table", rows });
+          return;
+        }
+
+        if (tag === "UL" || tag === "OL") {
+          const liList = Array.from(node.children).filter(c => c.nodeName === "LI");
+          liList.forEach((li, liIdx) => {
+            const runs = khExtractInlineRuns_(li);
+            const fullCheck = runs.map(r => r.text).join("").trim();
+            if (!fullCheck) return;
+            const prefix = tag === "OL"
+              ? `${liIdx + 1}. `
+              : (/^[-•+]/.test(fullCheck) ? "" : "- ");
+            if (prefix) {
+              runs.unshift({ text: prefix, bold: false, italic: false, underline: false });
+            }
+            pushParaLines(runs, khDetectAlign_(li, "justify"));
+          });
+          return;
+        }
+
+        // Nếu thẻ khối (DIV/SECTION/BLOCKQUOTE) chứa bảng hoặc thẻ khối con thì duyệt đệ quy
+        const hasChildBlocks = Array.from(node.children).some(ch =>
+          ["P", "DIV", "TABLE", "UL", "OL", "H1", "H2", "H3", "H4", "BLOCKQUOTE"].includes(ch.nodeName.toUpperCase())
+        );
+        if (hasChildBlocks) {
+          Array.from(node.childNodes).forEach(ch => processNode(ch));
+          return;
+        }
+
+        const align = khDetectAlign_(node, "justify");
+        const isHeadingTag = /^H[1-6]$/.test(tag);
+        const runs = khExtractInlineRuns_(node, { bold: isHeadingTag, italic: false, underline: false });
+        pushParaLines(runs, align);
+      };
+
+      Array.from(editor.childNodes).forEach(ch => processNode(ch));
+      return blocks;
+    }
+
+    function khBlocksToCleanHtml_(blocks) {
+      return (blocks || []).map(blk => {
+        if (blk.type === "table" && Array.isArray(blk.rows)) {
+          const rowsHtml = blk.rows.map((row, rIdx) => {
+            const cellsHtml = row.map(cell => {
+              const tag = cell.isHeader ? "th" : "td";
+              const alStyle = cell.align ? `text-align:${cell.align};` : "";
+              let inner = escapeHtmlAttr_(cell.text || "").replace(/\n/g, "<br>");
+              if (cell.underline) inner = `<u>${inner}</u>`;
+              if (cell.italic) inner = `<i>${inner}</i>`;
+              if (cell.bold && !cell.isHeader) inner = `<b>${inner}</b>`;
+              return `<${tag} style="${alStyle}">${inner || "&nbsp;"}</${tag}>`;
+            }).join("");
+            return `<tr>${cellsHtml}</tr>`;
+          }).join("");
+          return `<table><tbody>${rowsHtml}</tbody></table>`;
+        }
+
+        const runsHtml = (blk.runs || []).map(r => {
+          let seg = escapeHtmlAttr_(r.text || "");
+          if (r.underline) seg = `<u>${seg}</u>`;
+          if (r.italic) seg = `<i>${seg}</i>`;
+          if (r.bold) seg = `<b>${seg}</b>`;
+          return seg;
+        }).join("");
+        const align = blk.align || "justify";
+        const indent = (align === "center" || align === "right") ? "0" : "1.27cm";
+        return `<p style="text-align:${align};text-indent:${indent};margin-top:6pt;margin-bottom:6pt;line-height:1.15;">${runsHtml}</p>`;
+      }).join("");
+    }
+
+    function khChinhTheThucChuan(showToast = true) {
+      const editor = document.getElementById("kh-body-editor");
+      if (!editor) return [];
+      const blocks = khExtractBodyBlocks_();
+      if (blocks.length) {
+        editor.innerHTML = khBlocksToCleanHtml_(blocks);
       }
-      el.setAttribute("contenteditable", locked ? "false" : "true");
-    }
-
-    function getRichPlain_(id) {
-      const el = document.getElementById(id);
-      return el ? String(el.innerText || "").trim() : "";
-    }
-
-    function getRichHtml_(id) {
-      const el = document.getElementById(id);
-      return el ? String(el.innerHTML || "").trim() : "";
+      if (showToast) {
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: "Đã chỉnh thể thức chuẩn (6pt–6pt, dòng 1.15, thụt 1.27cm)!",
+          showConfirmButton: false,
+          timer: 1800
+        });
+      }
+      return blocks;
     }
 
     function renderStep2Form() {
@@ -3175,29 +3495,14 @@
       if (editorWrapEl) editorWrapEl.classList.remove("hidden");
       if (uploadBarEl) uploadBarEl.classList.toggle("hidden", locked);
 
-      // Điền các thẻ hiển thị tự động theo mẫu Mau_Ke_hoach_to_chuc_v2.docx
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
       setTxt("kh-doc-title-chuongtrinh", tenCT);
       setTxt("kh-doc-closing-chuongtrinh", tenCT);
       setTxt("kh-doc-closing-donvi", tenDonVi);
-      const nnEl = document.getElementById("kh_noi_nhan_donvi");
-      if (nnEl) {
-        nnEl.value = kh.noiNhanDonVi || tenDonVi;
-        nnEl.disabled = locked;
-      }
+      setTxt("kh-doc-noinhan-donvi", tenDonVi);
 
       const now = new Date();
       setTxt("kh-doc-header-ngay", `TP. Hồ Chí Minh, ngày ${String(now.getDate()).padStart(2, "0")} tháng ${String(now.getMonth() + 1).padStart(2, "0")} năm ${now.getFullYear()}`);
-      setTxt("kh-doc-thoigian", hoSo.thoiGianToChuc || "---");
-      setTxt("kh-doc-doituong", `- ${hoSo.doiTuongThamGia || "Sinh viên Đại học Y Dược TP. Hồ Chí Minh"}${Number(hoSo.soLuongThamGia) > 0 ? ` (Dự kiến: ${hoSo.soLuongThamGia} sinh viên)` : ""}.`);
-
-      const elKinhPhi = document.getElementById("kh-doc-nguon-kinh-phi");
-      if (elKinhPhi) {
-        const activeNguon = (hoSo.nguonKinhPhi || []).filter(n => n.selected && String(n.loai || "").trim());
-        elKinhPhi.innerHTML = activeNguon.length
-          ? activeNguon.map(n => `<div>- ${String(n.loai).trim()}</div>`).join("")
-          : `<div class="italic text-slate-500">- Kinh phí tự túc / Nguồn kinh phí hoạt động của đơn vị.</div>`;
-      }
 
       if (document.getElementById("kh_so_ky_hieu")) {
         document.getElementById("kh_so_ky_hieu").value = kh.soKyHieu || "   /KH-BTK";
@@ -3206,71 +3511,48 @@
 
       const tbEl = document.getElementById("kh-rich-toolbar");
       if (tbEl) tbEl.style.display = locked ? "none" : "flex";
+      const hintEl = document.getElementById("kh-editable-zone-hint");
+      if (hintEl) hintEl.classList.toggle("hidden", locked);
 
-      const diaDiemEl = document.getElementById("kh_dia_diem");
-      if (diaDiemEl) {
-        diaDiemEl.value = kh.diaDiem || "";
-        diaDiemEl.disabled = locked;
+      const bodyEditor = document.getElementById("kh-body-editor");
+      if (bodyEditor) {
+        if (kh.bodyHtml && String(kh.bodyHtml).trim()) {
+          bodyEditor.innerHTML = kh.bodyHtml;
+        } else if (Array.isArray(kh.bodyBlocks) && kh.bodyBlocks.length) {
+          bodyEditor.innerHTML = khBlocksToCleanHtml_(kh.bodyBlocks);
+        } else {
+          bodyEditor.innerHTML = khBuildDefaultBodyHtml_();
+        }
+        bodyEditor.setAttribute("contenteditable", locked ? "false" : "true");
       }
-
-      setRichField_("kh_muc_dich", kh.mucDichHtml, kh.mucDich || "- Thực hiện Chương trình Công tác Hội và phong trào Sinh viên năm học 2025 - 2026.\n- Tạo môi trường giao lưu, học tập và rèn luyện kỹ năng cho sinh viên.", locked);
-      setRichField_("kh_yeu_cau", kh.yeuCauHtml, kh.yeuCau || "- Chương trình nhận được sự hưởng ứng tích cực từ sinh viên các đơn vị.\n- Công tác tổ chức chu đáo, thiết thực, tiết kiệm và đúng quy định.", locked);
-      setRichField_("kh_noi_dung", kh.noiDungHtml, kh.noiDung || "", locked);
-      setRichField_("kh_tien_do", kh.tienDoHtml, kh.tienDo || "- Ngày .../..../2026: Ban hành kế hoạch và triển khai công tác chuẩn bị.\n- Ngày .../..../2026: Tổ chức chương trình.\n- Ngày .../..../2026: Họp rút kinh nghiệm và hoàn tất hồ sơ quyết toán.", locked);
-      setRichField_("kh_quyen_loi_khac", kh.quyenLoiKhacHtml, kh.quyenLoiKhac || "", locked);
 
       document.getElementById("badge-step2-locked").classList.toggle("hidden", !locked);
       if (btnKh) {
         btnKh.classList.remove("hidden");
         btnKh.innerHTML = locked
           ? `<i class="fa-solid fa-eye"></i> Xem lại Kế hoạch`
-          : `<i class="fa-solid fa-file-word"></i> Xuất bản xem trước &amp; Lưu`;
+          : `<i class="fa-solid fa-wand-magic-sparkles"></i> Chỉnh thể thức &amp; Xem trước / Lưu`;
       }
       document.getElementById("btn-upload-kh-file").classList.toggle("hidden", locked);
-      document.getElementById("btn-them-btc-kh").classList.toggle("hidden", locked);
-
-      renderQuyenLoiChecklistKH_();
-      renderBanToChucKH_();
     }
 
     function docKeHoachTuForm_() {
-      const prevBtc = (hoSo.keHoach && Array.isArray(hoSo.keHoach.banToChuc)) ? hoSo.keHoach.banToChuc : [];
-      const checkedCodes = Array.from(document.querySelectorAll("#kh-quyen-loi-checklist input[type='checkbox']:checked")).map(cb => cb.value);
-      const quyenLoiKhac = getRichPlain_("kh_quyen_loi_khac");
-
-      const quyenLoiLines = checkedCodes
-        .map(code => QUYEN_LOI_QD1714_OPTIONS.find(o => o.code === code)?.text)
-        .filter(Boolean)
-        .map(t => `- ${t}`);
-      if (quyenLoiKhac) {
-        quyenLoiKhac.split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
-          quyenLoiLines.push(line.startsWith("-") ? line : `- ${line}`);
-        });
-      }
-
+      const blocks = khChinhTheThucChuan(false);
+      const bodyEditor = document.getElementById("kh-body-editor");
+      const bodyHtml = bodyEditor ? String(bodyEditor.innerHTML || "").trim() : "";
+      const bodyPlain = bodyEditor ? String(bodyEditor.innerText || "").trim() : "";
       const nguonLines = (hoSo.nguonKinhPhi || [])
         .filter(n => n.selected && String(n.loai || "").trim())
         .map(n => `- ${String(n.loai).trim()}`);
 
       hoSo.keHoach = {
-        soKyHieu: (hoSo.keHoach && hoSo.keHoach.soKyHieu) || "   /KH-BTK",
-        diaDiem: document.getElementById("kh_dia_diem").value.trim(),
-        mucDich: getRichPlain_("kh_muc_dich"),
-        mucDichHtml: getRichHtml_("kh_muc_dich"),
-        yeuCau: getRichPlain_("kh_yeu_cau"),
-        yeuCauHtml: getRichHtml_("kh_yeu_cau"),
-        doiTuong: `- ${hoSo.doiTuongThamGia || "Toàn thể sinh viên Đại học Y Dược TP. Hồ Chí Minh"}.`,
-        noiDung: getRichPlain_("kh_noi_dung"),
-        noiDungHtml: getRichHtml_("kh_noi_dung"),
-        tienDo: getRichPlain_("kh_tien_do"),
-        tienDoHtml: getRichHtml_("kh_tien_do"),
-        quyenLoiCodes: checkedCodes,
-        quyenLoiKhac,
-        quyenLoiKhacHtml: getRichHtml_("kh_quyen_loi_khac"),
-        quyenLoiText: quyenLoiLines.join("\n"),
+        ...(hoSo.keHoach || {}),
+        soKyHieu: (document.getElementById("kh_so_ky_hieu")?.value || (hoSo.keHoach && hoSo.keHoach.soKyHieu) || "   /KH-BTK"),
+        bodyHtml: bodyHtml,
+        bodyPlain: bodyPlain,
+        bodyBlocks: blocks,
         nguonKinhPhiText: nguonLines.join("\n"),
-        banToChuc: prevBtc,
-        noiNhanDonVi: document.getElementById("kh_noi_nhan_donvi")?.value.trim() || hoSo.tenDonVi || DEFAULT_DON_VI
+        noiNhanDonVi: hoSo.tenDonVi || DEFAULT_DON_VI
       };
       return hoSo.keHoach;
     }
@@ -3562,7 +3844,7 @@
             <td class="p-2 text-center">
               ${!locked ? `
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" onclick="aiGoiYDuToanChoDong(${idx})" title="Tra cứu định mức dòng này" class="text-indigo-600 hover:bg-indigo-50 p-1.5 rounded-lg"><i class="fa-solid fa-magnifying-glass-dollar"></i></button>
+                  <button type="button" onclick="aiGoiYDuToanChoDong(${idx})" title="Tra cứu Nhà cung cấp cho vật phẩm này" class="text-indigo-600 hover:bg-indigo-50 p-1.5 rounded-lg"><i class="fa-solid fa-building-user"></i></button>
                   <button type="button" onclick="hoSo.duToanItems.splice(${idx},1); renderUserDuToanRows();" title="Xóa dòng" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>
                 </div>
               ` : `<span class="text-slate-400"><i class="fa-solid fa-lock"></i></span>`}
@@ -3774,15 +4056,15 @@
     async function aiGoiYDuToanChoDong(targetIdx) {
       if (isStep3Locked_()) return;
       const items = hoSo.duToanItems || [];
-      let idx = typeof targetIdx === "number" ? targetIdx : items.findIndex(x => String(x.noiDung || "").trim() && !(Number(x.donGia) > 0));
+      let idx = typeof targetIdx === "number" ? targetIdx : items.findIndex(x => String(x.noiDung || "").trim() && !String(x.nhaCungCap || "").trim());
       if (idx === -1) idx = items.findIndex(x => String(x.noiDung || "").trim());
 
       if (idx === -1 || !String(items[idx]?.noiDung || "").trim()) {
-        return Swal.fire("Thiếu thông tin", "Vui lòng nhập tên nội dung chi trước khi tra cứu định mức.", "warning");
+        return Swal.fire("Thiếu thông tin", "Vui lòng nhập tên vật phẩm / nội dung chi trước khi tra cứu nhà cung cấp.", "warning");
       }
 
       const row = items[idx];
-      Swal.fire({ title: `Đang tra cứu định mức cho "${row.noiDung}"...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: `Đang rà soát Nhà cung cấp cho "${row.noiDung}"...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await fetch(GEMINI_BACKEND_URL, {
           method: "POST",
@@ -3791,45 +4073,62 @@
             action: "AI_SUGGEST_DU_TOAN",
             data: {
               tenHoatDong: hoSo.tenChuongTrinh,
-              tenHangMuc: row.noiDung.trim(),
-              dvt: row.dvt || "Cái",
-              soLuong: row.soLuong || 1
+              tenHangMuc: row.noiDung.trim()
             }
           })
         });
         const json = await res.json();
         Swal.close();
-        if (!json.success) throw new Error(json.message || "Không thể tra cứu định mức.");
+        if (!json.success) throw new Error(json.message || "Không thể tra cứu nhà cung cấp.");
 
         const s = json.suggestion || {};
-        if (s.donGia && Number(s.donGia) > 0) row.donGia = Math.round(Number(s.donGia));
-        if (s.dvt) row.dvt = s.dvt;
         const nccList = Array.isArray(s.nhaCungCap) ? s.nhaCungCap : [];
-        if (s.nhaCungCapChon) row.nhaCungCap = s.nhaCungCapChon;
-        else if (nccList[0]) row.nhaCungCap = nccList[0].ten || nccList[0];
-        renderUserDuToanRows();
+        // KHÔNG tự động ghi đè đơn giá để đơn vị tự liên hệ thương lượng giá
+        if (!String(row.nhaCungCap || "").trim()) {
+          if (s.nhaCungCapChon) row.nhaCungCap = s.nhaCungCapChon;
+          else if (nccList[0] && nccList[0].ten) row.nhaCungCap = nccList[0].ten;
+          renderUserDuToanRows();
+        }
 
         const box = document.getElementById("ai-suggestion-box");
         box.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div class="font-extrabold text-indigo-900 uppercase text-[11px]">
-              <i class="fa-solid fa-circle-info mr-1"></i> Kết quả tra cứu định mức mục #${idx + 1}: ${row.noiDung}
+            <div class="font-extrabold text-indigo-900 uppercase text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-building-user text-indigo-600"></i>
+              <span>Kết quả rà soát Nhà cung cấp — Mục #${idx + 1}: ${escapeHtmlAttr_(row.noiDung)}</span>
             </div>
-            <button type="button" onclick="document.getElementById('ai-suggestion-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs">&times;</button>
+            <button type="button" onclick="document.getElementById('ai-suggestion-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">&times;</button>
           </div>
-          <p class="font-semibold text-slate-800">Đơn giá tham chiếu: <b class="text-indigo-700">${Number(s.donGia || 0).toLocaleString("vi-VN")} đ/${s.dvt || row.dvt || "đơn vị"}</b></p>
-          ${s.ghiChu ? `<p class="text-slate-600">${s.ghiChu}</p>` : ""}
+          ${s.ghiChu ? `<p class="text-slate-600 text-xs">${escapeHtmlAttr_(s.ghiChu)}</p>` : ""}
           ${nccList.length ? `
-            <div class="pt-1">
-              <span class="font-bold text-slate-700 block mb-1">Đơn vị cung ứng gợi ý:</span>
-              <div class="flex flex-wrap gap-1.5">
-                ${nccList.map(n => {
-                  const tenNcc = String(n.ten || n).replace(/'/g, "\\'");
-                  return `<button type="button" onclick="hoSo.duToanItems[${idx}].nhaCungCap='${tenNcc}'; renderUserDuToanRows();" class="px-2.5 py-1 bg-white hover:bg-indigo-100 border border-indigo-200 rounded-lg text-[11px] font-bold text-indigo-900">${n.ten || n}${n.lienHe ? ` (${n.lienHe})` : ""}</button>`;
-                }).join("")}
-              </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+              ${nccList.map(n => {
+                const tenRaw = String(n.ten || n || "").trim();
+                const tenEsc = escapeHtmlAttr_(tenRaw);
+                const tenJs = tenRaw.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+                const isVp = String(n.nguon || "").toLowerCase().includes("văn phòng");
+                return `
+                  <div class="p-3 rounded-xl bg-white border ${isVp ? "border-emerald-200" : "border-indigo-200"} flex flex-col justify-between gap-2 shadow-2xs">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="font-extrabold text-slate-800 text-xs">${tenEsc}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isVp ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">${escapeHtmlAttr_(n.nguon || "Nhà cung cấp")}</span>
+                      </div>
+                      ${n.matHang ? `<div class="text-[11px] text-slate-600"><i class="fa-solid fa-box-open text-slate-400 mr-1"></i>${escapeHtmlAttr_(n.matHang)}</div>` : ""}
+                      ${n.lienHe ? `<div class="text-[11px] font-bold text-sky-800"><i class="fa-solid fa-phone text-sky-600 mr-1"></i>${escapeHtmlAttr_(n.lienHe)}</div>` : ""}
+                      ${n.diaChi ? `<div class="text-[11px] text-slate-500"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${escapeHtmlAttr_(n.diaChi)}</div>` : ""}
+                    </div>
+                    <div class="flex justify-end pt-1 border-t border-slate-100">
+                      <button type="button" onclick="hoSo.duToanItems[${idx}].nhaCungCap='${tenJs}'; renderUserDuToanRows();" class="px-3 py-1 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-800 border border-indigo-200 rounded-lg text-[11px] font-bold transition">
+                        <i class="fa-solid fa-check mr-1"></i>Chọn NCC này
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
             </div>
-          ` : ""}
+            <p class="text-[11px] text-slate-500 italic pt-1">* Hệ thống chỉ cung cấp thông tin liên hệ nhà cung cấp để đơn vị chủ động liên hệ báo giá và thương lượng trực tiếp.</p>
+          ` : `<p class="text-xs text-amber-800 font-semibold">Chưa tìm thấy nhà cung cấp phù hợp trong Danh sách Công ty của Văn phòng.</p>`}
         `;
         box.classList.remove("hidden");
       } catch (e) {
@@ -3916,8 +4215,16 @@
         const pdfUrl = URL.createObjectURL(pdfBlob);
 
         container.className = "w-full max-w-[850px] mx-auto bg-white shadow-xl rounded-lg overflow-hidden";
+        const existingDocId = (docType === "KE_HOACH") ? (hoSo.keHoachDocId || "") : (hoSo.duToanDocId || "");
+        const safeWordName = ((docType === "KE_HOACH") ? "Ke_hoach_" : "To_trinh_du_toan_") + String(hoSo.tenChuongTrinh || "hoat_dong").slice(0, 45);
         container.innerHTML = `
-          ${existingDocUrl ? `<div class="p-2.5 bg-sky-50 border-b border-sky-200 flex justify-between items-center text-xs"><span class="font-bold text-sky-900">Bản xem trước theo đúng định dạng mẫu Google Docs</span><a href="${existingDocUrl}" target="_blank" class="px-3 py-1 bg-sky-600 text-white rounded-lg font-bold">Mở file Google Docs gốc</a></div>` : ""}
+          <div class="p-2.5 bg-sky-50 border-b border-sky-200 flex flex-wrap justify-between items-center gap-2 text-xs">
+            <span class="font-bold text-sky-900"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Đã căn chỉnh thể thức chuẩn (Lề trái 2.5cm, trên/dưới/phải 2cm • Đoạn 6pt–6pt • Dòng 1.15 • Thụt 1.27cm)</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${existingDocUrl ? `<a href="${existingDocUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold">Mở Google Docs</a>` : ""}
+              ${existingDocId ? `<button type="button" onclick="taiFileWordTuGoogleDocId('${existingDocId}', '${safeWordName.replace(/'/g, "\\'")}')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold"><i class="fa-solid fa-download mr-1"></i>Tải Word (.docx)</button>` : ""}
+            </div>
+          </div>
           <iframe src="${pdfUrl}#toolbar=1&view=FitH" class="w-full h-[74vh] border-0"></iframe>
         `;
         document.getElementById(modalId).classList.remove("hidden");
