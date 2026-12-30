@@ -3784,10 +3784,10 @@
       document.getElementById("badge-step2-locked").classList.toggle("hidden", !locked);
       if (btnDraft) btnDraft.classList.toggle("hidden", locked);
       if (btnKh) {
-        btnKh.classList.remove("hidden");
-        btnKh.innerHTML = locked
-          ? `<i class="fa-solid fa-eye"></i> Xem lại Kế hoạch`
-          : `<i class="fa-solid fa-paper-plane"></i> Chuyển`;
+        btnKh.classList.toggle("hidden", locked);
+        if (!locked) {
+          btnKh.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Chuyển`;
+        }
       }
       const btnUp = document.getElementById("btn-upload-kh-file");
       if (btnUp) btnUp.classList.toggle("hidden", locked);
