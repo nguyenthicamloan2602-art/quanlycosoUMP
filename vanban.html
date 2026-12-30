@@ -18,7 +18,11 @@
       background-image: radial-gradient(at 0% 0%, rgba(14,165,233,0.10) 0px, transparent 50%),
                         radial-gradient(at 100% 0%, rgba(99,102,241,0.08) 0px, transparent 50%);
     }
-    .glass-card { background: rgba(255,255,255,0.96); border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -10px rgba(15,23,42,0.06); }
+    .glass-card {
+      background: rgba(255,255,255,0.96);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 25px -10px rgba(15,23,42,0.06);
+    }
     .sig-overlay {
       position: absolute; cursor: move; border: 1.5px dashed #0284c7;
       user-select: none; touch-action: none; background: rgba(2,132,199,0.05);
@@ -44,7 +48,7 @@
         <button id="btn-them-vb" onclick="moModalThemSua()" class="hidden px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black shadow-sm transition">
           <i class="fa-solid fa-plus mr-1"></i> Thêm văn bản
         </button>
-        <button onclick="taiDuLieu()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+        <button onclick="taiDuLieu()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" title="Làm mới dữ liệu">
           <i class="fa-solid fa-arrows-rotate"></i>
         </button>
       </div>
@@ -133,18 +137,18 @@
         <input type="hidden" id="vb_id">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Số / Ký hiệu *</label>
-            <input type="text" id="vb_so" required placeholder="VD: 12/CV-ĐTN" class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500">
+            <label class="block font-bold text-slate-700 mb-1">Loại văn bản *</label>
+            <select id="vb_loai" required onchange="tuDienSoTheoLoai()" class="w-full p-2.5 border rounded-xl bg-white font-semibold outline-none focus:border-sky-500"></select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Ngày ban hành *</label>
-            <input type="date" id="vb_ngay" required class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500">
+            <label class="block font-bold text-slate-700 mb-1">Số / Ký hiệu * <span class="text-[10px] font-normal text-sky-600">(Tự nhảy theo loại)</span></label>
+            <input type="text" id="vb_so" required placeholder="VD: 01/KH-HSV" class="w-full p-2.5 border rounded-xl bg-slate-50 font-mono font-bold outline-none focus:border-sky-500 focus:bg-white">
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Loại văn bản *</label>
-            <select id="vb_loai" required class="w-full p-2.5 border rounded-xl bg-white outline-none"></select>
+            <label class="block font-bold text-slate-700 mb-1">Ngày ban hành *</label>
+            <input type="date" id="vb_ngay" required class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Đơn vị soạn *</label>
@@ -247,11 +251,13 @@
     let sessionUser = {};
     let serverPerm = { email: "", hoTen: "", vaiTro: "Người xem" };
     let allDocs = [];
-    let danhMuc = { loaiVanBan: [], donVi: [], nguoiKy: [] };
+    let danhMuc = { loaiVanBan: [], donVi: [], nguoiKy: [], kyHieuMap: {} };
+    let nextNumbers = {};
     let currentPage = 1;
     const PAGE_SIZE = 10;
     let pendingUploadFile = null;
 
+    // Biến ký số
     let activeSignDoc = null;
     let pdfDoc = null, signCurPage = 1, totalPages = 0;
     let sigDataUrl = null, sigAspectRatio = 0.45, currentWidth = 160;
@@ -291,10 +297,13 @@
         serverPerm = data.user || serverPerm;
         danhMuc = data.danhMuc || danhMuc;
         allDocs = data.docs || [];
+        nextNumbers = data.nextNumbers || {};
 
         document.getElementById("lbl-user-role").innerText = `${serverPerm.hoTen || getUserEmail_()} • Vai trò: ${serverPerm.vaiTro}`;
         if (["Admin", "Văn thư"].includes(serverPerm.vaiTro)) {
           document.getElementById("btn-them-vb").classList.remove("hidden");
+        } else {
+          document.getElementById("btn-them-vb").classList.add("hidden");
         }
         napDropdownDanhMuc();
         renderStats();
@@ -308,13 +317,25 @@
       const fill = (id, arr, hasAll) => {
         const el = document.getElementById(id);
         if (!el) return;
+        const prevVal = el.value;
         el.innerHTML = (hasAll ? `<option value="ALL">Tất cả loại văn bản</option>` : "") +
           arr.map(x => `<option value="${x}">${x}</option>`).join("");
+        if (prevVal && [...el.options].some(o => o.value === prevVal)) {
+          el.value = prevVal;
+        }
       };
       fill("flt-type", danhMuc.loaiVanBan, true);
       fill("vb_loai", danhMuc.loaiVanBan, false);
       fill("vb_donvi", danhMuc.donVi, false);
       fill("vb_nguoiky", danhMuc.nguoiKy, false);
+    }
+
+    function tuDienSoTheoLoai() {
+      if (document.getElementById("vb_id").value) return; // Đang sửa thì giữ nguyên số cũ
+      const loai = document.getElementById("vb_loai").value;
+      if (loai && nextNumbers[loai]) {
+        document.getElementById("vb_so").value = nextNumbers[loai];
+      }
     }
 
     function renderStats() {
@@ -398,6 +419,7 @@
       renderTable();
     }
 
+    // --- XEM / TẢI FILE RIÊNG TƯ QUA APPS SCRIPT ---
     async function xemHoacTaiFile(fileId, isDownload) {
       Swal.fire({ title: "Đang tải tệp PDF...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
@@ -418,6 +440,7 @@
       } catch (e) { Swal.close(); Swal.fire("Lỗi", e.message, "error"); }
     }
 
+    // --- THÊM / SỬA / TỪ CHỐI / ẨN ---
     function khoiTaoDragDrop() {
       const dz = document.getElementById("drop-zone");
       dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("border-sky-500", "bg-sky-50"); });
@@ -443,9 +466,9 @@
         if (!d) return;
         document.getElementById("modal-doc-title").innerText = "Chỉnh sửa văn bản";
         document.getElementById("vb_id").value = d.id;
+        document.getElementById("vb_loai").value = d.loaiVanBan;
         document.getElementById("vb_so").value = d.soKyHieu;
         document.getElementById("vb_ngay").value = d.ngayBanHanh;
-        document.getElementById("vb_loai").value = d.loaiVanBan;
         document.getElementById("vb_donvi").value = d.donViSoan;
         document.getElementById("vb_nguoiky").value = d.nguoiKy;
         document.getElementById("vb_trangthai").value = d.trangThai;
@@ -455,7 +478,9 @@
         document.getElementById("vb_id").value = "";
         document.getElementById("vb_so").value = "";
         document.getElementById("vb_ngay").value = new Date().toISOString().split("T")[0];
+        document.getElementById("vb_trangthai").value = "Chờ ký";
         document.getElementById("vb_trichyeu").value = "";
+        tuDienSoTheoLoai();
       }
       document.getElementById("modal-doc").classList.remove("hidden");
     }
@@ -516,7 +541,11 @@
     }
 
     async function anVanBan(docId) {
-      const cf = await Swal.fire({ title: "Ẩn văn bản?", text: "Văn bản sẽ được đánh dấu ẩn (không xóa dữ liệu gốc).", icon: "warning", showCancelButton: true, confirmButtonText: "Ẩn ngay" });
+      const cf = await Swal.fire({
+        title: "Ẩn văn bản?",
+        text: "Văn bản sẽ được đánh dấu ẩn (không xóa dữ liệu gốc).",
+        icon: "warning", showCancelButton: true, confirmButtonText: "Ẩn ngay"
+      });
       if (cf.isConfirmed) await postAction_("HIDE_DOC", { id: docId });
     }
 
@@ -536,6 +565,9 @@
       } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
     }
 
+    // =========================================================================
+    // KÝ SỐ ĐƠN GIẢN (GIỮ NGUYÊN LOGIC ĐÓNG CỨNG PDF)
+    // =========================================================================
     function khoiTaoSuKienKySo() {
       document.getElementById("sigInput").addEventListener("change", e => {
         const f = e.target.files[0]; if (!f) return;
@@ -543,7 +575,11 @@
         r.onload = ev => {
           sigDataUrl = ev.target.result;
           const img = new Image();
-          img.onload = () => { sigAspectRatio = img.naturalHeight / img.naturalWidth; if (pdfDoc) placeSigOnCurrentPage_(); updateSignUI_(); };
+          img.onload = () => {
+            sigAspectRatio = img.naturalHeight / img.naturalWidth;
+            if (pdfDoc) placeSigOnCurrentPage_();
+            updateSignUI_();
+          };
           img.src = sigDataUrl;
         };
         r.readAsDataURL(f);
@@ -602,7 +638,11 @@
     function placeSigOnCurrentPage_() {
       const canvas = document.getElementById("pdfCanvas");
       const w = currentWidth, h = Math.round(w * sigAspectRatio);
-      pageSignatures[signCurPage] = { x: Math.max(20, canvas.width - w - 60), y: Math.max(20, canvas.height - h - 80), width: w, height: h };
+      pageSignatures[signCurPage] = {
+        x: Math.max(20, canvas.width - w - 60),
+        y: Math.max(20, canvas.height - h - 80),
+        width: w, height: h
+      };
       renderOverlay_();
     }
 
@@ -619,7 +659,10 @@
 
       const canvas = document.getElementById("pdfCanvas");
       let dragging = false, sx, sy, ol, ot;
-      div.addEventListener("pointerdown", e => { dragging = true; sx = e.clientX; sy = e.clientY; ol = sig.x; ot = sig.y; div.setPointerCapture(e.pointerId); });
+      div.addEventListener("pointerdown", e => {
+        dragging = true; sx = e.clientX; sy = e.clientY; ol = sig.x; ot = sig.y;
+        div.setPointerCapture(e.pointerId);
+      });
       div.addEventListener("pointermove", e => {
         if (!dragging) return;
         sig.x = Math.max(0, Math.min(ol + e.clientX - sx, canvas.width - sig.width));
