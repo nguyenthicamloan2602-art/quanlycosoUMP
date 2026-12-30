@@ -1224,7 +1224,7 @@
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 text-xs">
                 <div class="md:col-span-6">
-                  <label class="block font-bold text-indigo-800 mb-1"><i class="fa-solid fa-building-columns mr-1"></i>Đơn vị thực hiện (Lấy từ Sheet) <span class="text-rose-500">*</span></label>
+                  <label class="block font-bold text-indigo-800 mb-1"><i class="fa-solid fa-building-columns mr-1"></i>Đơn vị thực hiện <span class="text-rose-500">*</span></label>
                   <select id="adm-info-donvi" class="w-full p-2.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 focus:bg-white focus:border-indigo-500 font-bold text-indigo-950 outline-none cursor-pointer"></select>
                   <div id="adm-info-donvi-legacy-warn" class="hidden mt-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1"></div>
                 </div>
@@ -1533,22 +1533,22 @@
       "Đoàn Đại học Y Dược TP. Hồ Chí Minh",
       "Hội sinh viên Đại học Y Dược TP. Hồ Chí Minh",
       "Câu lạc bộ Bé khỏe Bé ngoan",
-      "Câu lạc bộ Bóng đá",
       "Câu lạc bộ Bóng chuyền",
+      "Câu lạc bộ Bóng đá",
+      "Câu lạc bộ Bóng rổ",
       "Câu lạc bộ Cầu lông",
-      "Câu lạc bộ Chăm sóc sức khỏe cộng đồng",
-      "Câu lạc bộ Ghita – Văn nghệ",
-      "Câu lạc bộ Nghiên cứu khoa học sinh viên",
+      "Câu lạc bộ Cờ",
+      "Câu lạc bộ Guitar Y Dược",
+      "Câu lạc bộ Open Mic",
+      "Câu lạc bộ Sinh viên 5 Tốt",
       "Câu lạc bộ Tiếng Anh",
-      "Đội Công tác xã hội",
+      "Câu lạc bộ Truyền thông Sáng tạo",
+      "Đội Blouse trắng Tình nguyện",
+      "Đội Cộng tác viên Hội Sinh viên",
       "Đội Cộng tác viên Văn phòng",
-      "Đội Tình nguyện viên Chữ thập đỏ",
-      "Đoàn Khoa Y",
-      "Đoàn Khoa Dược",
-      "Đoàn Khoa Điều dưỡng – Kỹ thuật Y học",
-      "Đoàn Khoa Răng Hàm Mặt",
-      "Đoàn Khoa Y học cổ truyền",
-      "Đoàn Khoa Y tế công cộng"
+      "Trung tâm Hỗ trợ Sinh viên",
+      "Trung tâm Phổ cập Kỹ năng Sơ cấp cứu",
+      "Trung tâm Truyền thông - Tư vấn Tâm lý - Sức khỏe Sinh sản"
     ];
 
     const CHI_SOURCES_STEP1 = [
@@ -1594,43 +1594,33 @@
     }
 
     function getOfficialUnitList_() {
-      const topFixed = [
-        "Đoàn Đại học Y Dược TP. Hồ Chí Minh",
-        "Hội sinh viên Đại học Y Dược TP. Hồ Chí Minh"
-      ];
-      const seenNorm = new Set(topFixed.map(x => x.toLowerCase().replace(/\s+/g, " ")));
-      const rest = [];
-
-      const addCandidate = (raw, requireOrgKeyword) => {
-        const clean = String(raw || "").trim();
-        if (!clean || isExcludedUnitName_(clean)) return;
-        if (requireOrgKeyword && !isLikelyOrgUnitName_(clean)) return;
-        const key = clean.toLowerCase().replace(/\s+/g, " ");
-        if (seenNorm.has(key)) return;
-        seenNorm.add(key);
-        rest.push(clean);
-      };
-
-      DEFAULT_OFFICIAL_UNITS.slice(2).forEach(u => addCandidate(u, false));
-      (sheetUnitList || []).forEach(u => addCandidate(u, false));
-      (danhSachHoatDongKinhPhi || []).forEach(it => addCandidate(it && it.tenDonVi, true));
-
-      rest.sort((a, b) => a.localeCompare(b, "vi"));
-      return [...topFixed, ...rest];
+      return DEFAULT_OFFICIAL_UNITS.slice();
     }
 
     function findMatchingOfficialUnit_(rawName) {
-      const target = String(rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const target = String(rawName || "").trim().toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ");
       if (!target) return "";
-      if (target === "đoàn đại học y dược tp.hcm" || target === "đoàn đại học y dược tphcm") {
+      if (target === "đoàn đại học y dược tp.hcm" || target === "đoàn đại học y dược tphcm" || target === "đoàn đại học y dược tp. hồ chí minh") {
         return "Đoàn Đại học Y Dược TP. Hồ Chí Minh";
       }
       if (target.startsWith("hội sinh viên đại học y dược tp")) {
         return "Hội sinh viên Đại học Y Dược TP. Hồ Chí Minh";
       }
+      const expanded = target
+        .replace(/^clb\b/, "câu lạc bộ")
+        .replace(/^đội ctv\b/, "đội cộng tác viên")
+        .replace(/^đ\.ctv\s*vp\b/, "đội cộng tác viên văn phòng")
+        .replace(/^tt\b/, "trung tâm")
+        .replace(/\s+/g, " ")
+        .trim();
       const list = getOfficialUnitList_();
-      const exact = list.find(u => u.toLowerCase().replace(/\s+/g, " ") === target);
-      return exact || "";
+      const exact = list.find(u => {
+        const nu = u.toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ");
+        return nu === target || nu === expanded;
+      });
+      if (exact) return exact;
+      if (expanded.includes("guitar") || expanded.includes("ghita")) return "Câu lạc bộ Guitar Y Dược";
+      return "";
     }
 
     function buildUnitSelectOptionsHtml_(selectedUnit = "") {
@@ -2399,6 +2389,83 @@
       return meta ? !meta.isBgh : false;
     }
 
+    function suggestDefaultThuSource_(chiRows) {
+      const nonBgh = (chiRows || []).filter(r => isNonBghSourceCode_(r.nguonCode));
+      const sumTaiTro = nonBgh.filter(r => r.nguonCode === "TAI_TRO").reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0);
+      const sumQuy = nonBgh.filter(r => r.nguonCode === "QUY_DV").reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0);
+      if (sumTaiTro > sumQuy || (sumTaiTro === 0 && nonBgh.some(r => r.nguonCode === "TAI_TRO") && !nonBgh.some(r => r.nguonCode === "QUY_DV"))) {
+        return THU_SOURCES_STEP1[2];
+      }
+      return THU_SOURCES_STEP1[0];
+    }
+
+    function validateChiTietNguonThuKhac_(chiRows, thuRows) {
+      const nonBghChi = (chiRows || []).filter(r => isNonBghSourceCode_(r.nguonCode));
+      const sumChiNgoaiBgh = nonBghChi.reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0);
+
+      const enteredThu = (thuRows || [])
+        .filter(r => String(r.noiDung || "").trim() || Number(r.donGia || 0) > 0)
+        .map(r => {
+          const sl = Number(r.soLuong) || 0;
+          const dg = Number(r.donGia) || 0;
+          return {
+            loaiThu: r.loaiThu || THU_SOURCES_STEP1[0],
+            noiDung: String(r.noiDung || "").trim(),
+            soLuong: sl,
+            donGia: dg,
+            thanhTien: Math.round(sl * dg)
+          };
+        });
+
+      const sumThuKhac = enteredThu.reduce((s, r) => s + r.thanhTien, 0);
+      const missing = Math.max(0, sumChiNgoaiBgh - sumThuKhac);
+
+      if (sumChiNgoaiBgh <= 0) {
+        return { ok: true, sumChiNgoaiBgh: 0, sumThuKhac, missing: 0, validRows: [] };
+      }
+
+      if (!enteredThu.length) {
+        return {
+          ok: false,
+          sumChiNgoaiBgh,
+          sumThuKhac: 0,
+          missing: sumChiNgoaiBgh,
+          validRows: [],
+          errorTitle: "Chưa nhập chi tiết Nguồn thu khác",
+          errorHtml: `Hồ sơ có <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b> chi từ nguồn ngoài BGH. Bắt buộc phải nhập chi tiết từng nguồn thu ở <b>Phần B</b> cho đến khi đủ (hết số tiền <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b>).`
+        };
+      }
+
+      for (let i = 0; i < enteredThu.length; i++) {
+        const row = enteredThu[i];
+        if (!row.noiDung || !(row.soLuong > 0) || !(row.donGia > 0)) {
+          return {
+            ok: false,
+            sumChiNgoaiBgh,
+            sumThuKhac,
+            missing,
+            validRows: enteredThu,
+            errorTitle: "Thiếu chi tiết dòng Nguồn thu khác",
+            errorHtml: `Dòng nguồn thu <b>#${i + 1}</b> ở <b>Phần B</b> cần nhập đầy đủ <b>Nội dung thu / Đơn vị tài trợ</b>, <b>Số lượng (&gt; 0)</b> và <b>Đơn giá (&gt; 0đ)</b>.`
+          };
+        }
+      }
+
+      if (sumThuKhac < sumChiNgoaiBgh) {
+        return {
+          ok: false,
+          sumChiNgoaiBgh,
+          sumThuKhac,
+          missing,
+          validRows: enteredThu,
+          errorTitle: "Nguồn thu khác chưa nhập đủ số tiền",
+          errorHtml: `Tổng chi ngoài BGH là <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b>, hiện mới kê khai nguồn thu <b>${sumThuKhac.toLocaleString("vi-VN")} đ</b> — còn thiếu <b class="text-rose-600">${missing.toLocaleString("vi-VN")} đ</b>.<br><br>Vui lòng nhập thêm chi tiết nguồn thu ở <b>Phần B</b> cho đến khi hết số tiền còn thiếu (0 đ).`
+        };
+      }
+
+      return { ok: true, sumChiNgoaiBgh, sumThuKhac, missing: 0, validRows: enteredThu };
+    }
+
     function flattenNguonKinhPhiToChiRows_(nguonArr, fallbackTotal, fallbackBucket) {
       const rows = [];
       (nguonArr || []).forEach(ng => {
@@ -2552,6 +2619,14 @@
       step1ThuKhacItems = Array.isArray(hoSo.nguonThuKhac)
         ? JSON.parse(JSON.stringify(hoSo.nguonThuKhac))
         : [];
+      if (!locked && step1ChiItems.some(x => isNonBghSourceCode_(x.nguonCode)) && !step1ThuKhacItems.length) {
+        step1ThuKhacItems.push({
+          loaiThu: suggestDefaultThuSource_(step1ChiItems),
+          noiDung: "",
+          soLuong: 1,
+          donGia: 0
+        });
+      }
       renderStep1TablesAndBalance_();
     }
 
@@ -2593,11 +2668,31 @@
       capNhatTongNguonKinhPhiLabel();
     }
 
-    function themDongThuKhacStep1() {
+    function themDongThuKhacStep1(prefillAmount = 0) {
       if (isStep1Locked_()) return;
-      step1ThuKhacItems.push({ loaiThu: THU_SOURCES_STEP1[0], noiDung: "", soLuong: 1, donGia: 0 });
+      const defLoai = suggestDefaultThuSource_(step1ChiItems);
+      const amt = Math.max(0, Math.round(Number(prefillAmount) || 0));
+      let targetIdx = -1;
+      if (amt > 0) {
+        // Nếu đã có sẵn 1 dòng trống (chưa có đơn giá) thì điền thẳng phần còn thiếu vào dòng đó
+        const blankIdx = step1ThuKhacItems.findIndex(r => !String(r.noiDung || "").trim() && !(Number(r.donGia) > 0));
+        if (blankIdx !== -1) {
+          step1ThuKhacItems[blankIdx].loaiThu = defLoai;
+          step1ThuKhacItems[blankIdx].soLuong = 1;
+          step1ThuKhacItems[blankIdx].donGia = amt;
+          targetIdx = blankIdx;
+        }
+      }
+      if (targetIdx === -1) {
+        step1ThuKhacItems.push({ loaiThu: defLoai, noiDung: "", soLuong: 1, donGia: amt });
+        targetIdx = step1ThuKhacItems.length - 1;
+      }
       renderStep1ThuKhacTable_();
       capNhatTongNguonKinhPhiLabel();
+      setTimeout(() => {
+        const inp = document.getElementById(`step1-thu-nd-${targetIdx}`);
+        if (inp) inp.focus();
+      }, 30);
     }
 
     function xoaDongThuKhacStep1(idx) {
@@ -2676,7 +2771,7 @@
               </select>
             </td>
             <td class="p-2">
-              <input type="text" ${locked ? "disabled" : ""} value="${escapeHtmlAttr_(r.noiDung)}" oninput="step1ThuKhacItems[${idx}].noiDung = this.value" placeholder="VD: Trích quỹ CLB / Lệ phí 16 đội / Công ty ABC tài trợ..." class="w-full p-2 rounded-lg input-field font-semibold">
+              <input id="step1-thu-nd-${idx}" type="text" ${locked ? "disabled" : ""} value="${escapeHtmlAttr_(r.noiDung)}" oninput="step1ThuKhacItems[${idx}].noiDung = this.value" placeholder="VD: Trích quỹ CLB / Lệ phí 16 đội / Công ty ABC tài trợ..." class="w-full p-2 rounded-lg input-field font-semibold">
             </td>
             <td class="p-2">
               <input type="number" step="any" min="0" ${locked ? "disabled" : ""} value="${r.soLuong || 0}" onfocus="this.select()" oninput="step1ThuKhacItems[${idx}].soLuong = parseFloat(this.value)||0; capNhatDongThuKhacStep1(${idx});" class="w-full p-2 rounded-lg input-field text-right font-bold">
@@ -2752,9 +2847,7 @@
         setTxt("lbl-step1-chi-ngoai-bgh-hint", `${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ`);
         const ruleHint = document.getElementById("lbl-step1-rule-required-hint");
         if (ruleHint) {
-          ruleHint.innerText = isPhatSinh
-            ? "Hoạt động phát sinh thêm: Không bắt buộc chặn nộp hồ sơ khi chưa đủ nguồn thu, nhưng khuyến khích ghi rõ nếu có."
-            : "Tổng nguồn thu khác phải ≥ Tổng chi ngoài BGH mới nộp được hồ sơ.";
+          ruleHint.innerText = "Bắt buộc nhập chi tiết từng nguồn thu cho đến khi đủ (hết số tiền chi ngoài BGH) mới có thể lưu hồ sơ.";
         }
 
         const bar = document.getElementById("step1-balance-status-bar");
@@ -2765,10 +2858,12 @@
               <div class="flex flex-wrap items-center gap-3 text-slate-700">
                 <span>Chi ngoài BGH: <b class="text-slate-900">${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b></span>
                 <span>•</span>
-                <span>Tổng nguồn thu khác: <b class="text-emerald-700">${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
+                <span>Đã kê khai nguồn thu: <b class="text-emerald-700">${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
+                <span>•</span>
+                <span>Còn thiếu: <b class="text-emerald-700">0 đ</b></span>
               </div>
               <div class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">
-                <i class="fa-solid fa-circle-check mr-1"></i>Đủ cân đối${diff > 0 ? ` (Dư ${diff.toLocaleString("vi-VN")} đ bổ sung quỹ)` : ""}
+                <i class="fa-solid fa-circle-check mr-1"></i>${diff > 0 ? `Đã đủ nguồn thu (Dư ${diff.toLocaleString("vi-VN")} đ bổ sung quỹ)` : "Đã nhập đủ 100% nguồn thu"}
               </div>
             `;
           } else if (sumChiNgoaiBgh === 0) {
@@ -2778,15 +2873,19 @@
               <span class="text-emerald-700 font-bold">Thu khác: ${sumThuKhac.toLocaleString("vi-VN")} đ</span>
             `;
           } else {
+            const missingAmt = Math.abs(diff);
             bar.className = "p-3.5 rounded-xl border-2 border-rose-300 bg-rose-50 flex flex-wrap items-center justify-between gap-3";
             bar.innerHTML = `
               <div class="flex flex-wrap items-center gap-3 text-rose-950">
                 <span>Chi ngoài BGH: <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b></span>
                 <span>•</span>
-                <span>Tổng nguồn thu khác: <b>${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
+                <span>Đã kê khai nguồn thu: <b>${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
               </div>
-              <div class="px-3 py-1 rounded-full bg-rose-600 text-white font-extrabold">
-                <i class="fa-solid fa-circle-exclamation mr-1"></i>Còn thiếu ${Math.abs(diff).toLocaleString("vi-VN")} đ${isPhatSinh ? " (Phát sinh - được phép nộp)" : " — Chưa đủ điều kiện nộp"}
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-extrabold">
+                  <i class="fa-solid fa-circle-exclamation mr-1"></i>Còn thiếu ${missingAmt.toLocaleString("vi-VN")} đ — Phải nhập đủ mới lưu được
+                </span>
+                ${!isStep1Locked_() ? `<button type="button" onclick="themDongThuKhacStep1(${missingAmt})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs transition"><i class="fa-solid fa-plus mr-1"></i>Nhập phần còn thiếu (${missingAmt.toLocaleString("vi-VN")} đ)</button>` : ""}
               </div>
             `;
           }
@@ -2795,14 +2894,14 @@
 
       const footerHint = document.getElementById("step1-footer-status-hint");
       if (footerHint) {
-        if (!hasNonBghRow) {
+        if (!hasNonBghRow || sumChiNgoaiBgh === 0) {
           footerHint.innerHTML = hasBghKhacRow
             ? `<span class="text-teal-700"><i class="fa-solid fa-check-circle mr-1"></i>Sử dụng Nguồn kinh phí khác được BGH duyệt — Không cần kê khai nguồn thu khác.</span>`
             : `<span class="text-sky-700"><i class="fa-solid fa-check-circle mr-1"></i>Chương trình 100% nguồn BGH (CLB) — Không cần kê khai nguồn thu khác.</span>`;
-        } else if (diff >= 0 || isPhatSinh) {
-          footerHint.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-check-circle mr-1"></i>Đã kê khai nguồn thu khác đối ứng — Sẵn sàng nộp hồ sơ.</span>`;
+        } else if (diff >= 0) {
+          footerHint.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-check-circle mr-1"></i>Đã kê khai đủ chi tiết nguồn thu khác đối ứng — Sẵn sàng nộp hồ sơ.</span>`;
         } else {
-          footerHint.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-lock mr-1"></i>Đang thiếu ${Math.abs(diff).toLocaleString("vi-VN")} đ nguồn thu khác để cân đối khoản chi ngoài BGH.</span>`;
+          footerHint.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-lock mr-1"></i>Còn thiếu ${Math.abs(diff).toLocaleString("vi-VN")} đ ở Phần B — Cần nhập đủ chi tiết nguồn thu khác trước khi lưu.</span>`;
         }
       }
     }
@@ -2859,44 +2958,26 @@
         }
       }
 
-      // Kiểm tra bắt buộc kê khai đủ nguồn thu khác khi có chọn nguồn ngoài BGH (trừ hoạt động phát sinh)
-      const nonBghChi = filledChi.filter(r => isNonBghSourceCode_(r.nguonCode));
-      const sumChiNgoaiBgh = nonBghChi.reduce((s, r) => s + Math.round((Number(r.soLuong) || 0) * (Number(r.donGia) || 0)), 0);
-      const validThuKhac = (step1ThuKhacItems || [])
-        .filter(r => String(r.noiDung || "").trim() || Number(r.donGia || 0) > 0)
-        .map(r => {
-          const sl = Number(r.soLuong) || 0;
-          const dg = Number(r.donGia) || 0;
-          return {
-            loaiThu: r.loaiThu || THU_SOURCES_STEP1[0],
-            noiDung: String(r.noiDung || "").trim(),
-            soLuong: sl,
-            donGia: dg,
-            thanhTien: Math.round(sl * dg)
-          };
+      // Kiểm tra bắt buộc kê khai chi tiết nguồn thu khác cho đến khi đủ (hết số tiền) mọi khi có chi ngoài BGH
+      const thuCheck = validateChiTietNguonThuKhac_(filledChi, step1ThuKhacItems);
+      if (!thuCheck.ok) {
+        const panelThuEl = document.getElementById("panel-step1-nguon-thu-khac");
+        if (panelThuEl) panelThuEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        return Swal.fire({
+          icon: "warning",
+          title: thuCheck.errorTitle,
+          html: thuCheck.errorHtml,
+          confirmButtonText: "Nhập tiếp ở Phần B",
+          confirmButtonColor: "#059669"
         });
-      const sumThuKhac = validThuKhac.reduce((s, r) => s + r.thanhTien, 0);
-
-      if (nonBghChi.length > 0 && !isThayThe) {
-        if (!validThuKhac.length || validThuKhac.some(r => !r.noiDung || r.thanhTien <= 0)) {
-          return Swal.fire(
-            "Chưa liệt kê đủ Nguồn thu khác",
-            `Hồ sơ có ${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ chi từ nguồn ngoài BGH. Vui lòng kê khai đầy đủ nội dung và số tiền nguồn thu khác ở Phần B trước khi nộp.`,
-            "warning"
-          );
-        }
-        if (sumThuKhac < sumChiNgoaiBgh) {
-          return Swal.fire(
-            "Nguồn thu khác chưa đủ cân đối",
-            `Tổng chi ngoài BGH là <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b> nhưng Tổng nguồn thu khác mới kê khai <b>${sumThuKhac.toLocaleString("vi-VN")} đ</b> (còn thiếu <b>${(sumChiNgoaiBgh - sumThuKhac).toLocaleString("vi-VN")} đ</b>). Vui lòng bổ sung nguồn thu hoặc điều chỉnh lại khoản chi.`,
-            "error"
-          );
-        }
       }
+      const nonBghChi = filledChi.filter(r => isNonBghSourceCode_(r.nguonCode));
+      const validThuKhac = thuCheck.validRows;
+      const sumThuKhac = thuCheck.sumThuKhac;
 
       // Chuyển bảng chi sang cấu trúc 4 nguồn chuẩn (tương thích 100% Google Sheet & Bước 2, 3)
       hoSo.nguonKinhPhi = groupChiRowsToNguonKinhPhi_(filledChi);
-      hoSo.nguonThuKhac = nonBghChi.length > 0 ? validThuKhac : [];
+      hoSo.nguonThuKhac = thuCheck.sumChiNgoaiBgh > 0 ? validThuKhac : [];
 
       const hasCLB = filledChi.some(r => r.nguonCode === "BGH_CLB");
       const hasOtherBGH = filledChi.some(r => r.nguonCode === "BGH_KHAC");
@@ -5147,19 +5228,39 @@
       const admBalBar = document.getElementById("adm-thukhac-balance-bar");
       if (admBalBar) {
         const diff = sumThuKhac - sumChiNgoaiBgh;
-        admBalBar.className = diff >= 0
-          ? "p-3 rounded-xl border border-emerald-200 bg-white flex flex-wrap items-center justify-between gap-2 text-xs"
-          : "p-3 rounded-xl border border-rose-300 bg-rose-50 flex flex-wrap items-center justify-between gap-2 text-xs";
-        admBalBar.innerHTML = `
-          <div class="flex flex-wrap items-center gap-2.5 text-slate-700">
-            <span>Chi ngoài BGH: <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b></span>
-            <span>•</span>
-            <span>Nguồn thu khác: <b class="text-emerald-700">${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
-          </div>
-          <span class="px-2.5 py-0.5 rounded-full font-extrabold ${diff >= 0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-600 text-white"}">
-            ${diff >= 0 ? `Đủ cân đối${diff > 0 ? ` (Dư ${diff.toLocaleString("vi-VN")} đ)` : ""}` : `Thiếu ${Math.abs(diff).toLocaleString("vi-VN")} đ`}
-          </span>
-        `;
+        if (diff >= 0) {
+          admBalBar.className = "p-3 rounded-xl border border-emerald-300 bg-white flex flex-wrap items-center justify-between gap-2 text-xs";
+          admBalBar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5 text-slate-700">
+              <span>Chi ngoài BGH: <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b></span>
+              <span>•</span>
+              <span>Đã kê khai nguồn thu: <b class="text-emerald-700">${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
+              <span>•</span>
+              <span>Còn thiếu: <b class="text-emerald-700">0 đ</b></span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800">
+              <i class="fa-solid fa-circle-check mr-1"></i>${diff > 0 ? `Đủ cân đối (Dư ${diff.toLocaleString("vi-VN")} đ)` : "Đã nhập đủ 100% nguồn thu"}
+            </span>
+          `;
+        } else {
+          const missingAmt = Math.abs(diff);
+          admBalBar.className = "p-3 rounded-xl border-2 border-rose-300 bg-rose-50 flex flex-wrap items-center justify-between gap-2 text-xs";
+          admBalBar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2.5 text-rose-950">
+              <span>Chi ngoài BGH: <b>${sumChiNgoaiBgh.toLocaleString("vi-VN")} đ</b></span>
+              <span>•</span>
+              <span>Đã kê khai nguồn thu: <b>${sumThuKhac.toLocaleString("vi-VN")} đ</b></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full font-extrabold bg-rose-600 text-white">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i>Còn thiếu ${missingAmt.toLocaleString("vi-VN")} đ — Phải nhập đủ mới lưu/duyệt được
+              </span>
+              <button type="button" onclick="admThemDongThuKhac_(${missingAmt})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs transition">
+                <i class="fa-solid fa-plus mr-1"></i>Nhập phần còn thiếu (${missingAmt.toLocaleString("vi-VN")} đ)
+              </button>
+            </div>
+          `;
+        }
       }
 
       return { totalAll, totalClb, totalOtherBgh, totalQuy, totalTaiTro, sumThuKhac, dtColE };
@@ -5217,10 +5318,29 @@
       admRecalcDuTruBanDauTotals_(true);
     }
 
-    function admThemDongThuKhac_() {
-      admEditingThuKhacRows.push({ loaiThu: THU_SOURCES_STEP1[0], noiDung: "", soLuong: 1, donGia: 0 });
+    function admThemDongThuKhac_(prefillAmount = 0) {
+      const defLoai = suggestDefaultThuSource_(admEditingChiRows);
+      const amt = Math.max(0, Math.round(Number(prefillAmount) || 0));
+      let targetIdx = -1;
+      if (amt > 0) {
+        const blankIdx = admEditingThuKhacRows.findIndex(r => !String(r.noiDung || "").trim() && !(Number(r.donGia) > 0));
+        if (blankIdx !== -1) {
+          admEditingThuKhacRows[blankIdx].loaiThu = defLoai;
+          admEditingThuKhacRows[blankIdx].soLuong = 1;
+          admEditingThuKhacRows[blankIdx].donGia = amt;
+          targetIdx = blankIdx;
+        }
+      }
+      if (targetIdx === -1) {
+        admEditingThuKhacRows.push({ loaiThu: defLoai, noiDung: "", soLuong: 1, donGia: amt });
+        targetIdx = admEditingThuKhacRows.length - 1;
+      }
       renderAdminThuKhacSection_();
       admRecalcDuTruBanDauTotals_(false);
+      setTimeout(() => {
+        const inp = document.getElementById(`adm-thu-nd-${targetIdx}`);
+        if (inp) inp.focus();
+      }, 30);
     }
 
     function admXoaDongThuKhac_(idx) {
@@ -5250,6 +5370,14 @@
         admEditingChiRows.forEach(r => {
           if (r.nguonCode === "BGH_CLB" || r.nguonCode === "BGH_KHAC") r.nguonCode = "QUY_DV";
         });
+        if (!admEditingThuKhacRows.length) {
+          admEditingThuKhacRows.push({
+            loaiThu: suggestDefaultThuSource_(admEditingChiRows),
+            noiDung: "",
+            soLuong: 1,
+            donGia: 0
+          });
+        }
       }
       renderAdminDuTruBanDauTableOnly_();
       admRecalcDuTruBanDauTotals_(true);
@@ -5298,7 +5426,7 @@
                           ${THU_SOURCES_STEP1.map(s => `<option value="${escapeHtmlAttr_(s)}" ${s === r.loaiThu ? "selected" : ""}>${escapeHtmlAttr_(s)}</option>`).join("")}
                         </select>
                       </td>
-                      <td class="p-1.5"><input type="text" value="${escapeHtmlAttr_(r.noiDung)}" oninput="admEditingThuKhacRows[${idx}].noiDung = this.value" placeholder="Nội dung thu / Đơn vị tài trợ..." class="w-full p-1.5 rounded-lg input-field font-medium"></td>
+                      <td class="p-1.5"><input id="adm-thu-nd-${idx}" type="text" value="${escapeHtmlAttr_(r.noiDung)}" oninput="admEditingThuKhacRows[${idx}].noiDung = this.value" placeholder="Nội dung thu / Đơn vị tài trợ..." class="w-full p-1.5 rounded-lg input-field font-medium"></td>
                       <td class="p-1.5"><input type="number" step="any" min="0" value="${r.soLuong || 0}" onfocus="this.select()" oninput="admEditingThuKhacRows[${idx}].soLuong = parseFloat(this.value)||0; admCapNhatDongThuKhac_(${idx});" class="w-full p-1.5 rounded-lg input-field text-right font-bold"></td>
                       <td class="p-1.5"><input type="text" inputmode="numeric" value="${formatMoneyDisplay(r.donGia)}" onfocus="clearZeroOnFocus(this)" onblur="restoreZeroOnBlur(this)" oninput="formatInputMoneyLive(this); admEditingThuKhacRows[${idx}].donGia = parseMoneyVN(this.value); admCapNhatDongThuKhac_(${idx});" class="w-full p-1.5 rounded-lg input-field money-input font-bold"></td>
                       <td id="adm-thu-tt-${idx}" class="p-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">${tt.toLocaleString("vi-VN")} đ</td>
@@ -5407,6 +5535,14 @@
       admEditingThuKhacRows = Array.isArray(item.nguonThuKhac)
         ? JSON.parse(JSON.stringify(item.nguonThuKhac))
         : [];
+      if (admEditingChiRows.some(x => isNonBghSourceCode_(x.nguonCode)) && !admEditingThuKhacRows.length) {
+        admEditingThuKhacRows.push({
+          loaiThu: suggestDefaultThuSource_(admEditingChiRows),
+          noiDung: "",
+          soLuong: 1,
+          donGia: 0
+        });
+      }
       admEditingNguonKinhPhi = groupChiRowsToNguonKinhPhi_(admEditingChiRows);
 
       if (inpDtDauNam) inpDtDauNam.value = formatMoneyDisplay(dtDauNam);
@@ -5501,6 +5637,19 @@
         return Swal.fire("Chưa chọn Đơn vị thực hiện", "Vui lòng chọn đúng Đơn vị thực hiện từ danh sách trước khi lưu.", "warning");
       }
 
+      const thuCheck = validateChiTietNguonThuKhac_(admEditingChiRows, admEditingThuKhacRows);
+      if (!thuCheck.ok) {
+        const boxB = document.getElementById("adm-info-thukhac-container");
+        if (boxB) boxB.scrollIntoView({ behavior: "smooth", block: "center" });
+        return Swal.fire({
+          icon: "warning",
+          title: thuCheck.errorTitle,
+          html: thuCheck.errorHtml,
+          confirmButtonText: "Nhập tiếp ở Phần B",
+          confirmButtonColor: "#059669"
+        });
+      }
+
       Swal.fire({ title: "Đang lưu thông tin Bước 1 & đồng bộ Sheet...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         await guiLenServerHoatDong_({
@@ -5546,6 +5695,55 @@
       const st = admCollectStep1FormState_(item);
       if (!st.donViSelected) {
         return Swal.fire("Chưa chọn Đơn vị thực hiện", "Vui lòng chọn đúng Đơn vị thực hiện chính thức từ danh sách trước khi phê duyệt.", "warning");
+      }
+
+      const thuCheck = validateChiTietNguonThuKhac_(admEditingChiRows, admEditingThuKhacRows);
+      if (!thuCheck.ok) {
+        const boxB = document.getElementById("adm-info-thukhac-container");
+        if (boxB) boxB.scrollIntoView({ behavior: "smooth", block: "center" });
+        const actMissing = await Swal.fire({
+          icon: "warning",
+          title: thuCheck.errorTitle,
+          html: thuCheck.errorHtml + `<div class="mt-2.5 text-xs text-slate-500">Bạn có thể tự nhập bổ sung ở Phần B ngay trên trang này, hoặc trả về mở khóa Bước 1 để đơn vị tự kê khai đủ.</div>`,
+          showDenyButton: true,
+          confirmButtonText: "Quay lại nhập ở Phần B",
+          denyButtonText: "Yêu cầu đơn vị bổ sung",
+          confirmButtonColor: "#059669",
+          denyButtonColor: "#d97706"
+        });
+        if (actMissing.isDenied) {
+          const lyDoAuto = `Vui lòng kê khai chi tiết nguồn thu khác đủ ${thuCheck.sumChiNgoaiBgh.toLocaleString("vi-VN")} đ ở Phần B (hiện còn thiếu ${thuCheck.missing.toLocaleString("vi-VN")} đ) rồi nộp lại.`;
+          Swal.fire({ title: "Đang mở khóa Bước 1 yêu cầu đơn vị bổ sung...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          try {
+            await guiLenServerHoatDong_({
+              maHD: item.maHD,
+              role: "ADMIN",
+              tenDonVi: st.donViMoi,
+              username: st.unitChanged ? "" : item.username,
+              duToanDauNamDaDuyet: false,
+              duToanDauNamYeuCauSua: true,
+              duToanDauNamTuChoi: false,
+              khongChoPhepToChuc: false,
+              lyDoTuChoiDuToanDauNam: lyDoAuto,
+              step1Locked: false,
+              step1UnlockedByAdmin: true,
+              timelineEvent: {
+                actor: "Ban Quản Trị",
+                role: "ADMIN",
+                type: "UNLOCK",
+                title: "Yêu cầu đơn vị bổ sung chi tiết Nguồn thu khác",
+                detail: lyDoAuto
+              }
+            }, false);
+            Swal.close();
+            if (activeAdminDetailMaHD) renderAdminDetailView_(activeAdminDetailMaHD);
+            Swal.fire({ icon: "success", title: "Đã mở khóa Bước 1 để đơn vị bổ sung Nguồn thu khác!", timer: 1800, showConfirmButton: false });
+          } catch (eReq) {
+            Swal.close();
+            Swal.fire("Lỗi", eReq.message, "error");
+          }
+        }
+        return;
       }
       const prevNote = String(item.loiNhanDuyetDuToanDauNam || "").trim();
 
