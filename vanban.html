@@ -236,14 +236,45 @@
                 <datalist id="dl-lc-donvi"></datalist>
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Tên văn bản / Ghi chú <span class="text-[10px] font-normal text-slate-400">(Không bắt buộc, để trống tự lấy tên file)</span></label>
+                <label class="block font-bold text-slate-700 mb-1">Tên văn bản / Ghi chú <span class="text-[10px] font-normal text-slate-400">(Không bắt buộc, tự lấy theo tệp/kho)</span></label>
                 <input type="text" id="lc_admin_note" placeholder="Nhập tên văn bản hoặc lời nhắn..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500">
+              </div>
+            </div>
+
+            <!-- CHỌN NGUỒN TỆP: TẢI TỆP MỚI HOẶC CHỌN TỪ KHO LƯU TRỮ -->
+            <div class="flex items-center gap-2 pt-1">
+              <span class="font-bold text-slate-600">Nguồn văn bản:</span>
+              <button type="button" id="btn-src-upload" onclick="chonNguonGuiAdmin('UPLOAD')" class="px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white shadow-xs transition">
+                <i class="fa-solid fa-upload mr-1"></i> Tải tệp từ máy
+              </button>
+              <button type="button" id="btn-src-archive" onclick="chonNguonGuiAdmin('ARCHIVE')" class="px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">
+                <i class="fa-solid fa-folder-open mr-1"></i> Chọn từ kho lưu trữ
+              </button>
+            </div>
+
+            <!-- KHỐI CHỌN TỪ KHO LƯU TRỮ -->
+            <div id="wrap-lc-archive" class="hidden space-y-2 p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/30">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="lc_arch_type" onchange="renderArchivePickerList()" class="p-2 border rounded-xl bg-white font-semibold outline-none focus:border-indigo-500">
+                  <option value="ALL">Tất cả loại văn bản</option>
+                </select>
+                <input type="text" id="lc_arch_search" oninput="renderArchivePickerList()" placeholder="Tìm số/ký hiệu hoặc trích yếu trong kho..." class="sm:col-span-2 p-2 border rounded-xl bg-white outline-none focus:border-indigo-500">
+              </div>
+              <div id="lc_arch_list" class="max-h-44 overflow-y-auto divide-y divide-slate-100 bg-white border border-slate-200 rounded-xl">
+                <p class="text-center py-4 text-slate-400">Đang tải kho văn bản...</p>
+              </div>
+              <div id="lc_arch_selected_box" class="hidden flex items-center justify-between gap-2 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900">
+                <div class="truncate">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>
+                  <span id="lc_arch_selected_label" class="font-bold"></span>
+                </div>
+                <button type="button" onclick="boChonKhoLuuTru()" class="text-rose-600 hover:underline font-bold shrink-0">Bỏ chọn</button>
               </div>
             </div>
           </div>
 
           <!-- ĐÍNH KÈM FILE DÙNG CHUNG -->
-          <div>
+          <div id="wrap-lc-upload">
             <label class="block font-bold text-slate-700 mb-1">Tệp văn bản đính kèm * <span class="text-[10px] font-normal text-slate-400">(PDF, Word, Excel, Ảnh)</span></label>
             <div id="lc-drop-zone" onclick="document.getElementById('lc_file').click()" class="border-2 border-dashed border-indigo-200 hover:border-indigo-500 rounded-2xl p-5 text-center cursor-pointer bg-indigo-50/30 transition">
               <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-600 mb-1"></i>
@@ -489,6 +520,8 @@
     let pendingUploadFile = null;
     let pendingLCFile = null;
     let pendingReplyFile = null;
+    let adminSendSource = "UPLOAD"; // "UPLOAD" | "ARCHIVE"
+    let selectedArchiveDoc = null;
 
     // Biến ký số
     let activeSignDoc = null;
@@ -582,16 +615,98 @@
     function setupSendFormForRole_() {
       const boxUser = document.getElementById("send-fields-user");
       const boxAdmin = document.getElementById("send-fields-admin");
+      const wrapUpload = document.getElementById("wrap-lc-upload");
       if (!boxUser || !boxAdmin) return;
       if (isOfficeStaff_()) {
         boxUser.classList.add("hidden");
         boxAdmin.classList.remove("hidden");
-        document.getElementById("lbl-send-sub").innerText = "Chọn đơn vị nhận và đính kèm tệp để gửi văn bản đi.";
+        document.getElementById("lbl-send-sub").innerText = "Chọn đơn vị nhận, sau đó tải tệp từ máy hoặc chọn văn bản có sẵn trong kho lưu trữ.";
+        chonNguonGuiAdmin(adminSendSource);
       } else {
         boxUser.classList.remove("hidden");
         boxAdmin.classList.add("hidden");
+        if (wrapUpload) wrapUpload.classList.remove("hidden");
         document.getElementById("lbl-send-sub").innerText = "Văn bản sẽ được gửi trực tiếp về Văn phòng Đoàn - Hội.";
       }
+    }
+
+    function chonNguonGuiAdmin(mode) {
+      adminSendSource = mode;
+      const btnUp = document.getElementById("btn-src-upload");
+      const btnAr = document.getElementById("btn-src-archive");
+      const wrapUp = document.getElementById("wrap-lc-upload");
+      const wrapAr = document.getElementById("wrap-lc-archive");
+      const activeCls = "px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white shadow-xs transition";
+      const idleCls = "px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition";
+
+      if (btnUp) btnUp.className = (mode === "UPLOAD") ? activeCls : idleCls;
+      if (btnAr) btnAr.className = (mode === "ARCHIVE") ? activeCls : idleCls;
+      if (wrapUp) wrapUp.classList.toggle("hidden", mode !== "UPLOAD");
+      if (wrapAr) wrapAr.classList.toggle("hidden", mode !== "ARCHIVE");
+
+      if (mode === "ARCHIVE") renderArchivePickerList();
+    }
+
+    function renderArchivePickerList() {
+      const container = document.getElementById("lc_arch_list");
+      if (!container) return;
+      const typeFlt = document.getElementById("lc_arch_type")?.value || "ALL";
+      const kw = (document.getElementById("lc_arch_search")?.value || "").toLowerCase().trim();
+
+      const docsWithFile = allDocs.filter(d => {
+        if (!d.idFileDaKy && !d.idFileGoc) return false;
+        if (typeFlt !== "ALL" && d.loaiVanBan !== typeFlt) return false;
+        if (kw && !`${d.soKyHieu} ${d.trichYeu} ${d.loaiVanBan} ${d.donViSoan}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      if (!docsWithFile.length) {
+        container.innerHTML = `<p class="text-center py-4 text-slate-400">Không tìm thấy văn bản có tệp PDF phù hợp trong kho.</p>`;
+        return;
+      }
+
+      container.innerHTML = docsWithFile.slice(0, 40).map(d => {
+        const isSel = selectedArchiveDoc && selectedArchiveDoc.id === d.id;
+        return `
+          <div onclick="chonVanBanTuKho('${escapeHtml_(d.id)}')" class="p-2.5 flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-emerald-50' : 'hover:bg-slate-50'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold text-[10px]">${escapeHtml_(d.loaiVanBan)}</span>
+                <span class="font-mono font-bold text-slate-800">${escapeHtml_(d.soKyHieu || "---")}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml_(formatDateVN_(d.ngayBanHanh))}</span>
+              </div>
+              <p class="text-slate-700 font-medium truncate mt-0.5">${escapeHtml_(d.trichYeu)}</p>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg font-bold text-[10.5px] ${isSel ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'}">
+              ${isSel ? 'Đã chọn' : 'Chọn'}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function chonVanBanTuKho(docId) {
+      const d = allDocs.find(x => x.id === docId);
+      if (!d) return;
+      const fid = d.idFileDaKy || d.idFileGoc;
+      if (!fid) return;
+      selectedArchiveDoc = {
+        id: d.id,
+        fileId: fid,
+        fileName: `${d.soKyHieu || d.loaiVanBan || "VanBan"}.pdf`,
+        loaiVanBan: d.loaiVanBan,
+        soKyHieu: d.soKyHieu,
+        trichYeu: d.trichYeu
+      };
+      document.getElementById("lc_arch_selected_label").innerText = `${d.soKyHieu ? "[" + d.soKyHieu + "] " : ""}${d.trichYeu}`;
+      document.getElementById("lc_arch_selected_box").classList.remove("hidden");
+      renderArchivePickerList();
+    }
+
+    function boChonKhoLuuTru() {
+      selectedArchiveDoc = null;
+      document.getElementById("lc_arch_selected_box").classList.add("hidden");
+      renderArchivePickerList();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -689,6 +804,13 @@
       };
       fillLoai("vb_loai");
       fillLoai("lc_loai");
+      const archTypeEl = document.getElementById("lc_arch_type");
+      if (archTypeEl) {
+        const prevA = archTypeEl.value;
+        archTypeEl.innerHTML = `<option value="ALL">Tất cả loại văn bản</option>` +
+          (danhMuc.loaiVanBan || []).map(x => `<option value="${escapeHtml_(x)}">${escapeHtml_(x)}</option>`).join("");
+        if (prevA && [...archTypeEl.options].some(o => o.value === prevA)) archTypeEl.value = prevA;
+      }
 
       const dvOptions = (danhMuc.donVi || []).map(x => `<option value="${escapeHtml_(x)}"></option>`).join("");
       document.getElementById("dl-donvi").innerHTML = dvOptions;
@@ -1053,11 +1175,17 @@
 
     async function guiLuanChuyen(e) {
       e.preventDefault();
-      if (!pendingLCFile) {
+      const office = isOfficeStaff_();
+      const useArchive = office && adminSendSource === "ARCHIVE";
+
+      if (useArchive) {
+        if (!selectedArchiveDoc) {
+          return Swal.fire("Chưa chọn văn bản", "Vui lòng chọn 1 văn bản trong kho lưu trữ!", "warning");
+        }
+      } else if (!pendingLCFile) {
         return Swal.fire("Thiếu tệp văn bản", "Vui lòng đính kèm tệp văn bản trước khi gửi!", "warning");
       }
 
-      const office = isOfficeStaff_();
       let noiNhan = "Văn phòng Đoàn - Hội";
       let hinhThuc = "Văn bản đi";
       let tieuDe = "";
@@ -1067,9 +1195,16 @@
         noiNhan = document.getElementById("lc_nguoinhan").value.trim();
         if (!noiNhan) return Swal.fire("Thiếu nơi nhận", "Vui lòng chọn đơn vị nhận văn bản!", "warning");
         const adminNote = document.getElementById("lc_admin_note").value.trim();
-        hinhThuc = "Văn phòng gửi";
-        tieuDe = adminNote || pendingLCFile.name;
-        noiDung = "";
+        if (useArchive) {
+          hinhThuc = selectedArchiveDoc.loaiVanBan || "Văn phòng gửi";
+          const archTitle = `${selectedArchiveDoc.soKyHieu ? "[" + selectedArchiveDoc.soKyHieu + "] " : ""}${selectedArchiveDoc.trichYeu}`;
+          tieuDe = archTitle;
+          noiDung = adminNote;
+        } else {
+          hinhThuc = "Văn phòng gửi";
+          tieuDe = adminNote || pendingLCFile.name;
+          noiDung = "";
+        }
       } else {
         hinhThuc = document.getElementById("lc_loai").value || "Văn bản";
         tieuDe = document.getElementById("lc_tieude").value.trim();
@@ -1083,9 +1218,15 @@
 
       Swal.fire({ title: "Đang gửi văn bản...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const fileName = pendingLCFile.name;
-        const mimeType = pendingLCFile.type || "application/octet-stream";
-        const fileBase64 = await fileToBase64_(pendingLCFile);
+        let fileBase64 = "", fileName = "", mimeType = "", existingFileId = "";
+        if (useArchive) {
+          existingFileId = selectedArchiveDoc.fileId;
+          fileName = selectedArchiveDoc.fileName;
+        } else {
+          fileName = pendingLCFile.name;
+          mimeType = pendingLCFile.type || "application/octet-stream";
+          fileBase64 = await fileToBase64_(pendingLCFile);
+        }
 
         const res = await fetch(VANBAN_API_URL, {
           method: "POST",
@@ -1100,7 +1241,7 @@
               hinhThuc: hinhThuc,
               tieuDe: tieuDe,
               noiDung: noiDung,
-              fileBase64, fileName, mimeType
+              existingFileId, fileBase64, fileName, mimeType
             }
           })
         });
@@ -1115,6 +1256,7 @@
         if (office) {
           document.getElementById("lc_nguoinhan").value = "";
           document.getElementById("lc_admin_note").value = "";
+          boChonKhoLuuTru();
         } else {
           document.getElementById("lc_tieude").value = "";
           document.getElementById("lc_phutrach_ten").value = "";
