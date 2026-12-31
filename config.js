@@ -1,5 +1,6 @@
 // Đường dẫn Web App Google Apps Script
 var API_URL = "https://script.google.com/macros/s/AKfycbxhboku5fK4jc7tGhqSkAJ48o09pOHsv6gyxN9ZgMlk-R2OScU76wK69Pje5TchSY7e7Q/exec";
+const VANBAN_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxXZqRRG31Fc3eCmmrqVf7NV9VtSDb5MCWdM_woVyX2x-gh8lrLYTsYXW3U0DccBbutxw/exec";
 
 // CẤU HÌNH MÙA SỰ KIỆN ('none' | 'noel' | 'tet' | 'xtn')
 var ACTIVE_EVENT = 'noel';

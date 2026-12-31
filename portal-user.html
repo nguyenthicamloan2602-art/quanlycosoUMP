@@ -146,14 +146,15 @@
         <div class="mt-6 flex justify-end text-purple-600 font-black"><i class="fa-solid fa-arrow-right"></i></div>
       </div>
 
-      <div class="glass-card rounded-[28px] p-6 opacity-60 hover:opacity-70 transition duration-200 cursor-not-allowed flex flex-col justify-between relative bg-slate-50 grayscale-[30%]">
-        <div class="absolute top-5 right-5 bg-slate-200 text-slate-500 text-[10px] font-black px-2.5 py-1 rounded-md border border-slate-300">
-          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> SẮP RA MẮT
-        </div>
-        <span class="w-9 h-9 bg-slate-400 text-white font-black text-xs rounded-xl flex items-center justify-center mb-4">4</span>
+      <div id="card-menu-4" onclick="window.location.href='vanban.html?from=user'" class="glass-card rounded-[28px] p-6 hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer flex flex-col justify-between group border border-indigo-200/80 hover:border-indigo-400 relative">
+        <span id="badge-card-vanban" class="hidden absolute top-5 right-5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-sm animate-pulse">0 mới</span>
+        <span class="w-9 h-9 bg-indigo-600 text-white font-black text-xs rounded-xl flex items-center justify-center mb-4 shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">4</span>
         <div>
-          <h2 class="font-extrabold text-base text-slate-600">QUẢN LÝ VĂN BẢN</h2>
-          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Tham khảo quy trình tổ chức, các biểu mẫu văn bản và hồ sơ.</p>
+          <h2 class="font-extrabold text-base text-slate-800 group-hover:text-indigo-700 transition">QUẢN LÝ &amp; LUÂN CHUYỂN VĂN BẢN</h2>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Tra cứu văn bản, gửi và nhận phản hồi văn bản với Văn phòng Đoàn - Hội.</p>
+        </div>
+        <div class="mt-6 flex justify-end text-indigo-600 font-black">
+          <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
         </div>
       </div>
 
@@ -979,6 +980,25 @@
       window.location.href = "index.html";
     }
 
+    // Tự động lấy link Web App Văn bản từ config.js (biến VANBAN_WEB_APP_URL) hoặc dán trực tiếp tại đây
+    const VANBAN_API_URL = (typeof VANBAN_WEB_APP_URL !== "undefined" && VANBAN_WEB_APP_URL)
+      ? VANBAN_WEB_APP_URL
+      : "DAN_LINK_WEB_APP_VAN_BAN_VAO_DAY";
+
+    // Luôn lấy thông tin đơn vị chính xác nhất từ phiên đăng nhập hiện tại (tránh gửi sai/thiếu tên đơn vị)
+    function getCurrentUserSafe() {
+      let u = currentUser;
+      try {
+        const raw = sessionStorage.getItem("ump_user");
+        if (raw) u = JSON.parse(raw);
+      } catch (e) {}
+      u = u || {};
+      const tenDonVi = String(u.tenDonVi || u.tenHienThi || u.hoTen || u.name || u.username || "").trim();
+      const username = String(u.username || "").trim();
+      const email = String(u.email || u.username || "").trim();
+      return { ...u, tenDonVi, username, email };
+    }
+
     // ==============================================================
     // 1. LỊCH TUẦN VẬT PHẨM (T2 - T6)
     // ==============================================================
@@ -1152,8 +1172,9 @@
     window.addEventListener("DOMContentLoaded", () => {
       apDungPhanQuyenKhoa();
       const nameEl = document.getElementById("user-display-name");
-      if (nameEl && currentUser) {
-        nameEl.innerText = currentUser.tenDonVi || currentUser.hoTen || currentUser.username;
+      const safeU = getCurrentUserSafe();
+      if (nameEl && safeU.tenDonVi) {
+        nameEl.innerText = safeU.tenDonVi;
       }
     });
 
@@ -1540,13 +1561,14 @@
       btn.disabled = true;
       btn.innerText = "Đang ghi nhận...";
 
-      const u = currentUser || JSON.parse(sessionStorage.getItem("ump_user") || "{}");
+      const u = getCurrentUserSafe();
       const payload = {
         action: "DANG_KY_VAT_PHAM",
         data: {
-          tenDonVi: u.tenDonVi || u.hoTen || "",
-          username: u.username || "",
-          email: u.email || "",
+          tenDonVi: u.tenDonVi,
+          tenHienThi: u.tenDonVi,
+          username: u.username,
+          email: u.email,
           tenChuongTrinh: document.getElementById("vp_chuongtrinh").value.trim(),
           nguoiDaiDien: document.getElementById("vp_nguoi_dai_dien").value.trim(),
           lop: document.getElementById("vp_lop").value.trim(),
@@ -1829,13 +1851,17 @@
       btn.disabled = true;
       btn.innerText = "Đang kiểm tra & lưu phiếu...";
 
+      const u = getCurrentUserSafe();
       const payload = {
         action: "DANG_KY_CSVC_MULTI_CUSTOM",
         data: {
+          tenDonVi: u.tenDonVi,
+          tenHienThi: u.tenDonVi,
+          username: u.username,
           nguoiDaiDien: document.getElementById("base_nguoi_dai_dien").value.trim(),
           lop: document.getElementById("base_lop").value.trim(),
           sdt: document.getElementById("base_sdt").value.trim(),
-          email: currentUser.email || "",
+          email: u.email,
           items: selectedItems
         }
       };
@@ -2280,25 +2306,64 @@
     });
 
     async function fetchSystemNotifications() {
-      const user = (typeof currentUser !== 'undefined') ? currentUser : {};
-      const username = user.username || user.tenDonVi || "";
-      
+      const safeU = getCurrentUserSafe();
+      const username = safeU.username || safeU.tenDonVi || "";
       let role = "USER";
-      if (window.location.href.includes("admin")) {
-        role = "ADMIN";
-      } else if (window.location.href.includes("ctv")) {
-        role = "CTV";
-      }
+      if (window.location.href.includes("admin")) role = "ADMIN";
+      else if (window.location.href.includes("ctv")) role = "CTV";
 
+      let mergedList = [];
+
+      // 1. Lấy thông báo hệ thống chung
       try {
         const res = await fetch(`${API_URL}?action=GET_APP_NOTIFICATIONS&role=${encodeURIComponent(role)}&username=${encodeURIComponent(username)}`);
         const data = await res.json();
-
-        if (data.success && Array.isArray(data.list)) {
-          cachedSysNotis = data.list;
-          renderSystemNotificationUI();
+        if (data && data.success && Array.isArray(data.list)) {
+          mergedList = mergedList.concat(data.list);
         }
       } catch (err) {}
+
+      // 2. Lấy thông báo Luân chuyển văn bản gửi tới đơn vị
+      if (VANBAN_API_URL && !VANBAN_API_URL.startsWith("DAN_LINK")) {
+        try {
+          const vbRes = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(safeU.email)}&t=${Date.now()}`);
+          const vbData = await vbRes.json();
+          if (vbData && vbData.success && Array.isArray(vbData.transfers)) {
+            const myName = safeU.tenDonVi.toLowerCase();
+            const myEmail = safeU.email.toLowerCase();
+            const incoming = vbData.transfers.filter(t => {
+              if (t.chieuGui !== "ADMIN_TO_USER") return false;
+              const recv = String(t.nguoiNhan || "").trim().toLowerCase();
+              return recv === "tất cả đơn vị" || recv === "all" || recv === myName || recv === myEmail;
+            });
+
+            const pendingCount = incoming.filter(t => t.trangThai === "Chờ phản hồi").length;
+            const cardBadge = document.getElementById("badge-card-vanban");
+            if (cardBadge) {
+              if (pendingCount > 0) {
+                cardBadge.innerText = `${pendingCount} chờ phản hồi`;
+                cardBadge.classList.remove("hidden");
+              } else {
+                cardBadge.classList.add("hidden");
+              }
+            }
+
+            const vbNotis = incoming.slice(0, 15).map(t => ({
+              id: `LC_NOTI_${t.id}`,
+              loai: "VAN_BAN",
+              tieuDe: `📄 Văn bản từ VP Đoàn - Hội: ${t.tieuDe}`,
+              noiDung: `${t.hinhThuc} (${t.trangThai})${t.noiDung ? " • " + t.noiDung : ""}`,
+              thoiGian: t.thoiGianGui || "",
+              dichDen: "vanban.html?from=user&tab=transfer",
+              maRef: t.id
+            }));
+            mergedList = vbNotis.concat(mergedList);
+          }
+        } catch (err) {}
+      }
+
+      cachedSysNotis = mergedList;
+      renderSystemNotificationUI();
     }
 
     function cleanUpTextFormat(text) {
@@ -2378,7 +2443,9 @@
 
       document.getElementById("sys-noti-dropdown").classList.add("hidden");
 
-      if (dichDen === "modal-chat" && typeof openChatModalUser === "function") {
+      if (dichDen && String(dichDen).startsWith("vanban.html")) {
+        window.location.href = dichDen;
+      } else if (dichDen === "modal-chat" && typeof openChatModalUser === "function") {
         openChatModalUser(maRef);
       } else {
         const n = cachedSysNotis.find(x => x.id === notiId);

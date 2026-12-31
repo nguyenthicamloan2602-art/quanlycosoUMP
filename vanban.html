@@ -427,8 +427,10 @@
 
   <script src="./config.js"></script>
   <script>
-    // DÁN LINK WEB APP CỦA PROJECT APPS SCRIPT QUẢN LÝ VĂN BẢN VÀO ĐÂY
-    const VANBAN_API_URL = "https://script.google.com/macros/s/AKfycbxXZqRRG31Fc3eCmmrqVf7NV9VtSDb5MCWdM_woVyX2x-gh8lrLYTsYXW3U0DccBbutxw/exec";
+    // Tự lấy link từ config.js (biến VANBAN_WEB_APP_URL) hoặc dán trực tiếp link Web App (/exec) vào đây
+    const VANBAN_API_URL = (typeof VANBAN_WEB_APP_URL !== "undefined" && VANBAN_WEB_APP_URL)
+      ? VANBAN_WEB_APP_URL
+      : "DAN_LINK_WEB_APP_VAN_BAN_VAO_DAY";
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -478,7 +480,7 @@
     }
 
     function getDisplayName_() {
-      return serverPerm.hoTen || sessionUser.tenHienThi || sessionUser.name || getUserEmail_();
+      return serverPerm.hoTen || sessionUser.tenDonVi || sessionUser.hoTen || sessionUser.tenHienThi || sessionUser.name || getUserEmail_();
     }
 
     function getUserEmail_() {
@@ -541,6 +543,9 @@
       khoiTaoDragDrop("drop-zone", chonFilePdfUpload);
       khoiTaoDragDrop("lc-drop-zone", chonFileLC);
       khoiTaoSuKienKySo();
+      if (new URLSearchParams(window.location.search).get("tab") === "transfer") {
+        switchTab("tab-transfer");
+      }
       taiDuLieu();
     });
 
