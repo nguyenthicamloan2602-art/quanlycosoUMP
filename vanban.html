@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUẢN LÝ VĂN BẢN & KÝ SỐ - ĐOÀN HỘI UMP</title>
+  <title>TRA CỨU VĂN BẢN & KÝ SỐ - ĐOÀN HỘI UMP</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -37,8 +37,8 @@
   <!-- OVERLAY MOBILE -->
   <div id="sidebar-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
-  <!-- SIDEBAR DỌC BÊN TRÁI -->
-  <aside id="sidebar-vb" class="fixed inset-y-0 left-0 z-50 w-64 bg-white/95 border-r border-slate-200 flex flex-col justify-between p-4 shadow-xl lg:shadow-xs transform -translate-x-full lg:translate-x-0 transition-transform duration-200 lg:static lg:h-screen shrink-0">
+  <!-- SIDEBAR DỌC BÊN TRÁI (HIỂN THỊ CỐ ĐỊNH CẢ 3 MỤC MENU) -->
+  <aside id="sidebar-vb" class="fixed inset-y-0 left-0 z-50 w-64 bg-white/95 border-r border-slate-200 flex flex-col justify-between p-4 shadow-xl lg:shadow-xs transform -translate-x-full lg:translate-x-0 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen shrink-0">
     <div class="space-y-5">
       <div class="flex items-center justify-between px-1">
         <div class="flex items-center gap-2.5">
@@ -55,16 +55,17 @@
         </button>
       </div>
 
+      <!-- 3 MỤC MENU LUÔN HIỂN THỊ CỐ ĐỊNH -->
       <nav class="space-y-1.5 text-xs font-bold">
         <button onclick="switchTab('tab-list')" id="nav-tab-list" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-sky-600 text-white shadow-md transition">
-          <i class="fa-solid fa-list-ul w-4"></i> Danh sách văn bản
+          <i class="fa-solid fa-magnifying-glass w-4"></i> Tra cứu văn bản
         </button>
 
-        <button onclick="switchTab('tab-save')" id="nav-tab-save" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
+        <button onclick="switchTab('tab-save')" id="nav-tab-save" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
           <i class="fa-solid fa-floppy-disk w-4 text-sky-600"></i> Lưu văn bản
         </button>
 
-        <button onclick="switchTab('tab-sign-flow')" id="nav-tab-sign-flow" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
+        <button onclick="switchTab('tab-sign-flow')" id="nav-tab-sign-flow" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
           <i class="fa-solid fa-file-signature w-4 text-emerald-600"></i> Trình ký văn bản
         </button>
       </nav>
@@ -82,14 +83,14 @@
   </aside>
 
   <!-- NỘI DUNG CHÍNH -->
-  <main class="flex-1 p-4 md:p-6 space-y-5 overflow-y-auto">
+  <main class="flex-1 p-4 md:p-6 space-y-5 overflow-y-auto min-w-0">
     <!-- TOPBAR -->
     <div class="flex justify-between items-center bg-white/95 p-3 px-4 rounded-2xl border border-slate-200 shadow-xs">
       <div class="flex items-center gap-3">
         <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700">
           <i class="fa-solid fa-bars text-sm"></i>
         </button>
-        <h2 id="topbar-title" class="font-black text-xs sm:text-sm uppercase text-slate-800">Danh sách văn bản</h2>
+        <h2 id="topbar-title" class="font-black text-xs sm:text-sm uppercase text-slate-800">Tra cứu văn bản</h2>
       </div>
       <button onclick="taiDuLieu()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5">
         <i class="fa-solid fa-arrows-rotate"></i> <span class="hidden sm:inline">Làm mới</span>
@@ -97,7 +98,7 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 1: DANH SÁCH VĂN BẢN (CHIA THEO TAB LOẠI VĂN BẢN)    -->
+    <!-- TAB 1: TRA CỨU VĂN BẢN (CHIA THEO TAB LOẠI VĂN BẢN)      -->
     <!-- ======================================================== -->
     <section id="tab-list" class="space-y-4">
       <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
@@ -108,25 +109,26 @@
           </div>
           <div class="relative shrink-0 w-full md:w-64">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="flt-search" oninput="currentPage=1; renderTable();" placeholder="Tìm số, trích yếu, đơn vị..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
+            <input type="text" id="flt-search" oninput="currentPage=1; renderTable();" placeholder="Tìm số, trích yếu, đơn vị, ghi chú..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
           </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[760px]">
+          <table class="w-full text-left text-xs min-w-[940px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
                 <th class="p-3">Số / Ký hiệu</th>
                 <th class="p-3">Ngày BH</th>
-                <th class="p-3 min-w-[240px]">Trích yếu</th>
+                <th class="p-3 min-w-[220px]">Trích yếu</th>
                 <th class="p-3">Đơn vị soạn</th>
                 <th class="p-3">Người ký</th>
+                <th class="p-3 min-w-[200px]">Ghi chú</th>
                 <th class="p-3 text-center">Trạng thái</th>
                 <th class="p-3 text-center">Thao tác</th>
               </tr>
             </thead>
             <tbody id="tbody-vb" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="7" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
+              <tr><td colspan="8" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
             </tbody>
           </table>
         </div>
@@ -202,6 +204,11 @@
           </div>
 
           <div>
+            <label class="block font-bold text-slate-700 mb-1">Ghi chú <span class="text-[10px] font-normal text-slate-400">(Không bắt buộc — có ghi chú sẽ tự highlight nổi bật trên bảng)</span></label>
+            <input type="text" id="vb_ghichu" placeholder="Nhập ghi chú lưu ý nếu có..." class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-amber-500 focus:bg-white">
+          </div>
+
+          <div>
             <label class="block font-bold text-slate-700 mb-1">Tệp PDF văn bản <span id="lbl-file-req" class="text-rose-500">*</span></label>
             <div id="drop-zone" onclick="document.getElementById('vb_file').click()" class="border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-2xl p-6 text-center cursor-pointer bg-slate-50 transition">
               <i class="fa-solid fa-file-pdf text-2xl text-rose-500 mb-1"></i>
@@ -263,6 +270,11 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">Trích yếu nội dung *</label>
             <textarea id="tk_trichyeu" rows="2" required placeholder="Nhập trích yếu văn bản trình ký..." class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Ghi chú <span class="text-[10px] font-normal text-slate-400">(Không bắt buộc)</span></label>
+            <input type="text" id="tk_ghichu" placeholder="Nhập ghi chú lưu ý nếu có..." class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-amber-500 focus:bg-white">
           </div>
 
           <div>
@@ -364,6 +376,15 @@
     const RENDER_SCALE = 1.5;
     let pageSignatures = {};
 
+    function escapeHtml_(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function quayLaiPortal() {
       const from = new URLSearchParams(window.location.search).get("from");
       window.location.href = (from === "user") ? "portal-user.html" : "portal-admin.html";
@@ -377,11 +398,11 @@
     function switchTab(tabId) {
       toggleMobileSidebar(false);
       const titles = {
-        "tab-list": "Danh sách văn bản",
+        "tab-list": "Tra cứu văn bản",
         "tab-save": "Lưu văn bản",
         "tab-sign-flow": "Trình ký văn bản"
       };
-      document.getElementById("topbar-title").innerText = titles[tabId] || "Quản lý văn bản";
+      document.getElementById("topbar-title").innerText = titles[tabId] || "Tra cứu văn bản";
 
       ["tab-list", "tab-save", "tab-sign-flow"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
@@ -425,7 +446,7 @@
 
     async function taiDuLieu() {
       const tbody = document.getElementById("tbody-vb");
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1 text-sky-600"></i> Đang đồng bộ dữ liệu...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1 text-sky-600"></i> Đang đồng bộ dữ liệu...</td></tr>`;
       try {
         const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&t=${Date.now()}`);
         const data = await res.json();
@@ -433,7 +454,10 @@
 
         serverPerm = data.user || serverPerm;
         danhMuc = data.danhMuc || danhMuc;
-        allDocs = data.docs || [];
+        allDocs = (data.docs || []).map(d => ({
+          ...d,
+          ghiChu: (d.ghiChu !== undefined ? d.ghiChu : (d.lyDoTuChoi || ""))
+        }));
         nextNumbers = data.nextNumbers || {};
 
         if (!activeTypeTab || !danhMuc.loaiVanBan.includes(activeTypeTab)) {
@@ -443,15 +467,11 @@
         document.getElementById("lbl-user-name").innerText = serverPerm.hoTen || getUserEmail_();
         document.getElementById("lbl-user-role").innerText = `Vai trò: ${serverPerm.vaiTro}`;
 
-        const canWrite = ["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro);
-        document.getElementById("nav-tab-save").classList.toggle("hidden", !canWrite);
-        document.getElementById("nav-tab-sign-flow").classList.toggle("hidden", !canWrite);
-
         napDropdownDanhMuc();
         renderTypeTabs();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${escapeHtml_(err.message)}</td></tr>`;
       }
     }
 
@@ -460,14 +480,14 @@
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
-        el.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join("");
+        el.innerHTML = arr.map(x => `<option value="${escapeHtml_(x)}">${escapeHtml_(x)}</option>`).join("");
         if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
       };
       fillSelect("vb_loai", danhMuc.loaiVanBan);
       fillSelect("tk_loai", danhMuc.loaiVanBan);
 
-      document.getElementById("dl-donvi").innerHTML = (danhMuc.donVi || []).map(x => `<option value="${x}"></option>`).join("");
-      document.getElementById("dl-nguoiky").innerHTML = (danhMuc.nguoiKy || []).map(x => `<option value="${x}"></option>`).join("");
+      document.getElementById("dl-donvi").innerHTML = (danhMuc.donVi || []).map(x => `<option value="${escapeHtml_(x)}"></option>`).join("");
+      document.getElementById("dl-nguoiky").innerHTML = (danhMuc.nguoiKy || []).map(x => `<option value="${escapeHtml_(x)}"></option>`).join("");
 
       renderSignerTags_("tags-nguoiky-vb", "vb_nguoiky");
       renderSignerTags_("tags-nguoiky-tk", "tk_nguoiky");
@@ -477,9 +497,9 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       box.innerHTML = (danhMuc.nguoiKy || []).map(name => `
-        <button type="button" onclick="document.getElementById('${inputId}').value='${name.replace(/'/g, "\'")}'"
+        <button type="button" onclick="document.getElementById('${inputId}').value='${name.replace(/'/g, "\\'")}'"
           class="px-2 py-0.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-full text-[10.5px] font-bold transition">
-          + ${name}
+          + ${escapeHtml_(name)}
         </button>
       `).join("");
     }
@@ -491,13 +511,13 @@
         const count = allDocs.filter(d => d.loaiVanBan === loai).length;
         const isActive = (loai === activeTypeTab);
         return `
-          <button type="button" onclick="chonTabLoai('${loai.replace(/'/g, "\'")}')"
+          <button type="button" onclick="chonTabLoai('${loai.replace(/'/g, "\\'")}')"
             class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
               isActive
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'bg-slate-100/80 text-slate-600 hover:bg-sky-50 hover:text-sky-700'
             }">
-            <span>${loai}</span>
+            <span>${escapeHtml_(loai)}</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-white text-slate-500'}">${count}</span>
           </button>
         `;
@@ -523,7 +543,7 @@
       const kw = (document.getElementById("flt-search").value || "").toLowerCase().trim();
       return allDocs.filter(d => {
         if (activeTypeTab && d.loaiVanBan !== activeTypeTab) return false;
-        if (kw && !`${d.soKyHieu} ${d.trichYeu} ${d.donViSoan} ${d.nguoiKy}`.toLowerCase().includes(kw)) return false;
+        if (kw && !`${d.soKyHieu} ${d.trichYeu} ${d.donViSoan} ${d.nguoiKy} ${d.ghiChu || ""}`.toLowerCase().includes(kw)) return false;
         return true;
       });
     }
@@ -539,7 +559,7 @@
 
       const tbody = document.getElementById("tbody-vb");
       if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">Chưa có văn bản nào trong mục "${activeTypeTab}".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Chưa có văn bản nào trong mục "${escapeHtml_(activeTypeTab)}".</td></tr>`;
         return;
       }
 
@@ -549,27 +569,127 @@
       tbody.innerHTML = slice.map(d => {
         const fileIdView = d.idFileDaKy || d.idFileGoc;
         const badge = d.trangThai === "Đã ký" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
+        const noteText = String(d.ghiChu || "").trim();
+        const hasNote = noteText.length > 0;
+        const rowClass = hasNote
+          ? "bg-amber-50/90 hover:bg-amber-100/70 transition"
+          : "hover:bg-slate-50 transition";
+        const firstCellBorder = hasNote ? "border-l-4 border-l-amber-400" : "";
+
+        const noteCellHtml = canEdit
+          ? `<div class="flex items-center gap-1.5">
+               <input type="text"
+                 id="note-input-${escapeHtml_(d.id)}"
+                 value="${escapeHtml_(noteText)}"
+                 placeholder="Thêm ghi chú..."
+                 oninput="onNoteInput_('${escapeHtml_(d.id)}', this)"
+                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); luuGhiChuNhanh('${escapeHtml_(d.id)}'); }"
+                 class="w-full min-w-[140px] px-2.5 py-1.5 rounded-lg border text-[11.5px] outline-none transition ${
+                   hasNote
+                     ? 'border-amber-300 bg-white text-amber-900 font-semibold focus:border-amber-500'
+                     : 'border-slate-200 bg-slate-50/80 text-slate-700 focus:bg-white focus:border-sky-500'
+                 }">
+               <button type="button"
+                 id="btn-save-note-${escapeHtml_(d.id)}"
+                 onclick="luuGhiChuNhanh('${escapeHtml_(d.id)}')"
+                 class="hidden shrink-0 px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-bold shadow-xs transition">
+                 Lưu
+               </button>
+             </div>`
+          : (hasNote
+              ? `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold text-[11px]">${escapeHtml_(noteText)}</span>`
+              : `<span class="text-slate-300">---</span>`);
 
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">${d.soKyHieu || "---"}</td>
-            <td class="p-3 whitespace-nowrap">${d.ngayBanHanh || "---"}</td>
-            <td class="p-3 font-semibold text-slate-800">${d.trichYeu}</td>
-            <td class="p-3">${d.donViSoan}</td>
-            <td class="p-3 font-semibold text-sky-800">${d.nguoiKy || '<span class="text-slate-400 font-normal">---</span>'}</td>
+          <tr id="row-vb-${escapeHtml_(d.id)}" class="${rowClass}">
+            <td id="cell0-vb-${escapeHtml_(d.id)}" class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap ${firstCellBorder}">${escapeHtml_(d.soKyHieu || "---")}</td>
+            <td class="p-3 whitespace-nowrap">${escapeHtml_(d.ngayBanHanh || "---")}</td>
+            <td class="p-3 font-semibold text-slate-800">${escapeHtml_(d.trichYeu)}</td>
+            <td class="p-3">${escapeHtml_(d.donViSoan)}</td>
+            <td class="p-3 font-semibold text-sky-800">${d.nguoiKy ? escapeHtml_(d.nguoiKy) : '<span class="text-slate-400 font-normal">---</span>'}</td>
+            <td class="p-3">${noteCellHtml}</td>
             <td class="p-3 text-center whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${badge}">${d.trangThai}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${badge}">${escapeHtml_(d.trangThai)}</span>
             </td>
             <td class="p-3 text-center whitespace-nowrap space-x-1">
-              ${fileIdView ? `<button onclick="xemHoacTaiFile('${fileIdView}', false)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Xem PDF"><i class="fa-regular fa-eye"></i></button>` : ""}
-              ${fileIdView ? `<button onclick="xemHoacTaiFile('${fileIdView}', true)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Tải PDF"><i class="fa-solid fa-download"></i></button>` : ""}
-              ${canSignRole && d.trangThai === "Chờ ký" && d.idFileGoc ? `<button onclick="moModalKySoTuSheet('${d.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">Ký</button>` : ""}
-              ${canEdit ? `<button onclick="moSuaVanBan('${d.id}')" class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Cập nhật văn bản"><i class="fa-regular fa-pen-to-square"></i></button>` : ""}
-              ${canEdit ? `<button onclick="xoaVanBan('${d.id}', '${(d.soKyHieu || "").replace(/'/g, "\'")}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa văn bản"><i class="fa-regular fa-trash-can"></i></button>` : ""}
+              ${fileIdView ? `<button onclick="xemHoacTaiFile('${escapeHtml_(fileIdView)}', false)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Xem PDF"><i class="fa-regular fa-eye"></i></button>` : ""}
+              ${fileIdView ? `<button onclick="xemHoacTaiFile('${escapeHtml_(fileIdView)}', true)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Tải PDF"><i class="fa-solid fa-download"></i></button>` : ""}
+              ${canSignRole && d.trangThai === "Chờ ký" && d.idFileGoc ? `<button onclick="moModalKySoTuSheet('${escapeHtml_(d.id)}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">Ký</button>` : ""}
+              ${canEdit ? `<button onclick="moSuaVanBan('${escapeHtml_(d.id)}')" class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Cập nhật văn bản"><i class="fa-regular fa-pen-to-square"></i></button>` : ""}
+              ${canEdit ? `<button onclick="xoaVanBan('${escapeHtml_(d.id)}', '${(d.soKyHieu || "").replace(/'/g, "\\'")}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa văn bản"><i class="fa-regular fa-trash-can"></i></button>` : ""}
             </td>
           </tr>
         `;
       }).join("");
+    }
+
+    // --- XỬ LÝ GHI CHÚ TRỰC TIẾP TRÊN HÀNG ---
+    function onNoteInput_(docId, inputEl) {
+      const doc = allDocs.find(x => x.id === docId);
+      const original = String((doc && doc.ghiChu) || "").trim();
+      const current = String(inputEl.value || "").trim();
+      const saveBtn = document.getElementById("btn-save-note-" + docId);
+      if (saveBtn) {
+        saveBtn.classList.toggle("hidden", current === original);
+      }
+    }
+
+    async function luuGhiChuNhanh(docId) {
+      const inputEl = document.getElementById("note-input-" + docId);
+      const saveBtn = document.getElementById("btn-save-note-" + docId);
+      if (!inputEl || !saveBtn) return;
+
+      const newNote = String(inputEl.value || "").trim();
+      const prevHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+
+      try {
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "UPDATE_NOTE",
+            email: getUserEmail_(),
+            data: { id: docId, ghiChu: newNote }
+          })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message);
+
+        // Cập nhật trạng thái local & highlight hàng ngay lập tức
+        const doc = allDocs.find(x => x.id === docId);
+        if (doc) doc.ghiChu = newNote;
+
+        const tr = document.getElementById("row-vb-" + docId);
+        const cell0 = document.getElementById("cell0-vb-" + docId);
+        const hasNote = newNote.length > 0;
+        if (tr) {
+          tr.className = hasNote
+            ? "bg-amber-50/90 hover:bg-amber-100/70 transition"
+            : "hover:bg-slate-50 transition";
+        }
+        if (cell0) {
+          cell0.classList.toggle("border-l-4", hasNote);
+          cell0.classList.toggle("border-l-amber-400", hasNote);
+        }
+        inputEl.className = `w-full min-w-[140px] px-2.5 py-1.5 rounded-lg border text-[11.5px] outline-none transition ${
+          hasNote
+            ? 'border-amber-300 bg-white text-amber-900 font-semibold focus:border-amber-500'
+            : 'border-slate-200 bg-slate-50/80 text-slate-700 focus:bg-white focus:border-sky-500'
+        }`;
+
+        saveBtn.classList.add("hidden");
+        Swal.fire({
+          toast: true, position: "top-end", icon: "success",
+          title: "Đã lưu ghi chú!", showConfirmButton: false, timer: 1400
+        });
+      } catch (err) {
+        Swal.fire("Lỗi lưu ghi chú", err.message, "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = prevHtml;
+      }
     }
 
     function doiTrang(delta) {
@@ -640,6 +760,7 @@
       document.getElementById("vb_nguoiky").value = d.nguoiKy || "";
       document.getElementById("vb_trangthai").value = d.trangThai;
       document.getElementById("vb_trichyeu").value = d.trichYeu;
+      document.getElementById("vb_ghichu").value = d.ghiChu || "";
       switchTab("tab-save");
     }
 
@@ -649,6 +770,7 @@
       document.getElementById("vb_file").value = "";
       document.getElementById("vb_trichyeu").value = "";
       document.getElementById("vb_nguoiky").value = "";
+      document.getElementById("vb_ghichu").value = "";
       document.getElementById("vb_trangthai").value = "Chờ ký";
       document.getElementById("lbl-drop-file").innerText = "Kéo thả file PDF vào đây hoặc bấm để chọn";
       document.getElementById("lbl-file-req").classList.remove("hidden");
@@ -659,6 +781,9 @@
 
     async function luuVanBan(e) {
       e.preventDefault();
+      if (!["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro)) {
+        return Swal.fire("Không có quyền", "Tài khoản của bạn chỉ có quyền tra cứu văn bản.", "warning");
+      }
       const id = document.getElementById("vb_id").value;
       if (!id && !pendingUploadFile) return Swal.fire("Thiếu file", "Vui lòng tải lên file PDF!", "warning");
 
@@ -686,6 +811,7 @@
               nguoiKy: document.getElementById("vb_nguoiky").value.trim(),
               trangThai: document.getElementById("vb_trangthai").value,
               trichYeu: document.getElementById("vb_trichyeu").value.trim(),
+              ghiChu: document.getElementById("vb_ghichu").value.trim(),
               fileBase64, fileName
             }
           })
@@ -703,12 +829,16 @@
 
     // --- TAB 3: TRÌNH KÝ VĂN BẢN ---
     async function xuLyTrinhKy(mode) {
+      if (!["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro)) {
+        return Swal.fire("Không có quyền", "Tài khoản của bạn không có quyền trình ký văn bản.", "warning");
+      }
       const loai = document.getElementById("tk_loai").value;
       const so = document.getElementById("tk_so").value.trim();
       const ngay = document.getElementById("tk_ngay").value;
       const donvi = document.getElementById("tk_donvi").value.trim();
       const nguoiky = document.getElementById("tk_nguoiky").value.trim();
       const trichyeu = document.getElementById("tk_trichyeu").value.trim();
+      const ghichu = document.getElementById("tk_ghichu").value.trim();
 
       if (!so || !ngay || !donvi || !trichyeu) return Swal.fire("Thiếu thông tin", "Vui lòng nhập đầy đủ Số/Ký hiệu, Ngày ban hành, Đơn vị và Trích yếu!", "warning");
       if (!pendingTrinhKyFile) return Swal.fire("Thiếu file PDF", "Vui lòng tải lên tệp PDF cần trình ký!", "warning");
@@ -726,7 +856,8 @@
               data: {
                 soKyHieu: so, ngayBanHanh: ngay, loaiVanBan: loai,
                 donViSoan: donvi, nguoiKy: nguoiky, trangThai: "Chờ ký",
-                trichYeu: trichyeu, fileBase64, fileName: pendingTrinhKyFile.name
+                trichYeu: trichyeu, ghiChu: ghichu,
+                fileBase64, fileName: pendingTrinhKyFile.name
               }
             })
           });
@@ -744,7 +875,8 @@
           isNewSelfSign: true,
           soKyHieu: so, ngayBanHanh: ngay, loaiVanBan: loai,
           donViSoan: donvi, nguoiKy: nguoiky,
-          trichYeu: trichyeu, originalFileName: pendingTrinhKyFile.name
+          trichYeu: trichyeu, ghiChu: ghichu,
+          originalFileName: pendingTrinhKyFile.name
         };
         const buf = await pendingTrinhKyFile.arrayBuffer();
         await moKhungKyPdf_(new Uint8Array(buf), so || trichyeu);
@@ -756,6 +888,7 @@
       document.getElementById("tk_file").value = "";
       document.getElementById("tk_trichyeu").value = "";
       document.getElementById("tk_nguoiky").value = "";
+      document.getElementById("tk_ghichu").value = "";
       document.getElementById("lbl-tk-file").innerText = "Kéo thả file PDF vào đây hoặc bấm để chọn";
     }
 
@@ -954,6 +1087,7 @@
               nguoiKy: activeSignDoc.nguoiKy,
               trangThai: "Đã ký",
               trichYeu: activeSignDoc.trichYeu,
+              ghiChu: activeSignDoc.ghiChu || "",
               fileBase64: signedBase64,
               fileName: cleanName + "_DA_KY.pdf"
             }
