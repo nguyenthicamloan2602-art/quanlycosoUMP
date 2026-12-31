@@ -28,6 +28,8 @@
       user-select: none; touch-action: none; background: rgba(2,132,199,0.05);
     }
     .sig-overlay img { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-mesh min-h-screen flex flex-col lg:flex-row text-slate-800">
@@ -95,49 +97,28 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 1: DANH SÁCH VĂN BẢN                                 -->
+    <!-- TAB 1: DANH SÁCH VĂN BẢN (CHIA THEO TAB LOẠI VĂN BẢN)    -->
     <!-- ======================================================== -->
     <section id="tab-list" class="space-y-4">
-      <!-- 3 THẺ THỐNG KÊ -->
-      <div class="grid grid-cols-3 gap-3 sm:gap-4">
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-[11px] font-bold text-slate-400 uppercase">Tổng văn bản</p>
-          <p id="stat-total" class="text-2xl font-black text-slate-800 mt-1">0</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-[11px] font-bold text-amber-600 uppercase">Chờ ký</p>
-          <p id="stat-pending" class="text-2xl font-black text-amber-600 mt-1">0</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="text-[11px] font-bold text-emerald-600 uppercase">Đã ký</p>
-          <p id="stat-signed" class="text-2xl font-black text-emerald-600 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- BỘ LỌC & BẢNG -->
       <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
-          <input type="text" id="flt-search" oninput="currentPage=1; renderTable();" placeholder="Tìm số/ký hiệu, trích yếu, đơn vị..." class="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
-          <select id="flt-type" onchange="currentPage=1; renderTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white font-semibold outline-none">
-            <option value="ALL">Tất cả loại văn bản</option>
-          </select>
-          <select id="flt-status" onchange="currentPage=1; renderTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white font-semibold outline-none">
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="Chờ ký">Chờ ký</option>
-            <option value="Đã ký">Đã ký</option>
-          </select>
-          <input type="date" id="flt-from" onchange="currentPage=1; renderTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none" title="Từ ngày ban hành">
-          <input type="date" id="flt-to" onchange="currentPage=1; renderTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none" title="Đến ngày ban hành">
+        <!-- THANH TAB LOẠI VĂN BẢN + Ô TÌM KIẾM NHANH -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div id="type-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+            <span class="text-xs text-slate-400">Đang tải danh mục...</span>
+          </div>
+          <div class="relative shrink-0 w-full md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="flt-search" oninput="currentPage=1; renderTable();" placeholder="Tìm số, trích yếu, đơn vị..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
+          </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[780px]">
+          <table class="w-full text-left text-xs min-w-[760px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
                 <th class="p-3">Số / Ký hiệu</th>
                 <th class="p-3">Ngày BH</th>
-                <th class="p-3">Loại VB</th>
-                <th class="p-3 min-w-[220px]">Trích yếu</th>
+                <th class="p-3 min-w-[240px]">Trích yếu</th>
                 <th class="p-3">Đơn vị soạn</th>
                 <th class="p-3">Người ký</th>
                 <th class="p-3 text-center">Trạng thái</th>
@@ -145,7 +126,7 @@
               </tr>
             </thead>
             <tbody id="tbody-vb" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="8" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
+              <tr><td colspan="7" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
             </tbody>
           </table>
         </div>
@@ -162,7 +143,7 @@
     </section>
 
     <!-- ======================================================== -->
-    <!-- TAB 2: LƯU VĂN BẢN (LƯU TRỮ / CẬP NHẬT BẢN CHÍNH THỨC)   -->
+    <!-- TAB 2: LƯU VĂN BẢN (LƯU TRỮ / CẬP NHẬT VĂN BẢN)          -->
     <!-- ======================================================== -->
     <section id="tab-save" class="hidden max-w-3xl mx-auto">
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -195,15 +176,16 @@
               <input type="date" id="vb_ngay" required class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500">
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Đơn vị soạn *</label>
-              <select id="vb_donvi" required class="w-full p-2.5 border rounded-xl bg-white outline-none"></select>
+              <label class="block font-bold text-slate-700 mb-1">Đơn vị soạn * <span class="text-[10px] font-normal text-slate-400">(Gõ để lọc nhanh)</span></label>
+              <input type="text" id="vb_donvi" list="dl-donvi" required placeholder="Chọn hoặc nhập đơn vị..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-sky-500">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Người ký <span class="text-[10px] font-normal text-slate-400">(Không bắt buộc)</span></label>
-              <select id="vb_nguoiky" class="w-full p-2.5 border rounded-xl bg-white outline-none"></select>
+              <label class="block font-bold text-slate-700 mb-1">Người ký <span class="text-[10px] font-normal text-slate-400">(Tự nhập hoặc bấm tag bên dưới)</span></label>
+              <input type="text" id="vb_nguoiky" list="dl-nguoiky" placeholder="Nhập tên người ký hoặc chọn tag..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-sky-500">
+              <div id="tags-nguoiky-vb" class="flex flex-wrap gap-1.5 mt-1.5"></div>
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Trạng thái *</label>
@@ -238,7 +220,7 @@
     </section>
 
     <!-- ======================================================== -->
-    <!-- TAB 3: TRÌNH KÝ VĂN BẢN (TỰ KÝ NGAY HOẶC CHUYỂN NGƯỜI KÝ)-->
+    <!-- TAB 3: TRÌNH KÝ VĂN BẢN (TỰ KÝ NGAY HOẶC LƯU CHỜ KÝ)    -->
     <!-- ======================================================== -->
     <section id="tab-sign-flow" class="hidden max-w-3xl mx-auto">
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -246,7 +228,7 @@
           <h3 class="font-black text-sm uppercase text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-file-signature text-emerald-600"></i> Trình ký văn bản
           </h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Tải bản PDF lên để <b>tự ký đóng dấu ngay</b> hoặc <b>chuyển sang trạng thái Chờ ký</b> cho người ký duyệt.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Tải bản PDF lên để <b>tự ký đóng dấu ngay</b> hoặc <b>chuyển sang trạng thái Chờ ký</b>.</p>
         </div>
 
         <form id="form-trinh-ky" class="space-y-3.5 text-xs">
@@ -267,14 +249,15 @@
               <input type="date" id="tk_ngay" required class="w-full p-2.5 border rounded-xl bg-slate-50 outline-none focus:border-sky-500">
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Đơn vị soạn *</label>
-              <select id="tk_donvi" required class="w-full p-2.5 border rounded-xl bg-white outline-none"></select>
+              <label class="block font-bold text-slate-700 mb-1">Đơn vị soạn * <span class="text-[10px] font-normal text-slate-400">(Gõ để lọc nhanh)</span></label>
+              <input type="text" id="tk_donvi" list="dl-donvi" required placeholder="Chọn hoặc nhập đơn vị..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-sky-500">
             </div>
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Người ký <span class="text-[10px] font-normal text-slate-400">(Để trống nếu tự ký hoặc không chỉ định cụ thể)</span></label>
-            <select id="tk_nguoiky" class="w-full p-2.5 border rounded-xl bg-white outline-none"></select>
+            <label class="block font-bold text-slate-700 mb-1">Người ký <span class="text-[10px] font-normal text-slate-400">(Gắn tag lưu trữ — có thể tự nhập hoặc bấm chọn)</span></label>
+            <input type="text" id="tk_nguoiky" list="dl-nguoiky" placeholder="Nhập tên người ký hoặc chọn tag..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-sky-500">
+            <div id="tags-nguoiky-tk" class="flex flex-wrap gap-1.5 mt-1.5"></div>
           </div>
 
           <div>
@@ -296,13 +279,17 @@
               <i class="fa-solid fa-signature"></i> Tự ký ngay
             </button>
             <button type="button" onclick="xuLyTrinhKy('SEND_SIGNER')" class="py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black shadow-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-paper-plane"></i> Chuyển người ký (Chờ ký)
+              <i class="fa-solid fa-paper-plane"></i> Lưu Chờ ký
             </button>
           </div>
         </form>
       </div>
     </section>
   </main>
+
+  <!-- DATALISTS DÙNG CHUNG -->
+  <datalist id="dl-donvi"></datalist>
+  <datalist id="dl-nguoiky"></datalist>
 
   <!-- MODAL KÝ SỐ ĐƠN GIẢN -->
   <div id="modal-sign" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-4">
@@ -355,7 +342,7 @@
   <script src="./config.js"></script>
   <script>
     // DÁN LINK WEB APP CỦA PROJECT APPS SCRIPT QUẢN LÝ VĂN BẢN VÀO ĐÂY
-    const VANBAN_API_URL = "https://script.google.com/macros/s/AKfycbxXZqRRG31Fc3eCmmrqVf7NV9VtSDb5MCWdM_woVyX2x-gh8lrLYTsYXW3U0DccBbutxw/exec";
+    const VANBAN_API_URL = "DAN_LINK_WEB_APP_VAN_BAN_VAO_DAY";
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -364,13 +351,14 @@
     let allDocs = [];
     let danhMuc = { loaiVanBan: [], donVi: [], nguoiKy: [], kyHieuMap: {} };
     let nextNumbers = {};
+    let activeTypeTab = "";
     let currentPage = 1;
-    const PAGE_SIZE = 10;
+    const PAGE_SIZE = 12;
     let pendingUploadFile = null;
     let pendingTrinhKyFile = null;
 
     // Biến ký số
-    let activeSignDoc = null; // Nếu có .isNewSelfSign = true -> ký xong sẽ gọi CREATE_DOC trạng thái Đã ký
+    let activeSignDoc = null;
     let pdfDoc = null, signCurPage = 1, totalPages = 0;
     let sigDataUrl = null, sigAspectRatio = 0.45, currentWidth = 160;
     const RENDER_SCALE = 1.5;
@@ -407,10 +395,12 @@
 
       if (tabId === "tab-save" && !document.getElementById("vb_id").value) {
         document.getElementById("vb_ngay").value = new Date().toISOString().split("T")[0];
+        if (activeTypeTab) document.getElementById("vb_loai").value = activeTypeTab;
         tuDienSoTheoLoai("vb_loai", "vb_so", "vb_id");
       }
       if (tabId === "tab-sign-flow") {
         document.getElementById("tk_ngay").value = new Date().toISOString().split("T")[0];
+        if (activeTypeTab) document.getElementById("tk_loai").value = activeTypeTab;
         tuDienSoTheoLoai("tk_loai", "tk_so", "");
       }
     }
@@ -435,7 +425,7 @@
 
     async function taiDuLieu() {
       const tbody = document.getElementById("tbody-vb");
-      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1 text-sky-600"></i> Đang đồng bộ dữ liệu...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1 text-sky-600"></i> Đang đồng bộ dữ liệu...</td></tr>`;
       try {
         const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&t=${Date.now()}`);
         const data = await res.json();
@@ -446,6 +436,10 @@
         allDocs = data.docs || [];
         nextNumbers = data.nextNumbers || {};
 
+        if (!activeTypeTab || !danhMuc.loaiVanBan.includes(activeTypeTab)) {
+          activeTypeTab = danhMuc.loaiVanBan[0] || "";
+        }
+
         document.getElementById("lbl-user-name").innerText = serverPerm.hoTen || getUserEmail_();
         document.getElementById("lbl-user-role").innerText = `Vai trò: ${serverPerm.vaiTro}`;
 
@@ -454,28 +448,67 @@
         document.getElementById("nav-tab-sign-flow").classList.toggle("hidden", !canWrite);
 
         napDropdownDanhMuc();
-        renderStats();
+        renderTypeTabs();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
       }
     }
 
     function napDropdownDanhMuc() {
-      const fill = (id, arr, firstOpt) => {
+      const fillSelect = (id, arr) => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
-        el.innerHTML = (firstOpt || "") + arr.map(x => `<option value="${x}">${x}</option>`).join("");
+        el.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join("");
         if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
       };
-      fill("flt-type", danhMuc.loaiVanBan, `<option value="ALL">Tất cả loại văn bản</option>`);
-      fill("vb_loai", danhMuc.loaiVanBan, "");
-      fill("tk_loai", danhMuc.loaiVanBan, "");
-      fill("vb_donvi", danhMuc.donVi, "");
-      fill("tk_donvi", danhMuc.donVi, "");
-      fill("vb_nguoiky", danhMuc.nguoiKy, `<option value="">-- Không chọn --</option>`);
-      fill("tk_nguoiky", danhMuc.nguoiKy, `<option value="">-- Không chọn / Tự ký --</option>`);
+      fillSelect("vb_loai", danhMuc.loaiVanBan);
+      fillSelect("tk_loai", danhMuc.loaiVanBan);
+
+      document.getElementById("dl-donvi").innerHTML = (danhMuc.donVi || []).map(x => `<option value="${x}"></option>`).join("");
+      document.getElementById("dl-nguoiky").innerHTML = (danhMuc.nguoiKy || []).map(x => `<option value="${x}"></option>`).join("");
+
+      renderSignerTags_("tags-nguoiky-vb", "vb_nguoiky");
+      renderSignerTags_("tags-nguoiky-tk", "tk_nguoiky");
+    }
+
+    function renderSignerTags_(containerId, inputId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = (danhMuc.nguoiKy || []).map(name => `
+        <button type="button" onclick="document.getElementById('${inputId}').value='${name.replace(/'/g, "\'")}'"
+          class="px-2 py-0.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-full text-[10.5px] font-bold transition">
+          + ${name}
+        </button>
+      `).join("");
+    }
+
+    function renderTypeTabs() {
+      const bar = document.getElementById("type-tabs-bar");
+      if (!bar) return;
+      bar.innerHTML = (danhMuc.loaiVanBan || []).map(loai => {
+        const count = allDocs.filter(d => d.loaiVanBan === loai).length;
+        const isActive = (loai === activeTypeTab);
+        return `
+          <button type="button" onclick="chonTabLoai('${loai.replace(/'/g, "\'")}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'bg-slate-100/80 text-slate-600 hover:bg-sky-50 hover:text-sky-700'
+            }">
+            <span>${loai}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-white text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function chonTabLoai(loai) {
+      activeTypeTab = loai;
+      currentPage = 1;
+      renderTypeTabs();
+      renderTable();
     }
 
     function tuDienSoTheoLoai(loaiId, soId, hiddenId) {
@@ -486,25 +519,11 @@
       }
     }
 
-    function renderStats() {
-      document.getElementById("stat-total").innerText = allDocs.length;
-      document.getElementById("stat-pending").innerText = allDocs.filter(d => d.trangThai === "Chờ ký").length;
-      document.getElementById("stat-signed").innerText = allDocs.filter(d => d.trangThai === "Đã ký").length;
-    }
-
     function getFilteredDocs_() {
       const kw = (document.getElementById("flt-search").value || "").toLowerCase().trim();
-      const loai = document.getElementById("flt-type").value;
-      const st = document.getElementById("flt-status").value;
-      const from = document.getElementById("flt-from").value;
-      const to = document.getElementById("flt-to").value;
-
       return allDocs.filter(d => {
+        if (activeTypeTab && d.loaiVanBan !== activeTypeTab) return false;
         if (kw && !`${d.soKyHieu} ${d.trichYeu} ${d.donViSoan} ${d.nguoiKy}`.toLowerCase().includes(kw)) return false;
-        if (loai !== "ALL" && d.loaiVanBan !== loai) return false;
-        if (st !== "ALL" && d.trangThai !== st) return false;
-        if (from && d.ngayBanHanh && d.ngayBanHanh < from) return false;
-        if (to && d.ngayBanHanh && d.ngayBanHanh > to) return false;
         return true;
       });
     }
@@ -515,12 +534,12 @@
       if (currentPage > totalPagesList) currentPage = totalPagesList;
       const slice = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-      document.getElementById("lbl-paging-info").innerText = `Hiển thị ${slice.length} / ${list.length} văn bản`;
+      document.getElementById("lbl-paging-info").innerText = `Hiển thị ${slice.length} / ${list.length} văn bản (${activeTypeTab})`;
       document.getElementById("lbl-page-num").innerText = `${currentPage} / ${totalPagesList}`;
 
       const tbody = document.getElementById("tbody-vb");
       if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Không có văn bản nào phù hợp.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">Chưa có văn bản nào trong mục "${activeTypeTab}".</td></tr>`;
         return;
       }
 
@@ -535,7 +554,6 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">${d.soKyHieu || "---"}</td>
             <td class="p-3 whitespace-nowrap">${d.ngayBanHanh || "---"}</td>
-            <td class="p-3 whitespace-nowrap">${d.loaiVanBan}</td>
             <td class="p-3 font-semibold text-slate-800">${d.trichYeu}</td>
             <td class="p-3">${d.donViSoan}</td>
             <td class="p-3 font-semibold text-sky-800">${d.nguoiKy || '<span class="text-slate-400 font-normal">---</span>'}</td>
@@ -545,9 +563,9 @@
             <td class="p-3 text-center whitespace-nowrap space-x-1">
               ${fileIdView ? `<button onclick="xemHoacTaiFile('${fileIdView}', false)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Xem PDF"><i class="fa-regular fa-eye"></i></button>` : ""}
               ${fileIdView ? `<button onclick="xemHoacTaiFile('${fileIdView}', true)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Tải PDF"><i class="fa-solid fa-download"></i></button>` : ""}
-              ${canEdit && d.trangThai !== "Đã ký" ? `<button onclick="moSuaVanBan('${d.id}')" class="px-2 py-1 bg-sky-50 text-sky-700 rounded-lg font-bold" title="Sửa / Cập nhật bản chính thức"><i class="fa-regular fa-pen-to-square"></i></button>` : ""}
               ${canSignRole && d.trangThai === "Chờ ký" && d.idFileGoc ? `<button onclick="moModalKySoTuSheet('${d.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">Ký</button>` : ""}
-              ${canEdit ? `<button onclick="anVanBan('${d.id}')" class="px-2 py-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Ẩn văn bản"><i class="fa-regular fa-eye-slash"></i></button>` : ""}
+              ${canEdit ? `<button onclick="moSuaVanBan('${d.id}')" class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Cập nhật văn bản"><i class="fa-regular fa-pen-to-square"></i></button>` : ""}
+              ${canEdit ? `<button onclick="xoaVanBan('${d.id}', '${(d.soKyHieu || "").replace(/'/g, "\'")}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa văn bản"><i class="fa-regular fa-trash-can"></i></button>` : ""}
             </td>
           </tr>
         `;
@@ -644,14 +662,15 @@
       const id = document.getElementById("vb_id").value;
       if (!id && !pendingUploadFile) return Swal.fire("Thiếu file", "Vui lòng tải lên file PDF!", "warning");
 
-      let fileBase64 = "", fileName = "";
-      if (pendingUploadFile) {
-        fileName = pendingUploadFile.name;
-        fileBase64 = await fileToBase64_(pendingUploadFile);
-      }
-
       Swal.fire({ title: "Đang lưu văn bản...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
+        let fileBase64 = "", fileName = "";
+        if (pendingUploadFile) {
+          fileName = pendingUploadFile.name;
+          fileBase64 = await fileToBase64_(pendingUploadFile);
+        }
+
+        const loai = document.getElementById("vb_loai").value;
         const res = await fetch(VANBAN_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -662,9 +681,9 @@
               id,
               soKyHieu: document.getElementById("vb_so").value.trim(),
               ngayBanHanh: document.getElementById("vb_ngay").value,
-              loaiVanBan: document.getElementById("vb_loai").value,
-              donViSoan: document.getElementById("vb_donvi").value,
-              nguoiKy: document.getElementById("vb_nguoiky").value,
+              loaiVanBan: loai,
+              donViSoan: document.getElementById("vb_donvi").value.trim(),
+              nguoiKy: document.getElementById("vb_nguoiky").value.trim(),
               trangThai: document.getElementById("vb_trangthai").value,
               trichYeu: document.getElementById("vb_trichyeu").value.trim(),
               fileBase64, fileName
@@ -674,6 +693,7 @@
         const json = await res.json();
         Swal.close();
         if (!json.success) throw new Error(json.message);
+        activeTypeTab = loai;
         resetFormLuu();
         Swal.fire({ icon: "success", title: json.message, timer: 1400, showConfirmButton: false });
         switchTab("tab-list");
@@ -681,20 +701,20 @@
       } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
     }
 
-    // --- TAB 3: TRÌNH KÝ VĂN BẢN (TỰ KÝ HOẶC CHUYỂN NGƯỜI KÝ) ---
+    // --- TAB 3: TRÌNH KÝ VĂN BẢN ---
     async function xuLyTrinhKy(mode) {
       const loai = document.getElementById("tk_loai").value;
       const so = document.getElementById("tk_so").value.trim();
       const ngay = document.getElementById("tk_ngay").value;
-      const donvi = document.getElementById("tk_donvi").value;
-      const nguoiky = document.getElementById("tk_nguoiky").value;
+      const donvi = document.getElementById("tk_donvi").value.trim();
+      const nguoiky = document.getElementById("tk_nguoiky").value.trim();
       const trichyeu = document.getElementById("tk_trichyeu").value.trim();
 
-      if (!so || !ngay || !trichyeu) return Swal.fire("Thiếu thông tin", "Vui lòng nhập Số/Ký hiệu, Ngày ban hành và Trích yếu!", "warning");
+      if (!so || !ngay || !donvi || !trichyeu) return Swal.fire("Thiếu thông tin", "Vui lòng nhập đầy đủ Số/Ký hiệu, Ngày ban hành, Đơn vị và Trích yếu!", "warning");
       if (!pendingTrinhKyFile) return Swal.fire("Thiếu file PDF", "Vui lòng tải lên tệp PDF cần trình ký!", "warning");
 
       if (mode === "SEND_SIGNER") {
-        Swal.fire({ title: "Đang chuyển trình ký...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: "Đang lưu Chờ ký...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         try {
           const fileBase64 = await fileToBase64_(pendingTrinhKyFile);
           const res = await fetch(VANBAN_API_URL, {
@@ -713,17 +733,17 @@
           const json = await res.json();
           Swal.close();
           if (!json.success) throw new Error(json.message);
+          activeTypeTab = loai;
           resetFormTrinhKy_();
-          Swal.fire({ icon: "success", title: "Đã chuyển trình ký!", text: json.message, timer: 1500, showConfirmButton: false });
+          Swal.fire({ icon: "success", title: "Đã lưu Chờ ký!", text: json.message, timer: 1500, showConfirmButton: false });
           switchTab("tab-list");
           taiDuLieu();
         } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
       } else {
-        // Tự ký ngay trên trình duyệt rồi lưu thẳng bản Đã ký
         activeSignDoc = {
           isNewSelfSign: true,
           soKyHieu: so, ngayBanHanh: ngay, loaiVanBan: loai,
-          donViSoan: donvi, nguoiKy: nguoiky || serverPerm.hoTen || getUserEmail_(),
+          donViSoan: donvi, nguoiKy: nguoiky,
           trichYeu: trichyeu, originalFileName: pendingTrinhKyFile.name
         };
         const buf = await pendingTrinhKyFile.arrayBuffer();
@@ -735,22 +755,29 @@
       pendingTrinhKyFile = null;
       document.getElementById("tk_file").value = "";
       document.getElementById("tk_trichyeu").value = "";
+      document.getElementById("tk_nguoiky").value = "";
       document.getElementById("lbl-tk-file").innerText = "Kéo thả file PDF vào đây hoặc bấm để chọn";
     }
 
-    async function anVanBan(docId) {
+    // --- XÓA VĂN BẢN ---
+    async function xoaVanBan(docId, soKyHieu) {
       const cf = await Swal.fire({
-        title: "Ẩn văn bản?",
-        text: "Văn bản sẽ được đánh dấu ẩn (không xóa dữ liệu gốc).",
-        icon: "warning", showCancelButton: true, confirmButtonText: "Ẩn ngay"
+        title: `Xóa văn bản ${soKyHieu || ""}?`,
+        text: "Dòng văn bản sẽ bị xóa khỏi sổ và tệp PDF sẽ được chuyển vào Thùng rác Drive (có thể khôi phục trong 30 ngày).",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#e11d48",
+        confirmButtonText: "Xóa văn bản",
+        cancelButtonText: "Hủy"
       });
       if (!cf.isConfirmed) return;
-      Swal.fire({ title: "Đang xử lý...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      Swal.fire({ title: "Đang xóa văn bản...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await fetch(VANBAN_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "HIDE_DOC", email: getUserEmail_(), data: { id: docId } })
+          body: JSON.stringify({ action: "DELETE_DOC", email: getUserEmail_(), data: { id: docId } })
         });
         const json = await res.json();
         Swal.close();
@@ -954,6 +981,7 @@
 
         dongModalSign();
         if (activeSignDoc.isNewSelfSign) {
+          activeTypeTab = activeSignDoc.loaiVanBan;
           resetFormTrinhKy_();
           switchTab("tab-list");
         }
