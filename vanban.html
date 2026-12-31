@@ -475,8 +475,19 @@
       return s;
     }
 
-    function isAdminSide_() {
+    // Văn phòng Đoàn - Hội (Admin, Văn thư, Người ký, CTV): được Tra cứu văn bản & Luân chuyển với tất cả đơn vị
+    function isOfficeStaff_() {
+      return ["Admin", "Văn thư", "Người ký", "CTV"].includes(serverPerm.vaiTro);
+    }
+
+    // Quyền thêm/cập nhật/xóa văn bản trong sổ
+    function canManageDocs_() {
       return ["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro);
+    }
+
+    // Giữ alias tương thích cho phân hệ Luân chuyển (Admin & CTV đều dùng chung hộp thư Văn phòng)
+    function isAdminSide_() {
+      return isOfficeStaff_();
     }
 
     function getDisplayName_() {
@@ -489,7 +500,9 @@
 
     function quayLaiPortal() {
       const from = new URLSearchParams(window.location.search).get("from");
-      window.location.href = (from === "user") ? "portal-user.html" : "portal-admin.html";
+      if (from === "user") window.location.href = "portal-user.html";
+      else if (from === "ctv") window.location.href = "portal-ctv.html";
+      else window.location.href = "portal-admin.html";
     }
 
     function toggleMobileSidebar(show) {
@@ -501,7 +514,7 @@
       const btnThem = document.getElementById("btn-them-vb");
       const btnGuiLC = document.getElementById("btn-gui-lc");
       if (activeMainTab === "tab-list") {
-        btnThem.classList.toggle("hidden", !isAdminSide_());
+        btnThem.classList.toggle("hidden", !canManageDocs_());
         btnGuiLC.classList.add("hidden");
       } else {
         btnThem.classList.add("hidden");
@@ -509,7 +522,28 @@
       }
     }
 
+    function applyRoleVisibility_() {
+      const isOffice = isOfficeStaff_();
+      const navList = document.getElementById("nav-tab-list");
+      const secList = document.getElementById("tab-list");
+
+      if (!isOffice) {
+        // User đơn vị: ẩn hoàn toàn mục Tra cứu văn bản, chỉ dùng Luân chuyển văn bản
+        if (navList) navList.classList.add("hidden");
+        if (secList) secList.classList.add("hidden");
+        if (activeMainTab !== "tab-transfer") {
+          switchTab("tab-transfer");
+        }
+      } else {
+        if (navList) navList.classList.remove("hidden");
+      }
+      updateTopbarButtons_();
+    }
+
     function switchTab(tabId) {
+      if (tabId === "tab-list" && !isOfficeStaff_() && serverPerm.vaiTro) {
+        tabId = "tab-transfer";
+      }
       activeMainTab = tabId;
       toggleMobileSidebar(false);
       const titles = {
@@ -533,9 +567,18 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get("from");
       try {
-        sessionUser = JSON.parse(sessionStorage.getItem("ump_admin_user") || sessionStorage.getItem("ump_user") || "{}");
+        if (from === "user") {
+          sessionUser = JSON.parse(sessionStorage.getItem("ump_user") || "{}");
+        } else if (from === "ctv") {
+          sessionUser = JSON.parse(sessionStorage.getItem("ump_ctv_user") || sessionStorage.getItem("ump_user") || "{}");
+        } else {
+          sessionUser = JSON.parse(sessionStorage.getItem("ump_admin_user") || sessionStorage.getItem("ump_ctv_user") || sessionStorage.getItem("ump_user") || "{}");
+        }
       } catch (e) {}
+
       if (!sessionUser.username && !sessionUser.email) {
         window.location.replace("index.html");
         return;
@@ -543,7 +586,13 @@
       khoiTaoDragDrop("drop-zone", chonFilePdfUpload);
       khoiTaoDragDrop("lc-drop-zone", chonFileLC);
       khoiTaoSuKienKySo();
-      if (new URLSearchParams(window.location.search).get("tab") === "transfer") {
+
+      // Nếu vào từ cổng User hoặc có ?tab=transfer -> mở thẳng Luân chuyển văn bản & ẩn Tra cứu ngay
+      if (from === "user" || params.get("tab") === "transfer") {
+        if (from === "user") {
+          const navList = document.getElementById("nav-tab-list");
+          if (navList) navList.classList.add("hidden");
+        }
         switchTab("tab-transfer");
       }
       taiDuLieu();
@@ -571,12 +620,16 @@
         }
 
         document.getElementById("lbl-user-name").innerText = getDisplayName_();
-        document.getElementById("lbl-user-role").innerText = `Vai trò: ${serverPerm.vaiTro}`;
+        document.getElementById("lbl-user-role").innerText = isOfficeStaff_()
+          ? `Vai trò: ${serverPerm.vaiTro}`
+          : "Đơn vị cơ sở";
 
         napDropdownDanhMuc();
-        updateTopbarButtons_();
-        renderTypeTabs();
-        renderTable();
+        applyRoleVisibility_();
+        if (isOfficeStaff_()) {
+          renderTypeTabs();
+          renderTable();
+        }
         renderTransferTable();
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${escapeHtml_(err.message)}</td></tr>`;
