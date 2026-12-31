@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TRA CỨU &amp; LUÂN CHUYỂN VĂN BẢN - ĐOÀN HỘI UMP</title>
+  <title>QUẢN LÝ &amp; LUÂN CHUYỂN VĂN BẢN - ĐOÀN HỘI UMP</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -37,7 +37,7 @@
   <!-- OVERLAY MOBILE -->
   <div id="sidebar-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
-  <!-- SIDEBAR DỌC BÊN TRÁI (HIỂN THỊ CỐ ĐỊNH) -->
+  <!-- SIDEBAR DỌC BÊN TRÁI -->
   <aside id="sidebar-vb" class="fixed inset-y-0 left-0 z-50 w-64 bg-white/95 border-r border-slate-200 flex flex-col justify-between p-4 shadow-xl lg:shadow-xs transform -translate-x-full lg:translate-x-0 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen shrink-0">
     <div class="space-y-5">
       <div class="flex items-center justify-between px-1">
@@ -55,15 +55,20 @@
         </button>
       </div>
 
-      <!-- MENU CỐ ĐỊNH -->
+      <!-- MENU DỌC -->
       <nav class="space-y-1.5 text-xs font-bold">
-        <button onclick="switchTab('tab-list')" id="nav-tab-list" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-sky-600 text-white shadow-md transition">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-magnifying-glass w-4"></i> Tra cứu văn bản</span>
+        <!-- MẶC ĐỊNH ẨN: Chỉ hiện khi xác thực là Văn phòng (Admin / Văn thư / Người ký / CTV) -->
+        <button onclick="switchTab('tab-list')" id="nav-tab-list" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-magnifying-glass w-4 text-sky-600"></i> Tra cứu văn bản</span>
         </button>
 
-        <button onclick="switchTab('tab-transfer')" id="nav-tab-transfer" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
-          <span class="flex items-center gap-3"><i class="fa-solid fa-paper-plane w-4 text-indigo-600"></i> Luân chuyển văn bản</span>
-          <span id="badge-transfer-pending" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">0</span>
+        <button onclick="switchTab('tab-receive')" id="nav-tab-receive" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-sky-600 text-white shadow-md transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-inbox w-4"></i> Nhận văn bản</span>
+          <span id="badge-receive-count" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">0</span>
+        </button>
+
+        <button onclick="switchTab('tab-send')" id="nav-tab-send" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-paper-plane w-4 text-indigo-600"></i> Gửi văn bản</span>
         </button>
       </nav>
     </div>
@@ -87,14 +92,11 @@
         <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700">
           <i class="fa-solid fa-bars text-sm"></i>
         </button>
-        <h2 id="topbar-title" class="font-black text-xs sm:text-sm uppercase text-slate-800">Tra cứu văn bản</h2>
+        <h2 id="topbar-title" class="font-black text-xs sm:text-sm uppercase text-slate-800">Nhận văn bản</h2>
       </div>
       <div class="flex items-center gap-2">
         <button id="btn-them-vb" onclick="moModalLuuVB()" class="hidden px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> <span>Thêm văn bản</span>
-        </button>
-        <button id="btn-gui-lc" onclick="moModalGuiLuanChuyen()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5">
-          <i class="fa-solid fa-paper-plane"></i> <span>Gửi văn bản</span>
         </button>
         <button onclick="taiDuLieu()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Làm mới">
           <i class="fa-solid fa-arrows-rotate"></i> <span class="hidden sm:inline">Làm mới</span>
@@ -103,9 +105,9 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 1: TRA CỨU VĂN BẢN (CHIA THEO TAB LOẠI VĂN BẢN)      -->
+    <!-- TAB 1: TRA CỨU VĂN BẢN (CHỈ ADMIN / VĂN PHÒNG / CTV)     -->
     <!-- ======================================================== -->
-    <section id="tab-list" class="space-y-4">
+    <section id="tab-list" class="hidden space-y-4">
       <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div id="type-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
@@ -149,42 +151,132 @@
     </section>
 
     <!-- ======================================================== -->
-    <!-- TAB 2: LUÂN CHUYỂN VĂN BẢN (ADMIN <-> USER)              -->
+    <!-- TAB 2: NHẬN VĂN BẢN (XEM TRỰC TIẾP, TẢI VỀ, PHẢN HỒI)   -->
     <!-- ======================================================== -->
-    <section id="tab-transfer" class="hidden space-y-4">
+    <section id="tab-receive" class="space-y-4">
       <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="chonSubTabLC('INBOX')" id="lc-tab-inbox" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-inbox"></i> Hộp thư đến
-              <span id="lc-count-inbox" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white/25 text-white">0</span>
-            </button>
-            <button type="button" onclick="chonSubTabLC('SENT')" id="lc-tab-sent" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-paper-plane"></i> Đã gửi
-              <span id="lc-count-sent" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white text-slate-500">0</span>
-            </button>
+          <div>
+            <h3 class="font-black text-xs sm:text-sm uppercase text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-inbox text-sky-600"></i> Văn bản gửi đến
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Mở xem trực tiếp, tải tệp về máy hoặc gửi phản hồi nếu cần.</p>
           </div>
-          <div class="relative shrink-0 w-full md:w-64">
+          <div class="relative shrink-0 w-full md:w-72">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="lc-search" oninput="renderTransferTable();" placeholder="Tìm tiêu đề, người gửi, nội dung..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-indigo-500">
+            <input type="text" id="lc-search-in" oninput="renderReceiveTable();" placeholder="Tìm loại VB, số, trích yếu, người gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
           </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[900px]">
+          <table class="w-full text-left text-xs min-w-[880px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="p-3 whitespace-nowrap">Thời gian</th>
-                <th class="p-3" id="lc-col-partner">Người gửi / Đơn vị</th>
-                <th class="p-3 min-w-[230px]">Tiêu đề &amp; Nội dung</th>
-                <th class="p-3">Hình thức</th>
-                <th class="p-3 min-w-[200px]">Phản hồi</th>
-                <th class="p-3 text-center">Trạng thái</th>
-                <th class="p-3 text-center">Thao tác</th>
+                <th class="p-3 whitespace-nowrap">Thời gian nhận</th>
+                <th class="p-3 whitespace-nowrap">Loại VB</th>
+                <th class="p-3">Đơn vị gửi</th>
+                <th class="p-3 min-w-[240px]">Số / Ký hiệu &amp; Trích yếu</th>
+                <th class="p-3 min-w-[180px]">Phản hồi</th>
+                <th class="p-3 text-center whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
-            <tbody id="tbody-lc" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="7" class="text-center py-8 text-slate-400">Chưa có văn bản luân chuyển nào.</td></tr>
+            <tbody id="tbody-receive" class="divide-y divide-slate-100 bg-white">
+              <tr><td colspan="6" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản nhận...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: GỬI VĂN BẢN (FORM CHUẨN NHƯ TRÌNH KÝ + ĐÃ GỬI)    -->
+    <!-- ======================================================== -->
+    <section id="tab-send" class="hidden space-y-5">
+      <!-- FORM GỬI VĂN BẢN -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="border-b pb-3">
+          <h3 class="font-black text-sm uppercase text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane text-indigo-600"></i> Gửi văn bản
+          </h3>
+          <p id="lbl-send-sub" class="text-[11px] text-slate-400 mt-0.5">Phân loại văn bản, nhập thông tin đầy đủ và đính kèm tệp gửi đi.</p>
+        </div>
+
+        <form id="form-send-vb" onsubmit="guiLuanChuyen(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Loại văn bản *</label>
+              <select id="lc_loai" required class="w-full p-2.5 border rounded-xl bg-white font-semibold outline-none focus:border-indigo-500"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Số / Ký hiệu</label>
+              <input type="text" id="lc_so" placeholder="VD: 12/KH-LCH" class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white font-mono font-bold outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ngày ban hành *</label>
+              <input type="date" id="lc_ngay" required class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nơi nhận *</label>
+              <input type="text" id="lc_nguoinhan" list="dl-lc-donvi" required placeholder="Chọn đơn vị hoặc Tất cả đơn vị..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-indigo-500">
+              <datalist id="dl-lc-donvi"></datalist>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ghi chú / Lời nhắn</label>
+              <input type="text" id="lc_noidung" placeholder="Nhập ghi chú gửi kèm nếu có..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Trích yếu nội dung văn bản *</label>
+            <textarea id="lc_tieude" rows="2" required placeholder="Nhập trích yếu nội dung văn bản..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tệp văn bản đính kèm * <span class="text-[10px] font-normal text-slate-400">(PDF, Word, Excel, Ảnh)</span></label>
+            <div id="lc-drop-zone" onclick="document.getElementById('lc_file').click()" class="border-2 border-dashed border-indigo-200 hover:border-indigo-500 rounded-2xl p-5 text-center cursor-pointer bg-indigo-50/30 transition">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-600 mb-1"></i>
+              <p id="lbl-lc-file" class="font-bold text-slate-700">Kéo thả tệp văn bản vào đây hoặc bấm để chọn</p>
+              <input type="file" id="lc_file" class="hidden" onchange="chonFileLC(this.files[0])">
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Gửi văn bản
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- LỊCH SỬ VĂN BẢN ĐÃ GỬI -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <h3 class="font-black text-xs sm:text-sm uppercase text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Văn bản đã gửi (<span id="lc-count-sent">0</span>)
+          </h3>
+          <div class="relative shrink-0 w-full md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="lc-search-out" oninput="renderSentTable();" placeholder="Tìm văn bản đã gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left text-xs min-w-[860px]">
+            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-3 whitespace-nowrap">Thời gian gửi</th>
+                <th class="p-3 whitespace-nowrap">Loại VB</th>
+                <th class="p-3">Nơi nhận</th>
+                <th class="p-3 min-w-[230px]">Số / Ký hiệu &amp; Trích yếu</th>
+                <th class="p-3 min-w-[180px]">Phản hồi từ nơi nhận</th>
+                <th class="p-3 text-center whitespace-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-sent" class="divide-y divide-slate-100 bg-white">
+              <tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi.</td></tr>
             </tbody>
           </table>
         </div>
@@ -281,67 +373,7 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 2: GỬI VĂN BẢN LUÂN CHUYỂN                         -->
-  <!-- ======================================================== -->
-  <div id="modal-lc-send" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs hidden z-40 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-3">
-        <div>
-          <h3 class="font-black text-sm uppercase text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-paper-plane text-indigo-600"></i> Gửi văn bản luân chuyển
-          </h3>
-          <p id="lbl-lc-send-sub" class="text-[11px] text-slate-400 mt-0.5">Chọn gửi cần phản hồi hoặc gửi đơn phương.</p>
-        </div>
-        <button onclick="dongModalGuiLC()" class="text-slate-400 hover:text-rose-500 text-xl font-bold px-1">&times;</button>
-      </div>
-
-      <form onsubmit="guiLuanChuyen(event)" class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="wrap-lc-receiver">
-            <label class="block font-bold text-slate-700 mb-1">Nơi nhận *</label>
-            <input type="text" id="lc_nguoinhan" list="dl-lc-donvi" required placeholder="Chọn đơn vị hoặc Tất cả đơn vị..." class="w-full p-2.5 border rounded-xl bg-white outline-none focus:border-indigo-500">
-            <datalist id="dl-lc-donvi"></datalist>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Hình thức gửi *</label>
-            <select id="lc_hinhthuc" class="w-full p-2.5 border rounded-xl bg-white font-bold outline-none focus:border-indigo-500">
-              <option value="Cần phản hồi">Cần phản hồi (2 chiều)</option>
-              <option value="Gửi đơn phương">Gửi đơn phương (1 chiều)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Tiêu đề / Trích yếu văn bản *</label>
-          <input type="text" id="lc_tieude" required placeholder="VD: Gửi kế hoạch tổ chức hoạt động tháng 01/2027..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500">
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Nội dung / Lời nhắn</label>
-          <textarea id="lc_noidung" rows="3" placeholder="Nhập nội dung trao đổi hoặc yêu cầu xử lý..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-indigo-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Tệp đính kèm <span class="text-[10px] font-normal text-slate-400">(PDF, Word, Excel, Ảnh — không bắt buộc)</span></label>
-          <div id="lc-drop-zone" onclick="document.getElementById('lc_file').click()" class="border-2 border-dashed border-indigo-200 hover:border-indigo-500 rounded-2xl p-4 text-center cursor-pointer bg-indigo-50/30 transition">
-            <i class="fa-solid fa-paperclip text-xl text-indigo-600 mb-1"></i>
-            <p id="lbl-lc-file" class="font-bold text-slate-700">Kéo thả tệp vào đây hoặc bấm để chọn</p>
-            <input type="file" id="lc_file" class="hidden" onchange="chonFileLC(this.files[0])">
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t">
-          <button type="button" onclick="dongModalGuiLC()" class="px-4 py-2 bg-slate-100 rounded-xl font-bold text-slate-600">Hủy</button>
-          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black shadow-sm transition">
-            <i class="fa-solid fa-paper-plane mr-1"></i> Gửi ngay
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- MODAL 3: PHẢN HỒI VĂN BẢN LUÂN CHUYỂN                    -->
+  <!-- MODAL 2: PHẢN HỒI VĂN BẢN                                -->
   <!-- ======================================================== -->
   <div id="modal-lc-reply" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs hidden z-40 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
@@ -376,7 +408,7 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 4: KÝ SỐ PDF                                       -->
+  <!-- MODAL 3: KÝ SỐ PDF                                       -->
   <!-- ======================================================== -->
   <div id="modal-sign" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-6xl w-full h-[92vh] flex flex-col overflow-hidden shadow-2xl">
@@ -440,9 +472,8 @@
     let allTransfers = [];
     let danhMuc = { loaiVanBan: [], donVi: [], nguoiKy: [], kyHieuMap: {} };
     let nextNumbers = {};
-    let activeMainTab = "tab-list";
+    let activeMainTab = "tab-receive";
     let activeTypeTab = "";
-    let activeLCSubTab = "INBOX";
     let currentPage = 1;
     const PAGE_SIZE = 12;
 
@@ -466,7 +497,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Chuyển yyyy-MM-dd -> dd/MM/yyyy để hiển thị chuẩn Việt Nam
     function formatDateVN_(val) {
       const s = String(val || "").trim();
       if (!s) return "---";
@@ -475,19 +505,12 @@
       return s;
     }
 
-    // Văn phòng Đoàn - Hội (Admin, Văn thư, Người ký, CTV): được Tra cứu văn bản & Luân chuyển với tất cả đơn vị
     function isOfficeStaff_() {
       return ["Admin", "Văn thư", "Người ký", "CTV"].includes(serverPerm.vaiTro);
     }
 
-    // Quyền thêm/cập nhật/xóa văn bản trong sổ
     function canManageDocs_() {
       return ["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro);
-    }
-
-    // Giữ alias tương thích cho phân hệ Luân chuyển (Admin & CTV đều dùng chung hộp thư Văn phòng)
-    function isAdminSide_() {
-      return isOfficeStaff_();
     }
 
     function getDisplayName_() {
@@ -510,60 +533,58 @@
       document.getElementById("sidebar-overlay").classList.toggle("hidden", !show);
     }
 
-    function updateTopbarButtons_() {
-      const btnThem = document.getElementById("btn-them-vb");
-      const btnGuiLC = document.getElementById("btn-gui-lc");
-      if (activeMainTab === "tab-list") {
-        btnThem.classList.toggle("hidden", !canManageDocs_());
-        btnGuiLC.classList.add("hidden");
-      } else {
-        btnThem.classList.add("hidden");
-        btnGuiLC.classList.remove("hidden");
-      }
-    }
-
-    function applyRoleVisibility_() {
-      const isOffice = isOfficeStaff_();
-      const navList = document.getElementById("nav-tab-list");
-      const secList = document.getElementById("tab-list");
-
-      if (!isOffice) {
-        // User đơn vị: ẩn hoàn toàn mục Tra cứu văn bản, chỉ dùng Luân chuyển văn bản
-        if (navList) navList.classList.add("hidden");
-        if (secList) secList.classList.add("hidden");
-        if (activeMainTab !== "tab-transfer") {
-          switchTab("tab-transfer");
-        }
-      } else {
-        if (navList) navList.classList.remove("hidden");
-      }
-      updateTopbarButtons_();
-    }
-
     function switchTab(tabId) {
-      if (tabId === "tab-list" && !isOfficeStaff_() && serverPerm.vaiTro) {
-        tabId = "tab-transfer";
+      if (tabId === "tab-list" && !isOfficeStaff_()) {
+        tabId = "tab-receive";
       }
       activeMainTab = tabId;
       toggleMobileSidebar(false);
+
       const titles = {
         "tab-list": "Tra cứu văn bản",
-        "tab-transfer": "Luân chuyển văn bản"
+        "tab-receive": "Nhận văn bản",
+        "tab-send": "Gửi văn bản"
       };
-      document.getElementById("topbar-title").innerText = titles[tabId] || "Tra cứu văn bản";
+      document.getElementById("topbar-title").innerText = titles[tabId] || "Nhận văn bản";
 
-      ["tab-list", "tab-transfer"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+      ["tab-list", "tab-receive", "tab-send"].forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec) sec.classList.toggle("hidden", id !== tabId);
         const nav = document.getElementById("nav-" + id);
         if (nav) {
+          const isHidden = nav.classList.contains("hidden");
           nav.className = (id === tabId)
-            ? "w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-sky-600 text-white shadow-md transition"
-            : "w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition";
+            ? `${isHidden ? "hidden " : ""}w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-sky-600 text-white shadow-md transition`
+            : `${isHidden ? "hidden " : ""}w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-sky-50 transition`;
         }
       });
 
-      updateTopbarButtons_();
-      if (tabId === "tab-transfer") renderTransferTable();
+      const btnThem = document.getElementById("btn-them-vb");
+      if (btnThem) btnThem.classList.toggle("hidden", !(tabId === "tab-list" && canManageDocs_()));
+
+      if (tabId === "tab-send") {
+        const ngayEl = document.getElementById("lc_ngay");
+        if (ngayEl && !ngayEl.value) ngayEl.value = new Date().toISOString().split("T")[0];
+        setupSendFormForRole_();
+        renderSentTable();
+      } else if (tabId === "tab-receive") {
+        renderReceiveTable();
+      }
+    }
+
+    function setupSendFormForRole_() {
+      const inpRecv = document.getElementById("lc_nguoinhan");
+      if (!inpRecv) return;
+      if (isOfficeStaff_()) {
+        inpRecv.readOnly = false;
+        inpRecv.classList.remove("bg-slate-100");
+        document.getElementById("lbl-send-sub").innerText = "Gửi văn bản từ Văn phòng Đoàn - Hội đến Đơn vị cơ sở (hoặc Tất cả đơn vị).";
+      } else {
+        inpRecv.value = "Văn phòng Đoàn - Hội";
+        inpRecv.readOnly = true;
+        inpRecv.classList.add("bg-slate-100");
+        document.getElementById("lbl-send-sub").innerText = "Gửi văn bản chính thức từ Đơn vị lên Văn phòng Đoàn - Hội.";
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -583,26 +604,23 @@
         window.location.replace("index.html");
         return;
       }
+
       khoiTaoDragDrop("drop-zone", chonFilePdfUpload);
       khoiTaoDragDrop("lc-drop-zone", chonFileLC);
       khoiTaoSuKienKySo();
 
-      // Nếu vào từ cổng User hoặc có ?tab=transfer -> mở thẳng Luân chuyển văn bản & ẩn Tra cứu ngay
-      if (from === "user" || params.get("tab") === "transfer") {
-        if (from === "user") {
-          const navList = document.getElementById("nav-tab-list");
-          if (navList) navList.classList.add("hidden");
-        }
-        switchTab("tab-transfer");
-      }
+      // Mặc định mở tab Nhận văn bản trước khi xác thực xong -> User không bao giờ thấy thoáng qua Tra cứu
+      switchTab("tab-receive");
       taiDuLieu();
     });
 
     async function taiDuLieu() {
-      const tbody = document.getElementById("tbody-vb");
-      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1 text-sky-600"></i> Đang đồng bộ dữ liệu...</td></tr>`;
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get("from");
+      const reqTab = params.get("tab");
+
       try {
-        const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&unitName=${encodeURIComponent(sessionUser.tenHienThi || "")}&t=${Date.now()}`);
+        const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&t=${Date.now()}`);
         const data = await res.json();
         if (!data.success) throw new Error(data.message);
 
@@ -619,30 +637,51 @@
           activeTypeTab = danhMuc.loaiVanBan[0] || "";
         }
 
+        const isOffice = isOfficeStaff_();
         document.getElementById("lbl-user-name").innerText = getDisplayName_();
-        document.getElementById("lbl-user-role").innerText = isOfficeStaff_()
-          ? `Vai trò: ${serverPerm.vaiTro}`
-          : "Đơn vị cơ sở";
+        document.getElementById("lbl-user-role").innerText = isOffice ? `Vai trò: ${serverPerm.vaiTro}` : "Đơn vị cơ sở";
+
+        // Chỉ mở mục Tra cứu văn bản khi xác thực đúng là Văn phòng (Admin/Văn thư/Người ký/CTV)
+        const navList = document.getElementById("nav-tab-list");
+        if (navList) navList.classList.toggle("hidden", !isOffice);
 
         napDropdownDanhMuc();
-        applyRoleVisibility_();
-        if (isOfficeStaff_()) {
+        setupSendFormForRole_();
+
+        // Nếu là Admin/CTV mới vào lần đầu (không bấm từ thông báo transfer) -> mở Tra cứu văn bản
+        if (isOffice && !window._vbFirstLoaded) {
+          window._vbFirstLoaded = true;
+          if (reqTab === "transfer" || reqTab === "receive") {
+            switchTab("tab-receive");
+          } else {
+            switchTab("tab-list");
+          }
+        } else if (!isOffice) {
+          window._vbFirstLoaded = true;
+          if (activeMainTab === "tab-list") switchTab("tab-receive");
+        }
+
+        if (isOffice) {
           renderTypeTabs();
           renderTable();
         }
-        renderTransferTable();
+        renderReceiveTable();
+        renderSentTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-bold">Lỗi tải dữ liệu: ${escapeHtml_(err.message)}</td></tr>`;
+        Swal.fire("Lỗi tải dữ liệu", err.message, "error");
       }
     }
 
     function napDropdownDanhMuc() {
-      const elLoai = document.getElementById("vb_loai");
-      if (elLoai) {
-        const prev = elLoai.value;
-        elLoai.innerHTML = (danhMuc.loaiVanBan || []).map(x => `<option value="${escapeHtml_(x)}">${escapeHtml_(x)}</option>`).join("");
-        if (prev && [...elLoai.options].some(o => o.value === prev)) elLoai.value = prev;
-      }
+      const fillLoai = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = (danhMuc.loaiVanBan || []).map(x => `<option value="${escapeHtml_(x)}">${escapeHtml_(x)}</option>`).join("");
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      };
+      fillLoai("vb_loai");
+      fillLoai("lc_loai");
 
       const dvOptions = (danhMuc.donVi || []).map(x => `<option value="${escapeHtml_(x)}"></option>`).join("");
       document.getElementById("dl-donvi").innerHTML = dvOptions;
@@ -660,6 +699,9 @@
       }
     }
 
+    // =========================================================================
+    // TAB 1: TRA CỨU VĂN BẢN (CHỈ VĂN PHÒNG)
+    // =========================================================================
     function renderTypeTabs() {
       const bar = document.getElementById("type-tabs-bar");
       if (!bar) return;
@@ -731,9 +773,7 @@
         const badge = d.trangThai === "Đã ký" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
         const noteText = String(d.ghiChu || "").trim();
         const hasNote = noteText.length > 0;
-        const rowClass = hasNote
-          ? "bg-amber-50/90 hover:bg-amber-100/70 transition"
-          : "hover:bg-slate-50 transition";
+        const rowClass = hasNote ? "bg-amber-50/90 hover:bg-amber-100/70 transition" : "hover:bg-slate-50 transition";
         const firstCellBorder = hasNote ? "border-l-4 border-l-amber-400" : "";
 
         const noteCellHtml = canEdit
@@ -820,9 +860,7 @@
         const tr = document.getElementById("row-vb-" + docId);
         const cell0 = document.getElementById("cell0-vb-" + docId);
         const hasNote = newNote.length > 0;
-        if (tr) {
-          tr.className = hasNote ? "bg-amber-50/90 hover:bg-amber-100/70 transition" : "hover:bg-slate-50 transition";
-        }
+        if (tr) tr.className = hasNote ? "bg-amber-50/90 hover:bg-amber-100/70 transition" : "hover:bg-slate-50 transition";
         if (cell0) {
           cell0.classList.toggle("border-l-4", hasNote);
           cell0.classList.toggle("border-l-amber-400", hasNote);
@@ -849,6 +887,267 @@
       renderTable();
     }
 
+    // =========================================================================
+    // TAB 2 & 3: NHẬN VĂN BẢN & GỬI VĂN BẢN
+    // =========================================================================
+    function splitTransfers_() {
+      const office = isOfficeStaff_();
+      const myEmail = getUserEmail_();
+      const myName = getDisplayName_().toLowerCase();
+
+      const inbox = [];
+      const sent = [];
+
+      allTransfers.forEach(t => {
+        if (office) {
+          if (t.chieuGui === "USER_TO_ADMIN") inbox.push(t);
+          else sent.push(t);
+        } else {
+          const recv = String(t.nguoiNhan || "").trim().toLowerCase();
+          const isForMe = (t.chieuGui === "ADMIN_TO_USER") && (recv === "tất cả đơn vị" || recv === "all" || recv === myName || recv === myEmail);
+          const isFromMe = (t.chieuGui === "USER_TO_ADMIN") && (String(t.nguoiGuiEmail || "").toLowerCase() === myEmail);
+          if (isForMe) inbox.push(t);
+          if (isFromMe) sent.push(t);
+        }
+      });
+      return { inbox, sent };
+    }
+
+    function renderReceiveTable() {
+      const { inbox } = splitTransfers_();
+      const badge = document.getElementById("badge-receive-count");
+      if (badge) {
+        if (inbox.length > 0) {
+          badge.innerText = inbox.length > 99 ? "99+" : inbox.length;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      const kw = (document.getElementById("lc-search-in")?.value || "").toLowerCase().trim();
+      const list = inbox.filter(t => {
+        if (!kw) return true;
+        return `${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiGuiTen} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw);
+      });
+
+      const tbody = document.getElementById("tbody-receive");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào gửi đến.</td></tr>`;
+        return;
+      }
+
+      const isOffice = isOfficeStaff_();
+      tbody.innerHTML = list.map(t => {
+        const replyHtml = t.noiDungPhanHoi || t.idFilePhanHoi
+          ? `<div class="space-y-1">
+               <p class="text-slate-700 font-medium">${escapeHtml_(t.noiDungPhanHoi || "(Có tệp đính kèm)")}</p>
+               <p class="text-[10.5px] text-slate-400">${escapeHtml_(t.nguoiPhanHoi)} • ${escapeHtml_(t.thoiGianPhanHoi)}</p>
+               ${t.idFilePhanHoi ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-[10.5px] font-bold"><i class="fa-solid fa-paperclip"></i> ${escapeHtml_(t.tenFilePhanHoi || "Xem file")}</button>` : ""}
+             </div>`
+          : `<span class="text-slate-300">---</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml_(t.thoiGianGui)}</td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml_(t.hinhThuc || "Văn bản")}</span>
+            </td>
+            <td class="p-3 font-bold text-slate-800">${escapeHtml_(t.nguoiGuiTen || t.nguoiGuiEmail)}</td>
+            <td class="p-3 space-y-1">
+              <div class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</div>
+              ${t.noiDung ? `<div class="text-slate-500 text-[11px]">${escapeHtml_(t.noiDung)}</div>` : ""}
+            </td>
+            <td class="p-3">${replyHtml}</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1">
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem văn bản"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về"><i class="fa-solid fa-download mr-1"></i>Tải</button>` : ""}
+              ${!t.noiDungPhanHoi ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="Phản hồi"><i class="fa-solid fa-reply"></i></button>` : ""}
+              ${isOffice ? `<button onclick="xoaLuanChuyen('${escapeHtml_(t.id)}')" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSentTable() {
+      const { sent } = splitTransfers_();
+      const cntEl = document.getElementById("lc-count-sent");
+      if (cntEl) cntEl.innerText = sent.length;
+
+      const kw = (document.getElementById("lc-search-out")?.value || "").toLowerCase().trim();
+      const list = sent.filter(t => {
+        if (!kw) return true;
+        return `${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiNhan} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw);
+      });
+
+      const tbody = document.getElementById("tbody-sent");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi đi.</td></tr>`;
+        return;
+      }
+
+      const isOffice = isOfficeStaff_();
+      tbody.innerHTML = list.map(t => {
+        const replyHtml = t.noiDungPhanHoi || t.idFilePhanHoi
+          ? `<div class="space-y-1">
+               <p class="text-emerald-800 font-semibold">${escapeHtml_(t.noiDungPhanHoi || "(Có tệp đính kèm)")}</p>
+               <p class="text-[10.5px] text-slate-400">${escapeHtml_(t.nguoiPhanHoi)} • ${escapeHtml_(t.thoiGianPhanHoi)}</p>
+               ${t.idFilePhanHoi ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-[10.5px] font-bold"><i class="fa-solid fa-paperclip"></i> ${escapeHtml_(t.tenFilePhanHoi || "Xem file")}</button>` : ""}
+             </div>`
+          : `<span class="text-slate-400 italic text-[11px]">Chưa có phản hồi</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml_(t.thoiGianGui)}</td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml_(t.hinhThuc || "Văn bản")}</span>
+            </td>
+            <td class="p-3 font-bold text-slate-800">${escapeHtml_(t.nguoiNhan)}</td>
+            <td class="p-3 space-y-1">
+              <div class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</div>
+              ${t.noiDung ? `<div class="text-slate-500 text-[11px]">${escapeHtml_(t.noiDung)}</div>` : ""}
+            </td>
+            <td class="p-3">${replyHtml}</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1">
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Xem file đã gửi"><i class="fa-regular fa-eye"></i></button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Tải file đã gửi"><i class="fa-solid fa-download"></i></button>` : ""}
+              ${isOffice ? `<button onclick="xoaLuanChuyen('${escapeHtml_(t.id)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function guiLuanChuyen(e) {
+      e.preventDefault();
+      if (!pendingLCFile) {
+        return Swal.fire("Thiếu tệp văn bản", "Vui lòng đính kèm tệp văn bản trước khi gửi!", "warning");
+      }
+
+      const loai = document.getElementById("lc_loai").value;
+      const so = document.getElementById("lc_so").value.trim();
+      const ngay = document.getElementById("lc_ngay").value;
+      const trichYeu = document.getElementById("lc_tieude").value.trim();
+      const noiNhan = document.getElementById("lc_nguoinhan").value.trim();
+      const loiNhan = document.getElementById("lc_noidung").value.trim();
+
+      const prefixMeta = [so, ngay ? formatDateVN_(ngay) : ""].filter(Boolean).join(" • ");
+      const tieuDeChuan = prefixMeta ? `[${prefixMeta}] ${trichYeu}` : trichYeu;
+
+      Swal.fire({ title: "Đang gửi văn bản...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const fileName = pendingLCFile.name;
+        const mimeType = pendingLCFile.type || "application/octet-stream";
+        const fileBase64 = await fileToBase64_(pendingLCFile);
+
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SEND_TRANSFER",
+            email: getUserEmail_(),
+            data: {
+              chieuGui: isOfficeStaff_() ? "ADMIN_TO_USER" : "USER_TO_ADMIN",
+              nguoiGuiTen: getDisplayName_(),
+              nguoiNhan: noiNhan,
+              hinhThuc: loai, // Lưu đúng Loại văn bản vào cột phân loại
+              tieuDe: tieuDeChuan,
+              noiDung: loiNhan,
+              fileBase64, fileName, mimeType
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message);
+
+        // Reset form gửi
+        pendingLCFile = null;
+        document.getElementById("lc_file").value = "";
+        document.getElementById("lbl-lc-file").innerText = "Kéo thả tệp văn bản vào đây hoặc bấm để chọn";
+        document.getElementById("lc_so").value = "";
+        document.getElementById("lc_tieude").value = "";
+        document.getElementById("lc_noidung").value = "";
+        if (isOfficeStaff_()) document.getElementById("lc_nguoinhan").value = "";
+
+        Swal.fire({ icon: "success", title: "Đã gửi văn bản thành công!", timer: 1400, showConfirmButton: false });
+        taiDuLieu();
+      } catch (err) { Swal.close(); Swal.fire("Lỗi gửi văn bản", err.message, "error"); }
+    }
+
+    function moModalReplyLC(lcId) {
+      const t = allTransfers.find(x => x.id === lcId);
+      if (!t) return;
+      pendingReplyFile = null;
+      document.getElementById("reply_lc_id").value = t.id;
+      document.getElementById("reply_lc_content").value = "";
+      document.getElementById("reply_lc_file").value = "";
+      document.getElementById("reply-lc-title").innerText = t.tieuDe;
+      document.getElementById("reply-lc-sender").innerText = `Từ: ${t.nguoiGuiTen || t.nguoiGuiEmail} (${t.thoiGianGui})`;
+      document.getElementById("modal-lc-reply").classList.remove("hidden");
+    }
+
+    function dongModalReplyLC() { document.getElementById("modal-lc-reply").classList.add("hidden"); }
+
+    async function guiPhanHoiLC(e) {
+      e.preventDefault();
+      Swal.fire({ title: "Đang gửi phản hồi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        let fileBase64 = "", fileName = "", mimeType = "";
+        if (pendingReplyFile) {
+          fileName = pendingReplyFile.name;
+          mimeType = pendingReplyFile.type || "application/octet-stream";
+          fileBase64 = await fileToBase64_(pendingReplyFile);
+        }
+
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "REPLY_TRANSFER",
+            email: getUserEmail_(),
+            data: {
+              id: document.getElementById("reply_lc_id").value,
+              nguoiPhanHoi: getDisplayName_(),
+              noiDungPhanHoi: document.getElementById("reply_lc_content").value.trim(),
+              fileBase64, fileName, mimeType
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message);
+        dongModalReplyLC();
+        Swal.fire({ icon: "success", title: json.message, timer: 1400, showConfirmButton: false });
+        taiDuLieu();
+      } catch (err) { Swal.close(); Swal.fire("Lỗi phản hồi", err.message, "error"); }
+    }
+
+    async function xoaLuanChuyen(lcId) {
+      const cf = await Swal.fire({
+        title: "Xóa văn bản này?",
+        icon: "warning", showCancelButton: true,
+        confirmButtonColor: "#e11d48", confirmButtonText: "Xóa", cancelButtonText: "Hủy"
+      });
+      if (!cf.isConfirmed) return;
+      Swal.fire({ title: "Đang xóa...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "DELETE_TRANSFER", email: getUserEmail_(), data: { id: lcId } })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message);
+        taiDuLieu();
+      } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
+    }
+
+    // =========================================================================
+    // XEM / TẢI TỆP & KÉO THẢ
+    // =========================================================================
     async function xemHoacTaiFile(fileId, isDownload) {
       Swal.fire({ title: "Đang tải tệp...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
@@ -869,7 +1168,6 @@
       } catch (e) { Swal.close(); Swal.fire("Lỗi", e.message, "error"); }
     }
 
-    // --- KÉO THẢ FILE ---
     function khoiTaoDragDrop(zoneId, callback) {
       const dz = document.getElementById(zoneId);
       if (!dz) return;
@@ -893,8 +1191,14 @@
       document.getElementById("lbl-lc-file").innerText = `Đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     }
 
+    function fileToBase64_(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+      });
+    }
+
     // =========================================================================
-    // MODAL LƯU / CẬP NHẬT VĂN BẢN + TÍCH HỢP KÝ NGAY
+    // MODAL LƯU / CẬP NHẬT VĂN BẢN + KÝ SỐ
     // =========================================================================
     function moModalLuuVB(docId = null) {
       pendingUploadFile = null;
@@ -1053,250 +1357,6 @@
         Swal.fire({ icon: "success", title: json.message, timer: 1300, showConfirmButton: false });
         taiDuLieu();
       } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
-    }
-
-    // =========================================================================
-    // TAB 2: LUÂN CHUYỂN VĂN BẢN (ADMIN <-> USER)
-    // =========================================================================
-    function chonSubTabLC(tab) {
-      activeLCSubTab = tab;
-      const bIn = document.getElementById("lc-tab-inbox");
-      const bSent = document.getElementById("lc-tab-sent");
-      const activeCls = "px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5";
-      const idleCls = "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-1.5";
-      bIn.className = (tab === "INBOX") ? activeCls : idleCls;
-      bSent.className = (tab === "SENT") ? activeCls : idleCls;
-      document.getElementById("lc-col-partner").innerText = (tab === "INBOX") ? "Người gửi / Đơn vị" : "Nơi nhận";
-      renderTransferTable();
-    }
-
-    function splitTransfers_() {
-      const adminSide = isAdminSide_();
-      const myEmail = getUserEmail_();
-      const myName = getDisplayName_().toLowerCase();
-
-      const inbox = [];
-      const sent = [];
-
-      allTransfers.forEach(t => {
-        if (adminSide) {
-          if (t.chieuGui === "USER_TO_ADMIN") inbox.push(t);
-          else sent.push(t);
-        } else {
-          const recv = String(t.nguoiNhan || "").trim().toLowerCase();
-          const isForMe = (t.chieuGui === "ADMIN_TO_USER") && (recv === "tất cả đơn vị" || recv === "all" || recv === myName || recv === myEmail);
-          const isFromMe = (t.chieuGui === "USER_TO_ADMIN") && (String(t.nguoiGuiEmail || "").toLowerCase() === myEmail);
-          if (isForMe) inbox.push(t);
-          if (isFromMe) sent.push(t);
-        }
-      });
-      return { inbox, sent };
-    }
-
-    function renderTransferTable() {
-      const { inbox, sent } = splitTransfers_();
-      const pendingInbox = inbox.filter(x => x.trangThai === "Chờ phản hồi").length;
-
-      document.getElementById("lc-count-inbox").innerText = inbox.length;
-      document.getElementById("lc-count-sent").innerText = sent.length;
-      const badge = document.getElementById("badge-transfer-pending");
-      if (pendingInbox > 0) {
-        badge.innerText = pendingInbox;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-
-      const kw = (document.getElementById("lc-search").value || "").toLowerCase().trim();
-      const sourceList = (activeLCSubTab === "INBOX") ? inbox : sent;
-      const list = sourceList.filter(t => {
-        if (!kw) return true;
-        return `${t.tieuDe} ${t.noiDung} ${t.nguoiGuiTen} ${t.nguoiNhan} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw);
-      });
-
-      const tbody = document.getElementById("tbody-lc");
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">Không có văn bản luân chuyển nào.</td></tr>`;
-        return;
-      }
-
-      const adminSide = isAdminSide_();
-      tbody.innerHTML = list.map(t => {
-        const partner = (activeLCSubTab === "INBOX") ? (t.nguoiGuiTen || t.nguoiGuiEmail) : t.nguoiNhan;
-        const stBadge = t.trangThai === "Đã phản hồi"
-          ? "bg-emerald-100 text-emerald-800"
-          : (t.trangThai === "Chờ phản hồi" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800");
-        const modeBadge = t.hinhThuc === "Cần phản hồi"
-          ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-          : "bg-slate-100 text-slate-600";
-        const highlight = (activeLCSubTab === "INBOX" && t.trangThai === "Chờ phản hồi") ? "bg-amber-50/70" : "";
-        const canReply = (activeLCSubTab === "INBOX" && t.hinhThuc === "Cần phản hồi" && t.trangThai === "Chờ phản hồi");
-
-        const replyHtml = t.noiDungPhanHoi || t.idFilePhanHoi
-          ? `<div class="space-y-1">
-               <p class="text-slate-700 font-medium">${escapeHtml_(t.noiDungPhanHoi || "(Có tệp đính kèm)")}</p>
-               <p class="text-[10.5px] text-slate-400">${escapeHtml_(t.nguoiPhanHoi)} • ${escapeHtml_(t.thoiGianPhanHoi)}</p>
-               ${t.idFilePhanHoi ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-[10.5px] font-bold"><i class="fa-solid fa-paperclip"></i> ${escapeHtml_(t.tenFilePhanHoi || "Xem file phản hồi")}</button>` : ""}
-             </div>`
-          : `<span class="text-slate-300">---</span>`;
-
-        return `
-          <tr class="hover:bg-slate-50 transition ${highlight}">
-            <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml_(t.thoiGianGui)}</td>
-            <td class="p-3 font-bold text-slate-800">${escapeHtml_(partner)}</td>
-            <td class="p-3 space-y-1">
-              <div class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</div>
-              ${t.noiDung ? `<div class="text-slate-500 text-[11px]">${escapeHtml_(t.noiDung)}</div>` : ""}
-              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-md text-[10.5px] font-bold mt-0.5"><i class="fa-solid fa-file-lines"></i> ${escapeHtml_(t.tenFileGui || "Xem tệp đính kèm")}</button>` : ""}
-            </td>
-            <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold ${modeBadge}">${escapeHtml_(t.hinhThuc)}</span></td>
-            <td class="p-3">${replyHtml}</td>
-            <td class="p-3 text-center whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${stBadge}">${escapeHtml_(t.trangThai)}</span></td>
-            <td class="p-3 text-center whitespace-nowrap space-x-1">
-              ${canReply ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold"><i class="fa-solid fa-reply mr-1"></i>Phản hồi</button>` : ""}
-              ${adminSide ? `<button onclick="xoaLuanChuyen('${escapeHtml_(t.id)}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ""}
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function moModalGuiLuanChuyen() {
-      pendingLCFile = null;
-      document.getElementById("lc_file").value = "";
-      document.getElementById("lbl-lc-file").innerText = "Kéo thả tệp vào đây hoặc bấm để chọn";
-      document.getElementById("lc_tieude").value = "";
-      document.getElementById("lc_noidung").value = "";
-      document.getElementById("lc_hinhthuc").value = "Cần phản hồi";
-
-      const inpRecv = document.getElementById("lc_nguoinhan");
-      if (isAdminSide_()) {
-        inpRecv.value = "";
-        inpRecv.readOnly = false;
-        inpRecv.classList.remove("bg-slate-100");
-        document.getElementById("lbl-lc-send-sub").innerText = "Gửi văn bản từ Văn phòng Đoàn - Hội đến Đơn vị (hoặc tất cả đơn vị).";
-      } else {
-        inpRecv.value = "Văn phòng Đoàn - Hội";
-        inpRecv.readOnly = true;
-        inpRecv.classList.add("bg-slate-100");
-        document.getElementById("lbl-lc-send-sub").innerText = "Gửi văn bản từ Đơn vị lên Văn phòng Đoàn - Hội.";
-      }
-      document.getElementById("modal-lc-send").classList.remove("hidden");
-    }
-
-    function dongModalGuiLC() { document.getElementById("modal-lc-send").classList.add("hidden"); }
-
-    async function guiLuanChuyen(e) {
-      e.preventDefault();
-      Swal.fire({ title: "Đang gửi văn bản...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        let fileBase64 = "", fileName = "", mimeType = "";
-        if (pendingLCFile) {
-          fileName = pendingLCFile.name;
-          mimeType = pendingLCFile.type || "application/octet-stream";
-          fileBase64 = await fileToBase64_(pendingLCFile);
-        }
-
-        const res = await fetch(VANBAN_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "SEND_TRANSFER",
-            email: getUserEmail_(),
-            data: {
-              chieuGui: isAdminSide_() ? "ADMIN_TO_USER" : "USER_TO_ADMIN",
-              nguoiGuiTen: getDisplayName_(),
-              nguoiNhan: document.getElementById("lc_nguoinhan").value.trim(),
-              hinhThuc: document.getElementById("lc_hinhthuc").value,
-              tieuDe: document.getElementById("lc_tieude").value.trim(),
-              noiDung: document.getElementById("lc_noidung").value.trim(),
-              fileBase64, fileName, mimeType
-            }
-          })
-        });
-        const json = await res.json();
-        Swal.close();
-        if (!json.success) throw new Error(json.message);
-        dongModalGuiLC();
-        chonSubTabLC("SENT");
-        Swal.fire({ icon: "success", title: json.message, timer: 1400, showConfirmButton: false });
-        taiDuLieu();
-      } catch (err) { Swal.close(); Swal.fire("Lỗi gửi văn bản", err.message, "error"); }
-    }
-
-    function moModalReplyLC(lcId) {
-      const t = allTransfers.find(x => x.id === lcId);
-      if (!t) return;
-      pendingReplyFile = null;
-      document.getElementById("reply_lc_id").value = t.id;
-      document.getElementById("reply_lc_content").value = "";
-      document.getElementById("reply_lc_file").value = "";
-      document.getElementById("reply-lc-title").innerText = t.tieuDe;
-      document.getElementById("reply-lc-sender").innerText = `Từ: ${t.nguoiGuiTen || t.nguoiGuiEmail} (${t.thoiGianGui})`;
-      document.getElementById("modal-lc-reply").classList.remove("hidden");
-    }
-
-    function dongModalReplyLC() { document.getElementById("modal-lc-reply").classList.add("hidden"); }
-
-    async function guiPhanHoiLC(e) {
-      e.preventDefault();
-      Swal.fire({ title: "Đang gửi phản hồi...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        let fileBase64 = "", fileName = "", mimeType = "";
-        if (pendingReplyFile) {
-          fileName = pendingReplyFile.name;
-          mimeType = pendingReplyFile.type || "application/octet-stream";
-          fileBase64 = await fileToBase64_(pendingReplyFile);
-        }
-
-        const res = await fetch(VANBAN_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "REPLY_TRANSFER",
-            email: getUserEmail_(),
-            data: {
-              id: document.getElementById("reply_lc_id").value,
-              nguoiPhanHoi: getDisplayName_(),
-              noiDungPhanHoi: document.getElementById("reply_lc_content").value.trim(),
-              fileBase64, fileName, mimeType
-            }
-          })
-        });
-        const json = await res.json();
-        Swal.close();
-        if (!json.success) throw new Error(json.message);
-        dongModalReplyLC();
-        Swal.fire({ icon: "success", title: json.message, timer: 1400, showConfirmButton: false });
-        taiDuLieu();
-      } catch (err) { Swal.close(); Swal.fire("Lỗi phản hồi", err.message, "error"); }
-    }
-
-    async function xoaLuanChuyen(lcId) {
-      const cf = await Swal.fire({
-        title: "Xóa mục luân chuyển này?",
-        icon: "warning", showCancelButton: true,
-        confirmButtonColor: "#e11d48", confirmButtonText: "Xóa", cancelButtonText: "Hủy"
-      });
-      if (!cf.isConfirmed) return;
-      Swal.fire({ title: "Đang xóa...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const res = await fetch(VANBAN_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "DELETE_TRANSFER", email: getUserEmail_(), data: { id: lcId } })
-        });
-        const json = await res.json();
-        Swal.close();
-        if (!json.success) throw new Error(json.message);
-        taiDuLieu();
-      } catch (err) { Swal.close(); Swal.fire("Lỗi", err.message, "error"); }
-    }
-
-    function fileToBase64_(file) {
-      return new Promise((res, rej) => {
-        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
-      });
     }
 
     // =========================================================================
