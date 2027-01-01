@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -95,6 +96,9 @@
         <h2 id="topbar-title" class="font-black text-xs sm:text-sm uppercase text-slate-800">Nhận văn bản</h2>
       </div>
       <div class="flex items-center gap-2">
+        <button id="btn-ai-format-top" onclick="moModalAiFormat()" class="hidden px-3.5 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5" title="Chuẩn hóa thể thức văn bản bằng AI">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">Chỉnh thể thức AI</span>
+        </button>
         <button id="btn-them-vb" onclick="moModalLuuVB()" class="hidden px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> <span>Thêm văn bản</span>
         </button>
@@ -557,6 +561,84 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- MODAL 4: CHỈNH THỂ THỨC VĂN BẢN BẰNG AI                  -->
+  <!-- ======================================================== -->
+  <div id="modal-ai-format" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[93vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b bg-slate-50 flex justify-between items-center gap-2">
+        <div>
+          <h3 class="font-black text-xs sm:text-sm uppercase text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i> Chỉnh thể thức văn bản bằng AI
+          </h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Giữ nguyên 100% nội dung gốc • Chuẩn A4 (2.5/2cm), Times New Roman 13pt, giãn dòng 1.15, đoạn 6pt–6pt, thụt 1.27cm.</p>
+        </div>
+        <button onclick="dongModalAiFormat()" class="text-slate-400 hover:text-rose-500 text-xl font-bold px-1">&times;</button>
+      </div>
+
+      <!-- BƯỚC 1: CHỌN FILE & LOẠI VĂN BẢN -->
+      <div id="ai-format-form-view" class="p-5 sm:p-6 space-y-4 overflow-y-auto text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Loại văn bản *</label>
+            <select id="ai_loai" class="w-full p-2.5 border rounded-xl bg-white font-semibold outline-none focus:border-violet-500"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tên văn bản / Chương trình <span class="text-[10px] font-normal text-slate-400">(Tùy chọn)</span></label>
+            <input type="text" id="ai_ten" placeholder="Để trống AI tự trích từ tệp..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-violet-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Đơn vị thực hiện <span class="text-[10px] font-normal text-slate-400">(Tùy chọn)</span></label>
+            <input type="text" id="ai_donvi" list="dl-donvi" placeholder="Để trống AI tự trích..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:border-violet-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Chọn tệp văn bản cần chỉnh thể thức * <span class="text-[10px] font-normal text-slate-400">(Word .docx hoặc PDF)</span></label>
+          <div id="ai-drop-zone" onclick="document.getElementById('ai_file').click()" class="border-2 border-dashed border-violet-200 hover:border-violet-500 rounded-2xl p-6 text-center cursor-pointer bg-violet-50/30 transition">
+            <i class="fa-solid fa-file-word text-2xl text-violet-600 mb-1"></i>
+            <p id="lbl-ai-file" class="font-bold text-slate-700">Kéo thả tệp .docx hoặc .pdf vào đây, hoặc bấm để chọn</p>
+            <input type="file" id="ai_file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="chonFileAiFormat(this.files[0])">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="dongModalAiFormat()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold text-slate-600">Đóng</button>
+          <button type="button" onclick="chayChinhTheThucAiTuFile()" class="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-black shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Chuẩn hóa thể thức AI
+          </button>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: XEM TRƯỚC KẾT QUẢ & TẢI WORD / MỞ GOOGLE DOCS -->
+      <div id="ai-format-result-view" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-5 py-3 bg-violet-50/80 border-b border-violet-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p id="ai-res-name" class="font-extrabold text-violet-950 truncate"></p>
+            <p class="text-[11px] text-slate-500">Đã lưu bản Google Docs chuẩn vào thư mục <b>Chỉnh thể thức AI</b> trên Drive.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="quayLaiChonFileAi()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-bold">
+              <i class="fa-solid fa-rotate-left mr-1"></i>Chỉnh file khác
+            </button>
+            <a id="ai-res-docs-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold inline-flex items-center gap-1">
+              <i class="fa-solid fa-up-right-from-square"></i> Mở Google Docs
+            </a>
+            <button type="button" onclick="taiKetQuaAiDocx()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black inline-flex items-center gap-1 shadow-xs">
+              <i class="fa-solid fa-file-word"></i> Tải Word (.docx)
+            </button>
+            <button type="button" onclick="taiKetQuaAiPdf()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold inline-flex items-center gap-1">
+              <i class="fa-solid fa-file-pdf"></i> Tải PDF
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 bg-slate-200 overflow-hidden">
+          <iframe id="ai-res-iframe" src="about:blank" class="w-full h-[68vh] border-0 bg-white"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="./config.js"></script>
   <script>
     // Tự lấy link từ config.js (biến VANBAN_WEB_APP_URL) hoặc dán trực tiếp link Web App (/exec) vào đây
@@ -585,6 +667,8 @@
     let selectedArchiveDoc = null;
     let replySendSource = "UPLOAD"; // "UPLOAD" | "ARCHIVE"
     let selectedReplyArchiveDoc = null;
+    let pendingAiFile = null;
+    let lastAiFormatResult = null;
 
     // Biến ký số
     let activeSignDoc = null;
@@ -792,6 +876,7 @@
 
       khoiTaoDragDrop("drop-zone", chonFilePdfUpload);
       khoiTaoDragDrop("lc-drop-zone", chonFileLC);
+      khoiTaoDragDrop("ai-drop-zone", chonFileAiFormat);
       khoiTaoSuKienKySo();
 
       // Mặc định mở tab Nhận văn bản trước khi xác thực xong -> User không bao giờ thấy thoáng qua Tra cứu
@@ -826,9 +911,11 @@
         document.getElementById("lbl-user-name").innerText = getDisplayName_();
         document.getElementById("lbl-user-role").innerText = isOffice ? `Vai trò: ${serverPerm.vaiTro}` : "Đơn vị cơ sở";
 
-        // Chỉ mở mục Tra cứu văn bản khi xác thực đúng là Văn phòng (Admin/Văn thư/Người ký/CTV)
+        // Chỉ mở mục Tra cứu văn bản & Chỉnh thể thức AI khi xác thực đúng là Văn phòng (Admin/Văn thư/Người ký/CTV)
         const navList = document.getElementById("nav-tab-list");
         if (navList) navList.classList.toggle("hidden", !isOffice);
+        const btnAiTop = document.getElementById("btn-ai-format-top");
+        if (btnAiTop) btnAiTop.classList.toggle("hidden", !isOffice);
 
         napDropdownDanhMuc();
         setupSendFormForRole_();
@@ -867,6 +954,7 @@
       };
       fillLoai("vb_loai");
       fillLoai("lc_loai");
+      fillLoai("ai_loai");
       ["lc_arch_type", "reply_arch_type"].forEach(selId => {
         const archTypeEl = document.getElementById(selId);
         if (!archTypeEl) return;
@@ -1316,8 +1404,9 @@
               ` : ""}
             </td>
             <td class="p-3 text-center whitespace-nowrap space-x-1">
-              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem văn bản"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
-              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về"><i class="fa-solid fa-download"></i></button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem văn bản (PDF)"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về máy (Google Docs tự xuất Word .docx)"><i class="fa-solid fa-download"></i></button>` : ""}
+              ${isOffice && t.idFileGui ? `<button onclick="chinhTheThucAiTuLuanChuyen('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg font-bold" title="Chỉnh thể thức chuẩn bằng AI"><i class="fa-solid fa-wand-magic-sparkles"></i></button>` : ""}
               ${!hasReply ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="Phản hồi"><i class="fa-solid fa-reply"></i></button>` : ""}
               ${isOffice ? `<button onclick="xoaLuanChuyen('${escapeHtml_(t.id)}')" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ""}
             </td>
@@ -1681,9 +1770,10 @@
     // XEM / TẢI TỆP & KÉO THẢ
     // =========================================================================
     async function xemHoacTaiFile(fileId, isDownload) {
-      Swal.fire({ title: "Đang tải tệp...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const mode = isDownload ? "download" : "view";
+      Swal.fire({ title: isDownload ? "Đang chuẩn bị tệp tải về..." : "Đang mở xem tệp...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const res = await fetch(`${VANBAN_API_URL}?action=GET_FILE_BASE64&fileId=${encodeURIComponent(fileId)}&email=${encodeURIComponent(getUserEmail_())}`);
+        const res = await fetch(`${VANBAN_API_URL}?action=GET_FILE_BASE64&fileId=${encodeURIComponent(fileId)}&mode=${mode}&email=${encodeURIComponent(getUserEmail_())}`);
         const data = await res.json();
         Swal.close();
         if (!data.success) throw new Error(data.message);
@@ -1693,11 +1783,249 @@
         const url = URL.createObjectURL(blob);
         if (isDownload || (data.mimeType && data.mimeType !== "application/pdf" && !data.mimeType.startsWith("image/"))) {
           const a = document.createElement("a");
-          a.href = url; a.download = data.fileName || "van_ban.pdf"; a.click();
+          a.href = url; a.download = data.fileName || (isDownload ? "van_ban.docx" : "van_ban.pdf");
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
         } else {
           window.open(url, "_blank");
         }
       } catch (e) { Swal.close(); Swal.fire("Lỗi", e.message, "error"); }
+    }
+
+    // =========================================================================
+    // CHỈNH THỂ THỨC VĂN BẢN BẰNG AI (TƯƠNG TỰ PHÂN HỆ KẾ HOẠCH - QUYẾT TOÁN)
+    // =========================================================================
+    function moModalAiFormat() {
+      pendingAiFile = null;
+      lastAiFormatResult = null;
+      document.getElementById("ai_file").value = "";
+      document.getElementById("lbl-ai-file").innerText = "Kéo thả tệp .docx hoặc .pdf vào đây, hoặc bấm để chọn";
+      document.getElementById("ai_ten").value = "";
+      document.getElementById("ai_donvi").value = "";
+      document.getElementById("ai-format-form-view").classList.remove("hidden");
+      document.getElementById("ai-format-result-view").classList.add("hidden");
+      document.getElementById("ai-res-iframe").src = "about:blank";
+      document.getElementById("modal-ai-format").classList.remove("hidden");
+    }
+
+    function dongModalAiFormat() {
+      document.getElementById("modal-ai-format").classList.add("hidden");
+      document.getElementById("ai-res-iframe").src = "about:blank";
+    }
+
+    function quayLaiChonFileAi() {
+      document.getElementById("ai-format-result-view").classList.add("hidden");
+      document.getElementById("ai-format-form-view").classList.remove("hidden");
+      document.getElementById("ai-res-iframe").src = "about:blank";
+    }
+
+    function chonFileAiFormat(file) {
+      if (!file) return;
+      const low = file.name.toLowerCase();
+      if (!low.endsWith(".docx") && !low.endsWith(".pdf")) {
+        return Swal.fire("Sai định dạng", "Vui lòng chọn tệp Word (.docx) hoặc PDF (.pdf)!", "warning");
+      }
+      pendingAiFile = file;
+      document.getElementById("lbl-ai-file").innerText = `Đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    }
+
+    async function extractTextAndTablesFromDocxArrayBuffer_(arrayBuffer) {
+      if (typeof mammoth === "undefined") {
+        throw new Error("Thư viện đọc tệp Word chưa tải xong. Vui lòng tải lại trang!");
+      }
+      const res = await mammoth.convertToHtml({ arrayBuffer });
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(res.value || "", "text/html");
+      const out = [];
+
+      const walk = (node) => {
+        if (!node || node.nodeType !== 1) return;
+        const tag = node.nodeName.toUpperCase();
+        if (tag === "TABLE") {
+          out.push("[BẢNG]");
+          Array.from(node.querySelectorAll("tr")).forEach(tr => {
+            const cells = Array.from(tr.querySelectorAll("th, td")).map(c => (c.innerText || "").replace(/\s+/g, " ").trim());
+            if (cells.some(Boolean)) out.push("| " + cells.join(" | ") + " |");
+          });
+          out.push("[/BẢNG]");
+          return;
+        }
+        if (tag === "UL" || tag === "OL") {
+          Array.from(node.children).forEach(li => {
+            const t = (li.innerText || "").replace(/\s+/g, " ").trim();
+            if (t) out.push((/^[-•+]/.test(t) ? "" : "- ") + t);
+          });
+          return;
+        }
+        if (/^(P|H[1-6]|DIV)$/.test(tag)) {
+          const hasNestedBlock = Array.from(node.children).some(ch => /^(TABLE|UL|OL|P|DIV)$/.test(ch.nodeName.toUpperCase()));
+          if (hasNestedBlock) {
+            Array.from(node.children).forEach(walk);
+          } else {
+            const t = (node.innerText || "").replace(/\s+/g, " ").trim();
+            if (t) out.push(t);
+          }
+          return;
+        }
+        Array.from(node.children).forEach(walk);
+      };
+
+      Array.from(doc.body.children).forEach(walk);
+      return out.join("\n").trim();
+    }
+
+    function hienThiKetQuaChinhTheThucAi_(json) {
+      lastAiFormatResult = json;
+      document.getElementById("ai-res-name").innerText = json.docName || "Văn bản đã chuẩn hóa thể thức";
+      const linkEl = document.getElementById("ai-res-docs-link");
+      if (linkEl) linkEl.href = json.docUrl || "#";
+
+      if (json.pdfBase64) {
+        const bytes = Uint8Array.from(atob(json.pdfBase64), c => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        document.getElementById("ai-res-iframe").src = URL.createObjectURL(blob) + "#toolbar=1&view=FitH";
+      }
+
+      document.getElementById("ai-format-form-view").classList.add("hidden");
+      document.getElementById("ai-format-result-view").classList.remove("hidden");
+      document.getElementById("modal-ai-format").classList.remove("hidden");
+    }
+
+    function taiKetQuaAiDocx() {
+      if (!lastAiFormatResult || !lastAiFormatResult.docxBase64) {
+        if (lastAiFormatResult && lastAiFormatResult.docId) {
+          return xemHoacTaiFile(lastAiFormatResult.docId, true);
+        }
+        return Swal.fire("Chưa có file Word", "Vui lòng mở bằng Google Docs để tải về.", "info");
+      }
+      const bytes = Uint8Array.from(atob(lastAiFormatResult.docxBase64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = lastAiFormatResult.docxFileName || "Van_ban_chuan_the_thuc.docx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function taiKetQuaAiPdf() {
+      if (!lastAiFormatResult || !lastAiFormatResult.pdfBase64) return;
+      const bytes = Uint8Array.from(atob(lastAiFormatResult.pdfBase64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (lastAiFormatResult.docName || "Van_ban_chuan_the_thuc").replace(/\.pdf$/i, "") + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function chayChinhTheThucAiTuFile() {
+      if (!pendingAiFile) {
+        return Swal.fire("Chưa chọn tệp", "Vui lòng chọn tệp Word (.docx) hoặc PDF cần chỉnh thể thức!", "warning");
+      }
+      const loai = document.getElementById("ai_loai").value || "Kế hoạch";
+      const tenVanBan = document.getElementById("ai_ten").value.trim() || pendingAiFile.name.replace(/\.(docx|pdf)$/i, "");
+      const donVi = document.getElementById("ai_donvi").value.trim();
+
+      Swal.fire({
+        title: "AI đang căn chỉnh thể thức chuẩn...",
+        text: "Giữ nguyên văn 100% nội dung gốc • Lề 2.5/2cm • Times New Roman 13pt • Giãn dòng 1.15 • Đoạn 6pt–6pt • Thụt 1.27cm.",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        let extractedText = "";
+        let fileBase64 = "";
+        const isDocx = pendingAiFile.name.toLowerCase().endsWith(".docx");
+
+        if (isDocx) {
+          const buf = await pendingAiFile.arrayBuffer();
+          extractedText = await extractTextAndTablesFromDocxArrayBuffer_(buf);
+          if (!extractedText) throw new Error("Không đọc được nội dung chữ trong tệp Word (.docx).");
+        } else {
+          fileBase64 = await fileToBase64_(pendingAiFile);
+        }
+
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "AI_FORMAT_DOC",
+            email: getUserEmail_(),
+            data: {
+              loaiVanBan: loai,
+              tenVanBan: tenVanBan,
+              donVi: donVi,
+              extractedText: extractedText,
+              fileBase64: fileBase64,
+              fileName: pendingAiFile.name,
+              mimeType: pendingAiFile.type || "application/pdf"
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể chuẩn hóa thể thức.");
+
+        hienThiKetQuaChinhTheThucAi_(json);
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi chỉnh thể thức AI", err.message, "error");
+      }
+    }
+
+    async function chinhTheThucAiTuLuanChuyen(lcId) {
+      const t = allTransfers.find(x => x.id === lcId);
+      if (!t || !t.idFileGui) return;
+
+      Swal.fire({
+        title: "AI đang đọc & căn chỉnh thể thức chuẩn...",
+        text: "Giữ nguyên 100% nội dung đơn vị gửi • Tự xuất Google Docs & Word (.docx) chuẩn thể thức.",
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        let extractedText = "";
+        const fnameLower = String(t.tenFileGui || "").toLowerCase();
+
+        // Nếu tệp đơn vị gửi là file .docx tải lên -> đọc thẳng bằng mammoth trên trình duyệt để không phụ thuộc Advanced Drive Service
+        if (fnameLower.endsWith(".docx")) {
+          const fRes = await fetch(`${VANBAN_API_URL}?action=GET_FILE_BASE64&fileId=${encodeURIComponent(t.idFileGui)}&mode=download&email=${encodeURIComponent(getUserEmail_())}`);
+          const fData = await fRes.json();
+          if (fData && fData.success && fData.base64) {
+            const bytes = Uint8Array.from(atob(fData.base64), c => c.charCodeAt(0));
+            extractedText = await extractTextAndTablesFromDocxArrayBuffer_(bytes.buffer);
+          }
+        }
+
+        const res = await fetch(VANBAN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "AI_FORMAT_DOC",
+            email: getUserEmail_(),
+            data: {
+              fileId: extractedText ? "" : t.idFileGui,
+              extractedText: extractedText,
+              loaiVanBan: t.hinhThuc || "Kế hoạch",
+              tenVanBan: t.tieuDe || "",
+              donVi: t.nguoiGuiTen || ""
+            }
+          })
+        });
+        const json = await res.json();
+        Swal.close();
+        if (!json.success) throw new Error(json.message || "Không thể chuẩn hóa thể thức tệp này.");
+
+        hienThiKetQuaChinhTheThucAi_(json);
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Lỗi chỉnh thể thức AI", err.message, "error");
+      }
     }
 
     function khoiTaoDragDrop(zoneId, callback) {
