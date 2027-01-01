@@ -162,26 +162,30 @@
             </h3>
             <p class="text-[11px] text-slate-400 mt-0.5">Mở xem trực tiếp, tải tệp về máy hoặc gửi phản hồi nếu cần.</p>
           </div>
-          <div class="relative shrink-0 w-full md:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="lc-search-in" oninput="renderReceiveTable();" placeholder="Tìm loại VB, số, trích yếu, người gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto">
+            <select id="lc-year-in" onchange="renderReceiveTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-700 outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả các năm</option>
+            </select>
+            <div class="relative w-full sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input type="text" id="lc-search-in" oninput="renderReceiveTable();" placeholder="Tìm loại VB, tên, đơn vị gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-sky-500">
+            </div>
           </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[880px]">
+          <table class="w-full text-left text-xs min-w-[740px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="p-3 whitespace-nowrap">Thời gian nhận</th>
-                <th class="p-3 whitespace-nowrap">Loại VB</th>
-                <th class="p-3">Đơn vị gửi</th>
-                <th class="p-3 min-w-[240px]">Tên văn bản &amp; Người phụ trách</th>
-                <th class="p-3 min-w-[180px]">Phản hồi</th>
-                <th class="p-3 text-center whitespace-nowrap">Thao tác</th>
+                <th class="p-3 w-32 whitespace-nowrap">Thời gian gửi</th>
+                <th class="p-3 w-28 whitespace-nowrap">Loại VB</th>
+                <th class="p-3 w-44">Đơn vị gửi</th>
+                <th class="p-3">Tên văn bản &amp; Thông tin</th>
+                <th class="p-3 w-44 text-center whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody id="tbody-receive" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="6" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản nhận...</td></tr>
+              <tr><td colspan="5" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản nhận...</td></tr>
             </tbody>
           </table>
         </div>
@@ -297,26 +301,30 @@
           <h3 class="font-black text-xs sm:text-sm uppercase text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Văn bản đã gửi (<span id="lc-count-sent">0</span>)
           </h3>
-          <div class="relative shrink-0 w-full md:w-64">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="lc-search-out" oninput="renderSentTable();" placeholder="Tìm văn bản đã gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-indigo-500">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto">
+            <select id="lc-year-out" onchange="renderSentTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-700 outline-none focus:border-indigo-500">
+              <option value="ALL">Tất cả các năm</option>
+            </select>
+            <div class="relative w-full sm:w-60">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input type="text" id="lc-search-out" oninput="renderSentTable();" placeholder="Tìm văn bản đã gửi..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white text-xs outline-none focus:border-indigo-500">
+            </div>
           </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[860px]">
+          <table class="w-full text-left text-xs min-w-[740px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="p-3 whitespace-nowrap">Thời gian gửi</th>
-                <th class="p-3 whitespace-nowrap">Loại VB</th>
-                <th class="p-3">Nơi nhận</th>
-                <th class="p-3 min-w-[230px]">Tên văn bản / Nội dung</th>
-                <th class="p-3 min-w-[180px]">Phản hồi từ nơi nhận</th>
-                <th class="p-3 text-center whitespace-nowrap">Thao tác</th>
+                <th class="p-3 w-32 whitespace-nowrap">Thời gian gửi</th>
+                <th class="p-3 w-28 whitespace-nowrap">Loại VB</th>
+                <th class="p-3 w-44">Nơi nhận</th>
+                <th class="p-3">Tên văn bản &amp; Nội dung</th>
+                <th class="p-3 w-36 text-center whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody id="tbody-sent" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi.</td></tr>
+              <tr><td colspan="5" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1062,8 +1070,67 @@
       return { inbox, sent };
     }
 
+    function parseTransferTimeMs_(str) {
+      const s = String(str || "").trim();
+      const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (m) {
+        return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0)).getTime();
+      }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? 0 : d.getTime();
+    }
+
+    function extractTransferYear_(t) {
+      if (t && t.namTaiChinh) return String(t.namTaiChinh).trim();
+      const m = String((t && t.thoiGianGui) || "").match(/\b(20\d{2})\b/);
+      return m ? m[1] : "";
+    }
+
+    function populateTransferYearSelect_(selectId, items) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const prev = sel.value;
+      const years = [...new Set(items.map(extractTransferYear_).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+      sel.innerHTML = `<option value="ALL">Tất cả các năm</option>` +
+        years.map(y => `<option value="${y}">Năm ${y}</option>`).join("");
+      if (prev && (prev === "ALL" || years.includes(prev))) {
+        sel.value = prev;
+      }
+    }
+
+    function xemChiTietPhanHoiLC(lcId) {
+      const t = allTransfers.find(x => x.id === lcId);
+      if (!t) return;
+      Swal.fire({
+        title: `<span class="text-sm font-black uppercase text-slate-800">Phản hồi văn bản</span>`,
+        html: `
+          <div class="text-left text-xs space-y-3 p-1">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <p class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Người phản hồi: <b>${escapeHtml_(t.nguoiPhanHoi || "Văn phòng")}</b> • ${escapeHtml_(t.thoiGianPhanHoi || "")}</p>
+            </div>
+            <div class="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200 text-slate-800 leading-relaxed whitespace-pre-line">
+              ${escapeHtml_(t.noiDungPhanHoi || "(Chỉ đính kèm tệp phản hồi)")}
+            </div>
+            ${t.idFilePhanHoi ? `
+              <div class="flex gap-2">
+                <button type="button" onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="flex-1 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold"><i class="fa-regular fa-eye mr-1"></i>Xem tệp phản hồi</button>
+                <button type="button" onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', true)" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold"><i class="fa-solid fa-download mr-1"></i>Tải tệp</button>
+              </div>
+            ` : ""}
+          </div>
+        `,
+        confirmButtonText: "Đóng",
+        confirmButtonColor: "#0284c7"
+      });
+    }
+
     function renderReceiveTable() {
       const { inbox } = splitTransfers_();
+      // Sắp xếp chuẩn theo thời gian gửi mới nhất lên đầu
+      inbox.sort((a, b) => parseTransferTimeMs_(b.thoiGianGui) - parseTransferTimeMs_(a.thoiGianGui));
+      populateTransferYearSelect_("lc-year-in", inbox);
+
       const badge = document.getElementById("badge-receive-count");
       if (badge) {
         if (inbox.length > 0) {
@@ -1074,44 +1141,43 @@
         }
       }
 
+      const yearFlt = document.getElementById("lc-year-in")?.value || "ALL";
       const kw = (document.getElementById("lc-search-in")?.value || "").toLowerCase().trim();
       const list = inbox.filter(t => {
-        if (!kw) return true;
-        return `${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiGuiTen} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw);
+        if (yearFlt !== "ALL" && extractTransferYear_(t) !== yearFlt) return false;
+        if (kw && !`${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiGuiTen} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw)) return false;
+        return true;
       });
 
       const tbody = document.getElementById("tbody-receive");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào gửi đến.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Chưa có văn bản nào gửi đến phù hợp.</td></tr>`;
         return;
       }
 
       const isOffice = isOfficeStaff_();
       tbody.innerHTML = list.map(t => {
-        const replyHtml = t.noiDungPhanHoi || t.idFilePhanHoi
-          ? `<div class="space-y-1">
-               <p class="text-slate-700 font-medium">${escapeHtml_(t.noiDungPhanHoi || "(Có tệp đính kèm)")}</p>
-               <p class="text-[10.5px] text-slate-400">${escapeHtml_(t.nguoiPhanHoi)} • ${escapeHtml_(t.thoiGianPhanHoi)}</p>
-               ${t.idFilePhanHoi ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-[10.5px] font-bold"><i class="fa-solid fa-paperclip"></i> ${escapeHtml_(t.tenFilePhanHoi || "Xem file")}</button>` : ""}
-             </div>`
-          : `<span class="text-slate-300">---</span>`;
-
+        const hasReply = Boolean(t.noiDungPhanHoi || t.idFilePhanHoi);
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml_(t.thoiGianGui)}</td>
+          <tr class="hover:bg-slate-50 transition align-top">
+            <td class="p-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">${escapeHtml_(t.thoiGianGui)}</td>
             <td class="p-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml_(t.hinhThuc || "Văn bản")}</span>
             </td>
-            <td class="p-3 font-bold text-slate-800">${escapeHtml_(t.nguoiGuiTen || t.nguoiGuiEmail)}</td>
-            <td class="p-3 space-y-1">
-              <div class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</div>
-              ${t.noiDung ? `<div class="text-slate-500 text-[11px]">${escapeHtml_(t.noiDung)}</div>` : ""}
+            <td class="p-3 font-bold text-slate-800 max-w-[180px] break-words leading-snug">${escapeHtml_(t.nguoiGuiTen || t.nguoiGuiEmail)}</td>
+            <td class="p-3 space-y-1 max-w-[360px] break-words">
+              <div class="font-bold text-slate-800 leading-snug">${escapeHtml_(t.tieuDe)}</div>
+              ${t.noiDung ? `<div class="text-slate-500 text-[11px] leading-snug">${escapeHtml_(t.noiDung)}</div>` : ""}
+              ${hasReply ? `
+                <button type="button" onclick="xemChiTietPhanHoiLC('${escapeHtml_(t.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-bold transition">
+                  <i class="fa-solid fa-circle-check"></i> Đã phản hồi (Xem)
+                </button>
+              ` : ""}
             </td>
-            <td class="p-3">${replyHtml}</td>
             <td class="p-3 text-center whitespace-nowrap space-x-1">
               ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem văn bản"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
-              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về"><i class="fa-solid fa-download mr-1"></i>Tải</button>` : ""}
-              ${!t.noiDungPhanHoi ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="Phản hồi"><i class="fa-solid fa-reply"></i></button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về"><i class="fa-solid fa-download"></i></button>` : ""}
+              ${!hasReply ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="Phản hồi"><i class="fa-solid fa-reply"></i></button>` : ""}
               ${isOffice ? `<button onclick="xoaLuanChuyen('${escapeHtml_(t.id)}')" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ""}
             </td>
           </tr>
@@ -1121,18 +1187,23 @@
 
     function renderSentTable() {
       const { sent } = splitTransfers_();
+      sent.sort((a, b) => parseTransferTimeMs_(b.thoiGianGui) - parseTransferTimeMs_(a.thoiGianGui));
+      populateTransferYearSelect_("lc-year-out", sent);
+
       const cntEl = document.getElementById("lc-count-sent");
       if (cntEl) cntEl.innerText = sent.length;
 
+      const yearFlt = document.getElementById("lc-year-out")?.value || "ALL";
       const kw = (document.getElementById("lc-search-out")?.value || "").toLowerCase().trim();
       const list = sent.filter(t => {
-        if (!kw) return true;
-        return `${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiNhan} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw);
+        if (yearFlt !== "ALL" && extractTransferYear_(t) !== yearFlt) return false;
+        if (kw && !`${t.hinhThuc} ${t.tieuDe} ${t.noiDung} ${t.nguoiNhan} ${t.noiDungPhanHoi}`.toLowerCase().includes(kw)) return false;
+        return true;
       });
 
       const tbody = document.getElementById("tbody-sent");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi đi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Chưa có văn bản nào được gửi đi phù hợp.</td></tr>`;
         return;
       }
 
@@ -1141,28 +1212,24 @@
         const badgeCls = t.isReplyRecord
           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
           : "bg-indigo-50 text-indigo-700 border border-indigo-200";
-        const replyHtml = t.isReplyRecord
-          ? `<span class="text-emerald-700 text-[11px] font-semibold">Đã phản hồi bởi ${escapeHtml_(t.nguoiPhanHoi || "Văn phòng")}</span>`
-          : (t.noiDungPhanHoi || t.idFilePhanHoi
-              ? `<div class="space-y-1">
-                   <p class="text-emerald-800 font-semibold">${escapeHtml_(t.noiDungPhanHoi || "(Có tệp đính kèm)")}</p>
-                   <p class="text-[10.5px] text-slate-400">${escapeHtml_(t.nguoiPhanHoi)} • ${escapeHtml_(t.thoiGianPhanHoi)}</p>
-                   ${t.idFilePhanHoi ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFilePhanHoi)}', false)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-[10.5px] font-bold"><i class="fa-solid fa-paperclip"></i> ${escapeHtml_(t.tenFilePhanHoi || "Xem file")}</button>` : ""}
-                 </div>`
-              : `<span class="text-slate-400 italic text-[11px]">Chưa có phản hồi</span>`);
+        const hasReply = !t.isReplyRecord && Boolean(t.noiDungPhanHoi || t.idFilePhanHoi);
 
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml_(t.thoiGianGui)}</td>
+          <tr class="hover:bg-slate-50 transition align-top">
+            <td class="p-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">${escapeHtml_(t.thoiGianGui)}</td>
             <td class="p-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold ${badgeCls}">${escapeHtml_(t.hinhThuc || "Văn bản")}</span>
             </td>
-            <td class="p-3 font-bold text-slate-800">${escapeHtml_(t.nguoiNhan)}</td>
-            <td class="p-3 space-y-1">
-              <div class="font-bold text-slate-800">${escapeHtml_(t.tieuDe)}</div>
-              ${t.noiDung ? `<div class="text-slate-500 text-[11px]">${escapeHtml_(t.noiDung)}</div>` : ""}
+            <td class="p-3 font-bold text-slate-800 max-w-[180px] break-words leading-snug">${escapeHtml_(t.nguoiNhan)}</td>
+            <td class="p-3 space-y-1 max-w-[360px] break-words">
+              <div class="font-bold text-slate-800 leading-snug">${escapeHtml_(t.tieuDe)}</div>
+              ${t.noiDung ? `<div class="text-slate-500 text-[11px] leading-snug">${escapeHtml_(t.noiDung)}</div>` : ""}
+              ${hasReply ? `
+                <button type="button" onclick="xemChiTietPhanHoiLC('${escapeHtml_(t.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-bold transition">
+                  <i class="fa-solid fa-reply"></i> Có phản hồi (Xem)
+                </button>
+              ` : ""}
             </td>
-            <td class="p-3">${replyHtml}</td>
             <td class="p-3 text-center whitespace-nowrap space-x-1">
               ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Xem file"><i class="fa-regular fa-eye"></i></button>` : ""}
               ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold" title="Tải file"><i class="fa-solid fa-download"></i></button>` : ""}
