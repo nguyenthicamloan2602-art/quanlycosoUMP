@@ -120,21 +120,19 @@
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left text-xs min-w-[940px]">
+          <table class="w-full text-left text-xs min-w-[740px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="p-3">Số / Ký hiệu</th>
-                <th class="p-3">Ngày BH</th>
-                <th class="p-3 min-w-[220px]">Trích yếu</th>
-                <th class="p-3">Đơn vị soạn</th>
-                <th class="p-3">Người ký</th>
-                <th class="p-3 min-w-[200px]">Ghi chú</th>
-                <th class="p-3 text-center">Trạng thái</th>
-                <th class="p-3 text-center">Thao tác</th>
+                <th class="p-3 whitespace-nowrap">Số / Ký hiệu</th>
+                <th class="p-3 whitespace-nowrap">Ngày BH</th>
+                <th class="p-3 min-w-[240px]">Trích yếu</th>
+                <th class="p-3 min-w-[180px]">Ghi chú</th>
+                <th class="p-3 text-center whitespace-nowrap">Trạng thái</th>
+                <th class="p-3 text-center whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody id="tbody-vb" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="8" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
+              <tr><td colspan="6" class="text-center py-8 text-slate-400">Đang tải danh sách văn bản...</td></tr>
             </tbody>
           </table>
         </div>
@@ -163,8 +161,8 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Mở xem trực tiếp, tải tệp về máy hoặc gửi phản hồi nếu cần.</p>
           </div>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto">
-            <select id="lc-year-in" onchange="renderReceiveTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-700 outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả các năm</option>
+            <select id="lc-year-in" onchange="renderReceiveTable();" class="px-3 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-700 outline-none focus:border-sky-500" title="Lọc theo năm tổ chức">
+              <option value="ALL">Tất cả năm tổ chức</option>
             </select>
             <div class="relative w-full sm:w-64">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
@@ -177,7 +175,7 @@
           <table class="w-full text-left text-xs min-w-[740px]">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="p-3 w-32 whitespace-nowrap">Thời gian gửi</th>
+                <th class="p-3 w-32 whitespace-nowrap">Thời gian nhận</th>
                 <th class="p-3 w-28 whitespace-nowrap">Loại VB</th>
                 <th class="p-3 w-44">Đơn vị gửi</th>
                 <th class="p-3">Tên văn bản &amp; Thông tin</th>
@@ -898,7 +896,7 @@
 
       const tbody = document.getElementById("tbody-vb");
       if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Chưa có văn bản nào trong mục "${escapeHtml_(activeTypeTab)}".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có văn bản nào trong mục "${escapeHtml_(activeTypeTab)}".</td></tr>`;
         return;
       }
 
@@ -942,8 +940,6 @@
             <td id="cell0-vb-${escapeHtml_(d.id)}" class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap ${firstCellBorder}">${escapeHtml_(d.soKyHieu || "---")}</td>
             <td class="p-3 whitespace-nowrap font-medium text-slate-700">${escapeHtml_(formatDateVN_(d.ngayBanHanh))}</td>
             <td class="p-3 font-semibold text-slate-800">${escapeHtml_(d.trichYeu)}</td>
-            <td class="p-3">${escapeHtml_(d.donViSoan)}</td>
-            <td class="p-3 font-semibold text-sky-800">${d.nguoiKy ? escapeHtml_(d.nguoiKy) : '<span class="text-slate-400 font-normal">---</span>'}</td>
             <td class="p-3">${noteCellHtml}</td>
             <td class="p-3 text-center whitespace-nowrap">
               <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${badge}">${escapeHtml_(d.trangThai)}</span>
@@ -1081,17 +1077,36 @@
     }
 
     function extractTransferYear_(t) {
-      if (t && t.namTaiChinh) return String(t.namTaiChinh).trim();
-      const m = String((t && t.thoiGianGui) || "").match(/\b(20\d{2})\b/);
-      return m ? m[1] : "";
+      if (!t) return "";
+      const noiDung = String(t.noiDung || "");
+      const tieuDe = String(t.tieuDe || "");
+
+      // 1. Ưu tiên năm trong cụm "Thời gian TC: ..." (năm tổ chức thực tế)
+      const mTc = noiDung.match(/thời gian\s*tc\s*:?\s*[^•|\n]*?\b(20\d{2})\b/i);
+      if (mTc) return mTc[1];
+
+      // 2. Ưu tiên Năm tài chính / Năm tổ chức gắn từ phân hệ Kế hoạch
+      if (t.namTaiChinh && /^20\d{2}$/.test(String(t.namTaiChinh).trim())) {
+        return String(t.namTaiChinh).trim();
+      }
+
+      // 3. Tìm năm tổ chức ghi trong nội dung hoặc tiêu đề văn bản (VD: "năm 2027", "12/2026")
+      const mNd = noiDung.match(/\b(20\d{2})\b/);
+      if (mNd) return mNd[1];
+      const mTd = tieuDe.match(/\b(20\d{2})\b/);
+      if (mTd) return mTd[1];
+
+      // 4. Fallback sang năm gửi/nhận nếu là văn bản thường không ghi năm tổ chức
+      const mGui = String(t.thoiGianGui || "").match(/\b(20\d{2})\b/);
+      return mGui ? mGui[1] : "";
     }
 
-    function populateTransferYearSelect_(selectId, items) {
+    function populateTransferYearSelect_(selectId, items, allLabel) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
       const prev = sel.value;
       const years = [...new Set(items.map(extractTransferYear_).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
-      sel.innerHTML = `<option value="ALL">Tất cả các năm</option>` +
+      sel.innerHTML = `<option value="ALL">${allLabel || "Tất cả các năm"}</option>` +
         years.map(y => `<option value="${y}">Năm ${y}</option>`).join("");
       if (prev && (prev === "ALL" || years.includes(prev))) {
         sel.value = prev;
@@ -1129,7 +1144,7 @@
       const { inbox } = splitTransfers_();
       // Sắp xếp chuẩn theo thời gian gửi mới nhất lên đầu
       inbox.sort((a, b) => parseTransferTimeMs_(b.thoiGianGui) - parseTransferTimeMs_(a.thoiGianGui));
-      populateTransferYearSelect_("lc-year-in", inbox);
+      populateTransferYearSelect_("lc-year-in", inbox, "Tất cả năm tổ chức");
 
       const badge = document.getElementById("badge-receive-count");
       if (badge) {
