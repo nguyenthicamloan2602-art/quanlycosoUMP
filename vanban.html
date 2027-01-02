@@ -695,11 +695,11 @@
     }
 
     function isOfficeStaff_() {
-      return ["Admin", "Văn thư", "Người ký", "CTV"].includes(serverPerm.vaiTro);
+      return serverPerm.vaiTro === "Admin";
     }
 
     function canManageDocs_() {
-      return ["Admin", "Văn thư", "Người ký"].includes(serverPerm.vaiTro);
+      return serverPerm.vaiTro === "Admin";
     }
 
     function getDisplayName_() {
@@ -708,6 +708,10 @@
 
     function getUserEmail_() {
       return String(sessionUser.email || sessionUser.username || "").trim().toLowerCase();
+    }
+
+    function getUserName_() {
+      return String(sessionUser.username || "").trim().toLowerCase();
     }
 
     function quayLaiPortal() {
@@ -890,7 +894,7 @@
       const reqTab = params.get("tab");
 
       try {
-        const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&t=${Date.now()}`);
+        const res = await fetch(`${VANBAN_API_URL}?action=GET_INIT_DATA&email=${encodeURIComponent(getUserEmail_())}&username=${encodeURIComponent(getUserName_())}&t=${Date.now()}`);
         const data = await res.json();
         if (!data.success) throw new Error(data.message);
 
@@ -909,7 +913,7 @@
 
         const isOffice = isOfficeStaff_();
         document.getElementById("lbl-user-name").innerText = getDisplayName_();
-        document.getElementById("lbl-user-role").innerText = isOffice ? `Vai trò: ${serverPerm.vaiTro}` : "Đơn vị cơ sở";
+        document.getElementById("lbl-user-role").innerText = isOffice ? "Vai trò: Admin" : "Đơn vị cơ sở";
 
         // Chỉ mở mục Tra cứu văn bản & Chỉnh thể thức AI khi xác thực đúng là Văn phòng (Admin/Văn thư/Người ký/CTV)
         const navList = document.getElementById("nav-tab-list");
@@ -1046,8 +1050,8 @@
         return;
       }
 
-      const canEdit = ["Admin", "Văn thư"].includes(serverPerm.vaiTro);
-      const canSignRole = ["Admin", "Người ký"].includes(serverPerm.vaiTro);
+      const canEdit = isOfficeStaff_();
+      const canSignRole = isOfficeStaff_();
 
       tbody.innerHTML = slice.map(d => {
         const fileIdView = d.idFileDaKy || d.idFileGoc;
@@ -1127,6 +1131,7 @@
           body: JSON.stringify({
             action: "UPDATE_NOTE",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: { id: docId, ghiChu: newNote }
           })
         });
@@ -1556,6 +1561,7 @@
           body: JSON.stringify({
             action: "SEND_TRANSFER",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               chieuGui: office ? "ADMIN_TO_USER" : "USER_TO_ADMIN",
               nguoiGuiTen: getDisplayName_(),
@@ -1728,6 +1734,7 @@
           body: JSON.stringify({
             action: "REPLY_TRANSFER",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               id: document.getElementById("reply_lc_id").value,
               nguoiPhanHoi: getDisplayName_(),
@@ -1757,7 +1764,8 @@
         const res = await fetch(VANBAN_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "DELETE_TRANSFER", email: getUserEmail_(), data: { id: lcId } })
+          body: JSON.stringify({ action: "DELETE_TRANSFER", email: getUserEmail_(),
+            username: getUserName_(), data: { id: lcId } })
         });
         const json = await res.json();
         Swal.close();
@@ -1955,6 +1963,7 @@
           body: JSON.stringify({
             action: "AI_FORMAT_DOC",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               loaiVanBan: loai,
               tenVanBan: tenVanBan,
@@ -2008,6 +2017,7 @@
           body: JSON.stringify({
             action: "AI_FORMAT_DOC",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               fileId: extractedText ? "" : t.idFileGui,
               extractedText: extractedText,
@@ -2063,7 +2073,7 @@
     function moModalLuuVB(docId = null) {
       pendingUploadFile = null;
       document.getElementById("vb_file").value = "";
-      const canSign = ["Admin", "Người ký"].includes(serverPerm.vaiTro);
+      const canSign = isOfficeStaff_();
       document.getElementById("btn-sign-in-modal").classList.toggle("hidden", !canSign);
 
       if (docId) {
@@ -2120,6 +2130,7 @@
           body: JSON.stringify({
             action: id ? "UPDATE_DOC" : "CREATE_DOC",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               id,
               soKyHieu: document.getElementById("vb_so").value.trim(),
@@ -2209,7 +2220,8 @@
         const res = await fetch(VANBAN_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "DELETE_DOC", email: getUserEmail_(), data: { id: docId } })
+          body: JSON.stringify({ action: "DELETE_DOC", email: getUserEmail_(),
+            username: getUserName_(), data: { id: docId } })
         });
         const json = await res.json();
         Swal.close();
@@ -2372,6 +2384,7 @@
           payload = {
             action: activeSignDoc.mode === "CREATE_AND_SIGN" ? "CREATE_DOC" : "UPDATE_DOC",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               id: activeSignDoc.id || "",
               soKyHieu: activeSignDoc.soKyHieu,
@@ -2390,6 +2403,7 @@
           payload = {
             action: "SIGN_DOC",
             email: getUserEmail_(),
+            username: getUserName_(),
             data: {
               id: activeSignDoc.id,
               originalFileName: activeSignDoc.originalFileName,
