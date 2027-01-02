@@ -111,10 +111,10 @@ var ACTIVE_EVENT = 'tet';
     },
     tet: {
       particleType: 'blossom',
-      particleCount: 45,
-      showTopLights: true,
-      lightColors: ['#dc2626', '#facc15', '#f97316', '#ef4444'],
-      cornerDeco: '🏮🧧'
+      particleCount: 22,
+      showTopLights: false,
+      lightColors: [],
+      cornerDeco: ''
     },
     xtn: {
       particleType: 'sparkle',
@@ -180,26 +180,27 @@ var ACTIVE_EVENT = 'tet';
         0%, 100% { transform: rotate(-6deg); }
         50% { transform: rotate(7deg); }
       }
-      /* Lồng đèn đỏ đung đưa (Tết) */
+      /* Lồng đèn đỏ đung đưa nhẹ (Tết) */
       .global-event-lantern {
         position: fixed;
-        top: 18px;
-        right: 26px;
-        font-size: 38px;
+        top: 68px;
+        right: 16px;
+        font-size: 28px;
+        opacity: 0.85;
         pointer-events: none;
         z-index: 9998;
         user-select: none;
         transform-origin: top center;
-        animation: lanternSwing 3s ease-in-out infinite;
-        filter: drop-shadow(0 6px 12px rgba(220, 38, 38, 0.25));
+        animation: lanternSwing 4s ease-in-out infinite;
+        filter: drop-shadow(0 4px 8px rgba(185, 28, 28, 0.2));
       }
       @keyframes lanternSwing {
-        0%, 100% { transform: rotate(-7deg); }
-        50% { transform: rotate(7deg); }
+        0%, 100% { transform: rotate(-6deg); }
+        50% { transform: rotate(6deg); }
       }
       @media (max-width: 640px) {
         .global-event-reindeer { width: 56px; height: 66px; bottom: 10px; right: 12px; }
-        .global-event-lantern { font-size: 28px; top: 14px; right: 14px; }
+        .global-event-lantern { font-size: 22px; top: 58px; right: 10px; }
       }
     `;
     document.head.appendChild(style);
@@ -225,10 +226,12 @@ var ACTIVE_EVENT = 'tet';
       document.body.appendChild(lightsBar);
     }
 
-    const corner = document.createElement('div');
-    corner.className = 'global-event-corner';
-    corner.textContent = cfg.cornerDeco;
-    document.body.appendChild(corner);
+    if (cfg.cornerDeco) {
+      const corner = document.createElement('div');
+      corner.className = 'global-event-corner';
+      corner.textContent = cfg.cornerDeco;
+      document.body.appendChild(corner);
+    }
 
     if (ACTIVE_EVENT === 'noel') {
       const reindeer = document.createElement('div');
@@ -269,15 +272,15 @@ var ACTIVE_EVENT = 'tet';
       canvas.height = window.innerHeight;
     }
     function spawn() {
-      const max = Math.min(Math.floor(window.innerWidth / 18), cfg.particleCount);
+      const max = Math.min(Math.floor(window.innerWidth / 24), cfg.particleCount);
       items = Array.from({ length: max }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: Math.random() * 4 + 2,
-        vy: Math.random() * 0.9 + 0.4,
-        vx: Math.random() * 0.6 - 0.3,
+        r: Math.random() * 3.5 + 2,
+        vy: Math.random() * 0.7 + 0.3,
+        vx: Math.random() * 0.5 - 0.25,
         a: Math.random() * Math.PI * 2,
-        va: (Math.random() - 0.5) * 0.04,
+        va: (Math.random() - 0.5) * 0.03,
         yellow: Math.random() > 0.45
       }));
     }
@@ -286,7 +289,7 @@ var ACTIVE_EVENT = 'tet';
       for (const p of items) {
         p.a += p.va;
         p.y += p.vy;
-        p.x += p.vx + Math.sin(p.y * 0.015) * 0.4;
+        p.x += p.vx + Math.sin(p.y * 0.015) * 0.35;
         if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
         if (p.x > canvas.width + 10) p.x = -10;
         if (p.x < -10) p.x = canvas.width + 10;
@@ -303,8 +306,8 @@ var ACTIVE_EVENT = 'tet';
           ctx.fill();
         } else if (cfg.particleType === 'blossom') {
           ctx.beginPath();
-          ctx.ellipse(0, 0, p.r * 1.1, p.r * 0.65, 0, 0, Math.PI * 2);
-          ctx.fillStyle = p.yellow ? 'rgba(250, 204, 21, 0.85)' : 'rgba(244, 114, 182, 0.85)';
+          ctx.ellipse(0, 0, p.r * 0.9, p.r * 0.45, 0, 0, Math.PI * 2);
+          ctx.fillStyle = p.yellow ? 'rgba(245, 190, 65, 0.55)' : 'rgba(244, 143, 177, 0.55)';
           ctx.fill();
         } else {
           ctx.beginPath();
