@@ -49,6 +49,42 @@
         0 0 0 1px rgba(226, 232, 240, 0.8),
         0 1px 3px rgba(0, 0, 0, 0.03);
     }
+
+    /* Sửa lỗi focus/chọn/dán văn bản trên iPad/iPhone Safari khi body có select-none */
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+    }
+
+    /* Đảm bảo input[type="date"] ẩn phủ kín toàn vùng chạm trên iOS/iPadOS/Android */
+    .native-date-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 10;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .native-date-overlay::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0;
+    }
+    input[type="time"] {
+      min-width: 0;
+      max-width: 100%;
+    }
   </style>
 </head>
 <body class="bg-mesh min-h-screen flex flex-col justify-between text-slate-800 relative selection:bg-sky-500 selection:text-white select-none">
@@ -296,10 +332,10 @@
                   <span id="vp_time_muon_day_badge" class="text-[9.5px] font-bold text-sky-800">Chưa chọn ngày</span>
                 </div>
                 <div class="grid grid-cols-12 gap-2">
-                  <div class="col-span-7 relative">
-                    <input type="text" id="vp_time_muon_date_disp" readonly onclick="document.getElementById('vp_time_muon_date_pk').showPicker()" 
-                      placeholder="dd/mm/yyyy" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                    <input type="date" id="vp_time_muon_date_pk" onchange="syncDateTimeVN('vp_time_muon')" class="absolute inset-0 opacity-0 pointer-events-none">
+                  <div class="col-span-7 relative min-w-0">
+                    <input type="text" id="vp_time_muon_date_disp" readonly tabindex="-1"
+                      placeholder="dd/mm/yyyy" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
+                    <input type="date" id="vp_time_muon_date_pk" aria-label="Chọn ngày mượn vật phẩm" onclick="openNativeDatePicker(this)" onchange="syncDateTimeVN('vp_time_muon')" class="native-date-overlay">
                   </div>
                   <div class="col-span-5">
                     <input type="time" id="vp_time_muon_time" onchange="syncDateTimeVN('vp_time_muon')" value="08:00" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none">
@@ -313,10 +349,10 @@
                   <span id="vp_time_tra_day_badge" class="text-[9.5px] font-bold text-sky-800">Chưa chọn ngày</span>
                 </div>
                 <div class="grid grid-cols-12 gap-2">
-                  <div class="col-span-7 relative">
-                    <input type="text" id="vp_time_tra_date_disp" readonly onclick="document.getElementById('vp_time_tra_date_pk').showPicker()" 
-                      placeholder="dd/mm/yyyy" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                    <input type="date" id="vp_time_tra_date_pk" onchange="syncDateTimeVN('vp_time_tra')" class="absolute inset-0 opacity-0 pointer-events-none">
+                  <div class="col-span-7 relative min-w-0">
+                    <input type="text" id="vp_time_tra_date_disp" readonly tabindex="-1"
+                      placeholder="dd/mm/yyyy" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
+                    <input type="date" id="vp_time_tra_date_pk" aria-label="Chọn ngày trả vật phẩm" onclick="openNativeDatePicker(this)" onchange="syncDateTimeVN('vp_time_tra')" class="native-date-overlay">
                   </div>
                   <div class="col-span-5">
                     <input type="time" id="vp_time_tra_time" onchange="syncDateTimeVN('vp_time_tra')" value="17:00" class="w-full p-2 border border-sky-200 rounded-xl text-xs bg-white font-bold outline-none">
@@ -541,10 +577,10 @@
                   <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                     <label class="block font-bold text-slate-700 text-[10.5px]">Ngày mượn giảng đường *</label>
                     <div class="flex items-center gap-2">
-                      <div class="relative flex-1">
-                        <input type="text" id="gd_date_display" readonly onclick="document.getElementById('gd_date_picker').showPicker()" 
-                          placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                        <input type="date" id="gd_date_picker" onchange="capNhatNgayChuanVN(this.value)" class="absolute inset-0 opacity-0 pointer-events-none">
+                      <div class="relative flex-1 min-w-0">
+                        <input type="text" id="gd_date_display" readonly tabindex="-1"
+                          placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
+                        <input type="date" id="gd_date_picker" aria-label="Chọn ngày mượn giảng đường" onclick="openNativeDatePicker(this)" onchange="capNhatNgayChuanVN(this.value)" class="native-date-overlay">
                       </div>
                       <span id="gd_day_of_week_badge" class="px-3 py-2 bg-slate-100 text-slate-500 font-extrabold rounded-xl text-xs border border-slate-200 whitespace-nowrap">
                         Chưa chọn ngày
@@ -617,7 +653,7 @@
 
                   <div class="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <label class="block font-bold text-slate-700 text-[10.5px]">Import văn bản / Kế hoạch *</label>
-                    <input type="file" id="gd_file_vb" accept=".pdf,.doc,.docx" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-100 file:text-sky-800 bg-white p-1 rounded-lg border outline-none">
+                    <input type="file" id="gd_file_vb" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-100 file:text-sky-800 bg-white p-1 rounded-lg border outline-none">
                     <input type="url" id="gd_link_vb" placeholder="Hoặc dán link Google Drive minh chứng..." class="w-full p-1.5 border rounded-lg text-xs bg-white outline-none">
                   </div>
                 </div>
@@ -671,15 +707,15 @@
                         <label class="font-bold text-slate-700 text-[10.5px]">Chọn các ngày sử dụng *</label>
                         <span id="kv_count_days_badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Đã chọn: 0 ngày</span>
                       </div>
-                      <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                          <input type="text" id="kv_temp_date_disp" readonly onclick="document.getElementById('kv_temp_date_pk').showPicker()" 
-                            placeholder="Chọn ngày (dd/mm/yyyy)..." class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                          <input type="date" id="kv_temp_date_pk" onchange="themNgayMuonSan(this.value)" class="absolute inset-0 opacity-0 pointer-events-none">
+                      <div class="relative flex items-center gap-2 group">
+                        <div class="flex-1 min-w-0">
+                          <input type="text" id="kv_temp_date_disp" readonly tabindex="-1"
+                            placeholder="Chọn ngày (dd/mm/yyyy)..." class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
                         </div>
-                        <button type="button" onclick="document.getElementById('kv_temp_date_pk').showPicker()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0">
+                        <span class="px-3 py-2 bg-emerald-600 group-hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0 pointer-events-none">
                           <i class="fa-solid fa-calendar-plus"></i> Thêm ngày
-                        </button>
+                        </span>
+                        <input type="date" id="kv_temp_date_pk" aria-label="Chọn ngày mượn sân sảnh" onclick="openNativeDatePicker(this)" onchange="themNgayMuonSan(this.value)" class="native-date-overlay">
                       </div>
 
                       <div id="kv_selected_days_container" class="mt-2.5 p-2 bg-white rounded-xl border border-dashed border-slate-200 min-h-[44px] flex flex-wrap gap-1.5 items-center">
@@ -690,7 +726,7 @@
 
                   <div class="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <label class="block font-bold text-slate-700 text-[10.5px]">Import VB / Kế hoạch *</label>
-                    <input type="file" id="kv_file_vb" accept=".pdf,.doc,.docx" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-100 file:text-emerald-800 bg-white p-1 rounded-lg border outline-none">
+                    <input type="file" id="kv_file_vb" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-100 file:text-emerald-800 bg-white p-1 rounded-lg border outline-none">
                     <input type="url" id="kv_link_vb" placeholder="Hoặc dán link Google Drive minh chứng..." class="w-full p-1.5 border rounded-lg text-xs bg-white outline-none">
                   </div>
                 </div>
@@ -724,10 +760,10 @@
                         <span id="xe_start_day_badge" class="text-[9.5px] font-bold text-amber-700">Chưa chọn ngày</span>
                       </div>
                       <div class="grid grid-cols-12 gap-2">
-                        <div class="col-span-7 relative">
-                          <input type="text" id="xe_start_date_disp" readonly onclick="document.getElementById('xe_start_date_pk').showPicker()" 
-                            placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                          <input type="date" id="xe_start_date_pk" onchange="syncDateTimeVN('xe_start')" class="absolute inset-0 opacity-0 pointer-events-none">
+                        <div class="col-span-7 relative min-w-0">
+                          <input type="text" id="xe_start_date_disp" readonly tabindex="-1"
+                            placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
+                          <input type="date" id="xe_start_date_pk" aria-label="Chọn ngày vào cổng" onclick="openNativeDatePicker(this)" onchange="syncDateTimeVN('xe_start')" class="native-date-overlay">
                         </div>
                         <div class="col-span-5">
                           <input type="time" id="xe_start_time" onchange="syncDateTimeVN('xe_start')" value="07:00" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none">
@@ -741,10 +777,10 @@
                         <span id="xe_end_day_badge" class="text-[9.5px] font-bold text-amber-700">Chưa chọn ngày</span>
                       </div>
                       <div class="grid grid-cols-12 gap-2">
-                        <div class="col-span-7 relative">
-                          <input type="text" id="xe_end_date_disp" readonly onclick="document.getElementById('xe_end_date_pk').showPicker()" 
-                            placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none cursor-pointer">
-                          <input type="date" id="xe_end_date_pk" onchange="syncDateTimeVN('xe_end')" class="absolute inset-0 opacity-0 pointer-events-none">
+                        <div class="col-span-7 relative min-w-0">
+                          <input type="text" id="xe_end_date_disp" readonly tabindex="-1"
+                            placeholder="dd/mm/yyyy" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none pointer-events-none">
+                          <input type="date" id="xe_end_date_pk" aria-label="Chọn ngày ra cổng" onclick="openNativeDatePicker(this)" onchange="syncDateTimeVN('xe_end')" class="native-date-overlay">
                         </div>
                         <div class="col-span-5">
                           <input type="time" id="xe_end_time" onchange="syncDateTimeVN('xe_end')" value="18:00" class="w-full p-2 border rounded-xl text-xs bg-white font-bold outline-none">
@@ -758,7 +794,7 @@
 
                   <div class="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                     <label class="block font-bold text-slate-700 text-[10.5px]">Import VB / Kế hoạch *</label>
-                    <input type="file" id="xe_file_vb" accept=".pdf,.doc,.docx" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-100 file:text-amber-800 bg-white p-1 rounded-lg border outline-none">
+                    <input type="file" id="xe_file_vb" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-100 file:text-amber-800 bg-white p-1 rounded-lg border outline-none">
                     <input type="url" id="xe_link_vb" placeholder="Hoặc dán link Google Drive minh chứng..." class="w-full p-1.5 border rounded-lg text-xs bg-white outline-none">
                   </div>
                 </div>
@@ -1636,19 +1672,33 @@
 
     let danhSachNgayMuonSan = [];
 
+    function openNativeDatePicker(el) {
+      if (!el) return;
+      try {
+        if (typeof el.showPicker === "function") {
+          el.showPicker();
+        }
+      } catch (err) {
+        // Trên iOS/iPadOS Safari & trình duyệt di động, chạm trực tiếp vào ô date đã tự mở lịch bản địa
+      }
+    }
+
     function themNgayMuonSan(dateStr) {
       if (!dateStr) return;
       if (danhSachNgayMuonSan.includes(dateStr)) {
         Swal.fire("Ngày đã có", "Ngày này đã có trong danh sách chọn!", "info");
-        return;
+      } else {
+        danhSachNgayMuonSan.push(dateStr);
+        danhSachNgayMuonSan.sort();
+        capNhatGiaoDienTheNgaySan();
       }
-
-      danhSachNgayMuonSan.push(dateStr);
-      danhSachNgayMuonSan.sort();
-      capNhatGiaoDienTheNgaySan();
-      
-      document.getElementById("kv_temp_date_pk").value = "";
-      document.getElementById("kv_temp_date_disp").value = "";
+      // Trì hoãn reset nhẹ để không xung đột animation đóng lịch trên iOS/iPadOS Safari
+      setTimeout(() => {
+        const pk = document.getElementById("kv_temp_date_pk");
+        const disp = document.getElementById("kv_temp_date_disp");
+        if (pk) pk.value = "";
+        if (disp) disp.value = "";
+      }, 150);
     }
 
     function xoaNgayMuonSan(dateStr) {
@@ -1691,7 +1741,7 @@
 
     async function kiemTraThoiHanDangKyGiangDuong(ngaySuDungInput) {
       if (!ngaySuDungInput) return true;
-      const ngaySuDung = new Date(ngaySuDungInput);
+      const ngaySuDung = new Date(String(ngaySuDungInput).includes("T") ? ngaySuDungInput : (ngaySuDungInput + "T00:00:00"));
       const homNay = new Date();
       const dayOfWeek = homNay.getDay();
       const thuSauXetDuyet = new Date(homNay);
@@ -1761,7 +1811,11 @@
         const tietStr = document.getElementById("gd_tiet_quy_doi_val").value;
 
         if (!tenHD || !start || !end) {
-          return Swal.fire("Thiếu thông tin", "Vui lòng nhập tên hoạt động và khung giờ mượn Giảng đường!", "warning");
+          return Swal.fire("Thiếu thông tin", "Vui lòng nhập tên hoạt động, ngày mượn và khung tiết Giảng đường!", "warning");
+        }
+
+        if (start >= end) {
+          return Swal.fire("Khung tiết không hợp lệ", "Tiết kết thúc phải lớn hơn hoặc bằng tiết bắt đầu!", "warning");
         }
 
         if (chkRooms.length === 0) {
@@ -1851,40 +1905,55 @@
       btn.disabled = true;
       btn.innerText = "Đang kiểm tra & lưu phiếu...";
 
-      const u = getCurrentUserSafe();
-      const payload = {
-        action: "DANG_KY_CSVC_MULTI_CUSTOM",
-        data: {
-          tenDonVi: u.tenDonVi,
-          tenHienThi: u.tenDonVi,
-          username: u.username,
-          nguoiDaiDien: document.getElementById("base_nguoi_dai_dien").value.trim(),
-          lop: document.getElementById("base_lop").value.trim(),
-          sdt: document.getElementById("base_sdt").value.trim(),
-          email: u.email,
-          items: selectedItems
-        }
-      };
+      try {
+        const u = getCurrentUserSafe();
+        const payload = {
+          action: "DANG_KY_CSVC_MULTI_CUSTOM",
+          data: {
+            tenDonVi: u.tenDonVi,
+            tenHienThi: u.tenDonVi,
+            username: u.username,
+            nguoiDaiDien: document.getElementById("base_nguoi_dai_dien").value.trim(),
+            lop: document.getElementById("base_lop").value.trim(),
+            sdt: document.getElementById("base_sdt").value.trim(),
+            email: u.email,
+            items: selectedItems
+          }
+        };
 
-      await sendRequest(payload, () => {
-        e.target.reset();
+        await sendRequest(payload, () => {
+          e.target.reset();
 
-        // 👉 THÊM 2 DÒNG NÀY VÀO ĐÂY:
-        danhSachNgayMuonSan = []; // Xóa sạch mảng các ngày đã chọn
-        capNhatGiaoDienTheNgaySan(); // Cập nhật lại giao diện, đưa bộ đếm về 0 ngày
+          danhSachNgayMuonSan = [];
+          capNhatGiaoDienTheNgaySan();
 
-        document.getElementById("sec_gd").classList.add("hidden");
-        document.getElementById("sec_kv").classList.add("hidden");
-        document.getElementById("sec_xe").classList.add("hidden");
-        document.getElementById("badge_gd").innerText = "Chưa chọn";
-        document.getElementById("badge_kv").innerText = "Chưa chọn";
-        document.getElementById("badge_xe").innerText = "Chưa chọn";
-        capNhatDanhSachPhongChon();
-        loadCsvcWeeklySchedule();
-      });
+          ["gd_date_val", "gd_start", "gd_end", "gd_tiet_quy_doi_val", "xe_start", "xe_end"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          const gdBadge = document.getElementById("gd_day_of_week_badge");
+          if (gdBadge) {
+            gdBadge.innerText = "Chưa chọn ngày";
+            gdBadge.className = "px-3 py-2 bg-slate-100 text-slate-500 font-extrabold rounded-xl text-xs border border-slate-200 whitespace-nowrap";
+          }
+          ["xe_start_day_badge", "xe_end_day_badge"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = "Chưa chọn ngày";
+          });
 
-      btn.disabled = false;
-      btn.innerText = "XÁC NHẬN GỬI ĐĂNG KÝ CSVC";
+          document.getElementById("sec_gd").classList.add("hidden");
+          document.getElementById("sec_kv").classList.add("hidden");
+          document.getElementById("sec_xe").classList.add("hidden");
+          document.getElementById("badge_gd").innerText = "Chưa chọn";
+          document.getElementById("badge_kv").innerText = "Chưa chọn";
+          document.getElementById("badge_xe").innerText = "Chưa chọn";
+          capNhatDanhSachPhongChon();
+          loadCsvcWeeklySchedule();
+        });
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "XÁC NHẬN GỬI ĐĂNG KÝ CSVC";
+      }
     }
 
     function capNhatNgayChuanVN(dateStr) {

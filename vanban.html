@@ -31,6 +31,43 @@
     .sig-overlay img { width: 100%; height: 100%; display: block; pointer-events: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .docx-preview-paper {
+      font-family: 'Times New Roman', Times, serif !important;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #0f172a;
+      background: #ffffff;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 44px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.18);
+      word-break: break-word;
+    }
+    .docx-preview-paper * {
+      font-family: 'Times New Roman', Times, serif !important;
+    }
+    .docx-preview-paper p { margin: 0 0 8px 0; text-align: justify; }
+    .docx-preview-paper h1, .docx-preview-paper h2, .docx-preview-paper h3, .docx-preview-paper h4 {
+      font-weight: 700; margin: 12px 0 6px 0; color: #0f172a;
+    }
+    .docx-preview-paper ul, .docx-preview-paper ol {
+      margin: 6px 0 10px 24px; padding-left: 8px;
+    }
+    .docx-preview-paper ul { list-style-type: disc; }
+    .docx-preview-paper ol { list-style-type: decimal; }
+    .docx-preview-paper li { margin-bottom: 4px; }
+    .docx-preview-paper table {
+      width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px;
+    }
+    .docx-preview-paper th, .docx-preview-paper td {
+      border: 1px solid #475569; padding: 6px 8px; vertical-align: top; text-align: left;
+    }
+    .docx-preview-paper th { background: #f1f5f9; font-weight: 700; text-align: center; }
+    .docx-preview-paper img { max-width: 100%; height: auto; margin: 8px auto; display: block; }
+    @media (max-width: 640px) {
+      .docx-preview-paper { padding: 20px 18px; font-size: 13.5px; }
+    }
   </style>
 </head>
 <body class="bg-mesh min-h-screen flex flex-col lg:flex-row text-slate-800">
@@ -639,6 +676,50 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- MODAL 5: XEM TRƯỚC VĂN BẢN TRỰC TIẾP (WORD .DOCX / KHÁC) -->
+  <!-- ======================================================== -->
+  <div id="modal-file-preview" onclick="if(event.target===this) dongModalFilePreview()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-5xl w-full h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-5 py-3 border-b bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <i id="preview-file-icon" class="fa-solid fa-file-word text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="preview-file-name" class="font-black text-xs sm:text-sm text-slate-800 truncate">Xem trước văn bản</h3>
+              <span id="preview-file-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-100 text-sky-700 shrink-0">WORD</span>
+            </div>
+            <p id="preview-file-sub" class="text-[11px] text-slate-500 truncate">Xem trực tiếp nội dung tệp không cần tải về máy.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="preview-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold inline-flex items-center gap-1" title="Mở tệp trên Google Drive">
+            <i class="fa-solid fa-up-right-from-square"></i> <span class="hidden sm:inline">Mở Drive</span>
+          </a>
+          <button type="button" onclick="taiFileDangXemTruoc()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black inline-flex items-center gap-1 shadow-xs">
+            <i class="fa-solid fa-download"></i> <span>Tải về máy</span>
+          </button>
+          <button type="button" onclick="dongModalFilePreview()" class="text-slate-400 hover:text-rose-500 text-2xl font-bold px-2 leading-none">&times;</button>
+        </div>
+      </div>
+
+      <!-- Vùng hiển thị nội dung Word (.docx) hoặc văn bản -->
+      <div id="preview-docx-container" class="flex-1 bg-slate-200/80 overflow-y-auto p-3 sm:p-6 hidden">
+        <div id="preview-docx-paper" class="docx-preview-paper"></div>
+      </div>
+
+      <!-- Vùng hiển thị dự phòng bằng Google Drive Preview (cho .doc cũ, .xlsx, .pptx...) -->
+      <div id="preview-iframe-container" class="flex-1 flex flex-col bg-slate-100 overflow-hidden hidden">
+        <div class="px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800 flex items-center justify-between gap-2">
+          <span><i class="fa-solid fa-circle-info mr-1"></i>Định dạng tệp này đang mở qua khung xem trước Google Drive. Nếu không hiển thị, bạn hãy bấm <b>Tải về máy</b> ở góc trên.</span>
+        </div>
+        <iframe id="preview-drive-iframe" src="about:blank" class="flex-1 w-full border-0 bg-white"></iframe>
+      </div>
+    </div>
+  </div>
+
   <script src="./config.js"></script>
   <script>
     // Tự lấy link từ config.js (biến VANBAN_WEB_APP_URL) hoặc dán trực tiếp link Web App (/exec) vào đây
@@ -669,6 +750,7 @@
     let selectedReplyArchiveDoc = null;
     let pendingAiFile = null;
     let lastAiFormatResult = null;
+    let activePreviewFile = null;
 
     // Biến ký số
     let activeSignDoc = null;
@@ -1409,7 +1491,7 @@
               ` : ""}
             </td>
             <td class="p-3 text-center whitespace-nowrap space-x-1">
-              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem văn bản (PDF)"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
+              ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', false)" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg font-bold" title="Xem trực tiếp văn bản (PDF / Word / Ảnh)"><i class="fa-regular fa-eye mr-1"></i>Xem</button>` : ""}
               ${t.idFileGui ? `<button onclick="xemHoacTaiFile('${escapeHtml_(t.idFileGui)}', true)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold" title="Tải về máy (Google Docs tự xuất Word .docx)"><i class="fa-solid fa-download"></i></button>` : ""}
               ${isOffice && t.idFileGui ? `<button onclick="chinhTheThucAiTuLuanChuyen('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg font-bold" title="Chỉnh thể thức chuẩn bằng AI"><i class="fa-solid fa-wand-magic-sparkles"></i></button>` : ""}
               ${!hasReply ? `<button onclick="moModalReplyLC('${escapeHtml_(t.id)}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="Phản hồi"><i class="fa-solid fa-reply"></i></button>` : ""}
@@ -1777,6 +1859,107 @@
     // =========================================================================
     // XEM / TẢI TỆP & KÉO THẢ
     // =========================================================================
+    function taiBlobVeMay_(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName || "van_ban";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function dongModalFilePreview() {
+      document.getElementById("modal-file-preview").classList.add("hidden");
+      document.getElementById("preview-docx-paper").innerHTML = "";
+      document.getElementById("preview-drive-iframe").src = "about:blank";
+      activePreviewFile = null;
+    }
+
+    function taiFileDangXemTruoc() {
+      if (!activePreviewFile) return;
+      if (activePreviewFile.blob) {
+        taiBlobVeMay_(activePreviewFile.blob, activePreviewFile.fileName);
+      } else if (activePreviewFile.fileId) {
+        xemHoacTaiFile(activePreviewFile.fileId, true);
+      }
+    }
+
+    async function moModalXemTruocFile_(fileId, bytes, blob, fileName, mimeType) {
+      const lowName = String(fileName || "").toLowerCase();
+      const lowMime = String(mimeType || "").toLowerCase();
+      const isDocx = lowName.endsWith(".docx") || lowMime.includes("wordprocessingml");
+      const isText = lowMime.startsWith("text/") || lowName.endsWith(".txt") || lowName.endsWith(".csv");
+
+      activePreviewFile = { fileId, blob, fileName, mimeType };
+
+      document.getElementById("preview-file-name").innerText = fileName || "Xem trước văn bản";
+      const driveLink = document.getElementById("preview-drive-link");
+      if (driveLink) {
+        if (fileId) {
+          driveLink.href = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
+          driveLink.classList.remove("hidden");
+        } else {
+          driveLink.classList.add("hidden");
+        }
+      }
+
+      const docxWrap = document.getElementById("preview-docx-container");
+      const docxPaper = document.getElementById("preview-docx-paper");
+      const iframeWrap = document.getElementById("preview-iframe-container");
+      const driveIframe = document.getElementById("preview-drive-iframe");
+      const iconEl = document.getElementById("preview-file-icon");
+      const badgeEl = document.getElementById("preview-file-badge");
+      const subEl = document.getElementById("preview-file-sub");
+
+      docxWrap.classList.add("hidden");
+      iframeWrap.classList.add("hidden");
+      driveIframe.src = "about:blank";
+
+      if (isDocx && typeof mammoth !== "undefined") {
+        try {
+          const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
+          const cleanHtml = String(result.value || "")
+            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
+
+          iconEl.className = "fa-solid fa-file-word text-sm";
+          badgeEl.innerText = "WORD (.docx)";
+          subEl.innerText = "Xem trực tiếp nội dung tệp Word ngay trên web • Bấm Tải về máy nếu cần chỉnh sửa.";
+          docxPaper.innerHTML = cleanHtml.trim()
+            ? cleanHtml
+            : `<p class="text-center text-slate-400 italic py-10">Không đọc được nội dung văn bản trong tệp Word này. Vui lòng bấm <b>Tải về máy</b> để xem bằng Microsoft Word.</p>`;
+          docxWrap.classList.remove("hidden");
+          docxWrap.scrollTop = 0;
+          document.getElementById("modal-file-preview").classList.remove("hidden");
+          return;
+        } catch (errDocx) {
+          console.warn("Lỗi render mammoth .docx, chuyển sang Drive preview:", errDocx);
+        }
+      }
+
+      if (isText) {
+        const textContent = new TextDecoder("utf-8").decode(bytes);
+        iconEl.className = "fa-solid fa-file-lines text-sm";
+        badgeEl.innerText = "VĂN BẢN";
+        subEl.innerText = "Xem trực tiếp nội dung tệp văn bản.";
+        docxPaper.innerHTML = `<pre class="whitespace-pre-wrap text-xs font-mono text-slate-800">${escapeHtml_(textContent)}</pre>`;
+        docxWrap.classList.remove("hidden");
+        docxWrap.scrollTop = 0;
+        document.getElementById("modal-file-preview").classList.remove("hidden");
+        return;
+      }
+
+      // Dự phòng cho tệp .doc cũ, Excel (.xlsx/.xls), PowerPoint... -> mở khung xem trước của Google Drive thay vì ép tải xuống
+      const extMatch = lowName.match(/\.([a-z0-9]+)$/);
+      iconEl.className = lowName.includes(".xls") ? "fa-solid fa-file-excel text-sm" : "fa-solid fa-file-lines text-sm";
+      badgeEl.innerText = extMatch ? extMatch[1].toUpperCase() : "TỆP";
+      subEl.innerText = "Xem trước trực tiếp trên web • Bấm Tải về máy để lưu bản gốc.";
+      driveIframe.src = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+      iframeWrap.classList.remove("hidden");
+      document.getElementById("modal-file-preview").classList.remove("hidden");
+    }
+
     async function xemHoacTaiFile(fileId, isDownload) {
       const mode = isDownload ? "download" : "view";
       Swal.fire({ title: isDownload ? "Đang chuẩn bị tệp tải về..." : "Đang mở xem tệp...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
@@ -1787,19 +1970,37 @@
         if (!data.success) throw new Error(data.message);
 
         const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
-        const blob = new Blob([bytes], { type: data.mimeType || "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        if (isDownload || (data.mimeType && data.mimeType !== "application/pdf" && !data.mimeType.startsWith("image/"))) {
-          const a = document.createElement("a");
-          a.href = url; a.download = data.fileName || (isDownload ? "van_ban.docx" : "van_ban.pdf");
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        } else {
-          window.open(url, "_blank");
+        const mimeType = data.mimeType || "application/pdf";
+        const fileName = data.fileName || (isDownload ? "van_ban.docx" : "van_ban.pdf");
+        const blob = new Blob([bytes], { type: mimeType });
+
+        // Nút TẢI: luôn tải tệp về máy
+        if (isDownload) {
+          taiBlobVeMay_(blob, fileName);
+          return;
         }
+
+        // Nút XEM:
+        // - PDF hoặc Ảnh -> mở trực tiếp sang tab mới
+        if (mimeType === "application/pdf" || mimeType.startsWith("image/")) {
+          const url = URL.createObjectURL(blob);
+          window.open(url, "_blank");
+          return;
+        }
+
+        // - Word (.docx), Text, hoặc tệp Office khác -> mở popup xem trực tiếp ngay trên web (không ép tải về)
+        await moModalXemTruocFile_(fileId, bytes, blob, fileName, mimeType);
       } catch (e) { Swal.close(); Swal.fire("Lỗi", e.message, "error"); }
     }
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        const previewModal = document.getElementById("modal-file-preview");
+        if (previewModal && !previewModal.classList.contains("hidden")) {
+          dongModalFilePreview();
+        }
+      }
+    });
 
     // =========================================================================
     // CHỈNH THỂ THỨC VĂN BẢN BẰNG AI (TƯƠNG TỰ PHÂN HỆ KẾ HOẠCH - QUYẾT TOÁN)
