@@ -3,7 +3,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbxhboku5fK4jc7tGhqSkAJ48o
 const VANBAN_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxXZqRRG31Fc3eCmmrqVf7NV9VtSDb5MCWdM_woVyX2x-gh8lrLYTsYXW3U0DccBbutxw/exec";
 
 // CẤU HÌNH MÙA SỰ KIỆN ('none' | 'noel' | 'tet' | 'xtn')
-var ACTIVE_EVENT = 'noel';
+var ACTIVE_EVENT = 'tet';
 
 /* ==========================================================================
    1. BẢO VỆ & CHẶN TẢI / SAO CHÉP GIAO DIỆN (CHO PHÉP COPY TRONG SWEETALERT2)
@@ -103,33 +103,24 @@ var ACTIVE_EVENT = 'noel';
 
   const EVENT_PRESETS = {
     noel: {
-      btnColor: '#be123c',
-      btnBorder: '#fecdd3',
       particleType: 'snow',
       particleCount: 75,
       showTopLights: true,
       lightColors: ['#ef4444', '#22c55e', '#f59e0b', '#38bdf8'],
-      badgeText: '🎅 Giáng sinh an lành & Ấm áp cùng Tuổi trẻ Y Dược',
       cornerDeco: '🎄🎁'
     },
     tet: {
-      btnColor: '#b91c1c',
-      btnBorder: '#fde047',
       particleType: 'blossom',
       particleCount: 45,
       showTopLights: true,
       lightColors: ['#dc2626', '#facc15', '#f97316', '#ef4444'],
-      badgeText: '🧧 Chúc Mừng Năm Mới – Vạn Sự Như Ý',
       cornerDeco: '🏮🧧'
     },
     xtn: {
-      btnColor: '#0369a1',
-      btnBorder: '#bae6fd',
       particleType: 'sparkle',
       particleCount: 40,
       showTopLights: false,
       lightColors: [],
-      badgeText: '🔥 Tuổi trẻ Y Dược – Xung kích & Tình nguyện',
       cornerDeco: '⭐🌱'
     }
   };
@@ -169,12 +160,7 @@ var ACTIVE_EVENT = 'noel';
         position: fixed; bottom: 16px; left: 18px; font-size: 26px;
         opacity: 0.75; pointer-events: none; z-index: 9997; user-select: none;
       }
-      .global-event-badge {
-        margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
-        background: #ffffff; border: 1px solid ${cfg.btnBorder}; color: ${cfg.btnColor};
-        font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      }
+      /* Tuần lộc (Noel) */
       .global-event-reindeer {
         position: fixed;
         bottom: 18px;
@@ -193,6 +179,27 @@ var ACTIVE_EVENT = 'noel';
       @keyframes reindeerHeadTilt {
         0%, 100% { transform: rotate(-6deg); }
         50% { transform: rotate(7deg); }
+      }
+      /* Lồng đèn đỏ đung đưa (Tết) */
+      .global-event-lantern {
+        position: fixed;
+        top: 18px;
+        right: 26px;
+        font-size: 38px;
+        pointer-events: none;
+        z-index: 9998;
+        user-select: none;
+        transform-origin: top center;
+        animation: lanternSwing 3s ease-in-out infinite;
+        filter: drop-shadow(0 6px 12px rgba(220, 38, 38, 0.25));
+      }
+      @keyframes lanternSwing {
+        0%, 100% { transform: rotate(-7deg); }
+        50% { transform: rotate(7deg); }
+      }
+      @media (max-width: 640px) {
+        .global-event-reindeer { width: 56px; height: 66px; bottom: 10px; right: 12px; }
+        .global-event-lantern { font-size: 28px; top: 14px; right: 14px; }
       }
     `;
     document.head.appendChild(style);
@@ -249,6 +256,11 @@ var ACTIVE_EVENT = 'noel';
         </svg>
       `;
       document.body.appendChild(reindeer);
+    } else if (ACTIVE_EVENT === 'tet') {
+      const lantern = document.createElement('div');
+      lantern.className = 'global-event-lantern';
+      lantern.textContent = '🏮';
+      document.body.appendChild(lantern);
     }
 
     let items = [];
